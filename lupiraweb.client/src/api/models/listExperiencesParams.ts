@@ -6,8 +6,8 @@
  */
 
 export type ListExperiencesParams = {
-from?: string;
-to?: string;
-skillId?: string;
-engagementId?: string;
+  from?: string;
+  to?: string;
+  skillId?: string;
+  engagementId?: string;
 };
