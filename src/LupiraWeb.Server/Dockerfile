@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 COPY src/LupiraWeb.Server/ ./LupiraWeb.Server/
@@ -9,7 +9,7 @@ ARG BUILD_CONFIGURATION=Release
 RUN dotnet restore "./LupiraWeb.Server.csproj"
 RUN dotnet publish "./LupiraWeb.Server.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 
 RUN apt-get update \
