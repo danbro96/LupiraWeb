@@ -51,6 +51,7 @@
 \RequirePackage{xcolor}
 \RequirePackage{fontawesome}
 \RequirePackage{academicons}
+\RequirePackage{paracol}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -250,6 +251,7 @@
 
 % assemble the header
 \newcommand{\makeheader}{% header bar is a minipage
+    \thispagestyle{headerhighlightmain}%
     \begin{minipage}[t][\headerheight]{\textwidth}%
         % \vspace{-1em}
         \vspace{\dimexpr \@namefontheight-\@namelineheight}                     % align top of name and photo
@@ -309,44 +311,22 @@
 % highlight bar
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\newcommand{\highlightbar}[1]{%
-    \def\@highlightbar{%
-        \begin{minipage}[t]{\dimexpr \highlightwidth-\marginleft-\marginright}%
-            #1%
-        \end{minipage}%
-    }
-}
+\newcommand{\highlightbar}[1]{\def\@highlightbar{#1}}
 
 % main bar
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\newcommand{\mainbar}[1]{%
-    \def\@mainbar{%
-        \begin{minipage}[t]{\dimexpr \textwidth-\highlightwidth}%
-            #1%
-        \end{minipage}%
-    }
-}
+\newcommand{\mainbar}[1]{\def\@mainbar{#1}}
 
 % make body with highlight bar and main bar
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\makebody}{%
-    \ifthenelse{\boolean{@singleordouble}}
-        {% if single layout, the highlight bar is always left
-            \@highlightbar
-            \hspace{\dimexpr \marginleft+\marginright}%
-            \@mainbar
-        }{% if double layout, the highlight bar alternates
-            \Ifthispageodd{% if the page is odd, the highlight bar is on the left (as is for single layout)
-                \@highlightbar
-                \hspace{\dimexpr \marginleft+\marginright}%
-                \@mainbar
-            }{%  if the page is even, the highlight bar is on the right
-                \@mainbar
-                \hspace{\dimexpr \marginleft+\marginright}%
-                \@highlightbar
-            }   
-        }
+    \setcolumnwidth{\dimexpr \highlightwidth-\marginleft-\marginright\relax/\dimexpr \marginleft+\marginright\relax}%
+    \begin{paracol}{2}%
+        \@highlightbar%
+        \switchcolumn%
+        \@mainbar%
+    \end{paracol}%
 }
 
 
@@ -372,14 +352,14 @@
 % format job/school list
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% set length of date/place column versus position column in fraction of linewidth before linewidth gets redefined in minipages
+% date/place versus position split, taken from the column's linewidth before the minipages redefine it
 \newlength{\jobdateplacelength}
 \newlength{\jobpositionlength}
-\setlength{\jobdateplacelength}{0.45\linewidth}
-\setlength{\jobpositionlength}{0.55\linewidth}
 \newcommand{\job}[4]{%
+    \setlength{\jobdateplacelength}{0.45\linewidth}%
+    \setlength{\jobpositionlength}{0.55\linewidth}%
     \begin{minipage}[t]{\jobdateplacelength}% minipage for left column with date/place
-        \footnotesize
+        \footnotesize\raggedright
         \begin{minipage}[t]{3mm}% wrap marker in minipage to allow multi-line dates
             \makebox[3mm][c]{\large \faCalendar}
         \end{minipage}%
@@ -398,7 +378,7 @@
         \end{minipage}%
     \end{minipage}%
     \begin{minipage}[t]{\jobpositionlength}% minipage for position
-        \textbf{\Large \color{emphasis} #3}
+        \raggedright\textbf{\Large \color{emphasis} #3}
     \end{minipage}%
     \ifstrequal{#4}{}{}{\par \vspace{0.1em} \large #4}
     \par\normalsize
@@ -408,12 +388,12 @@
 % work sample
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% set length of date/place column versus position column in fraction of linewidth before linewidth gets redefined in minipages
+% name versus date split, taken from the column's linewidth before the minipages redefine it
 \newlength{\examplenamelength}
 \newlength{\exampledatelength}
-\setlength{\examplenamelength}{0.45\linewidth}
-\setlength{\exampledatelength}{0.55\linewidth}
 \newcommand{\worksample}[3]{%
+    \setlength{\examplenamelength}{0.45\linewidth}%
+    \setlength{\exampledatelength}{0.55\linewidth}%
     \begin{minipage}[t]{\examplenamelength}% minipage for left column with date/place
         {\large \color{emphasis} #2}
     \end{minipage}%
@@ -620,7 +600,7 @@
 % FINAL FORMATTING
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\pagestyle{headerhighlightmain}
+\pagestyle{highlightmain}
 \RequirePackage{hyperref}
 
 
