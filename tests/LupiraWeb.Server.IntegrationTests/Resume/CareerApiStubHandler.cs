@@ -77,6 +77,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         ProjectKind.Professional,
         "LupiraWeb",
         null,
+        "## Problem",
         null,
         ResumeTestFactory.SeededEngagementId,
         Start,

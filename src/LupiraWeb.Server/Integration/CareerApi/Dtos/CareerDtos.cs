@@ -37,6 +37,7 @@ public sealed record CareerProjectDto(
     ProjectKind Kind,
     string Title,
     string? Description,
+    string? Narrative,
     string? Url,
     Guid? EngagementId,
     DateOnly? Start,

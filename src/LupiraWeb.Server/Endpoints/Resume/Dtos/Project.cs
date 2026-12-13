@@ -9,6 +9,7 @@ public sealed class Project
     public required ProjectKind Kind { get; set; }
     public required string Title { get; set; }
     public string? Description { get; set; }
+    public string? Narrative { get; set; }
     public string? Url { get; set; }
     public DateOnly? Start { get; set; }
     public DateOnly? End { get; set; }
@@ -26,6 +27,7 @@ public sealed class Project
             Kind = p.Kind,
             Title = p.Title,
             Description = p.Description,
+            Narrative = p.Narrative,
             Url = p.Url,
             Start = p.Start,
             End = p.End,

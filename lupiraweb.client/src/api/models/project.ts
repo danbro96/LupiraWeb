@@ -15,6 +15,8 @@ export interface Project {
   /** @nullable */
   description?: string | null;
   /** @nullable */
+  narrative?: string | null;
+  /** @nullable */
   url?: string | null;
   /** @nullable */
   start?: string | null;
