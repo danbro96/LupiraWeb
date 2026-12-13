@@ -20,6 +20,8 @@ internal sealed class MyInfoRepository(ICareerApiClient client) : IMyInfoReposit
             profile.Location,
             profile.GithubUrl,
             profile.LinkedInUrl,
-            profile.WebsiteUrl);
+            profile.WebsiteUrl,
+            profile.Email,
+            profile.Phone);
     }
 }

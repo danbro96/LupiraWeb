@@ -1,7 +1,6 @@
 using LupiraWeb.Server.Data.Repositories;
 using LupiraWeb.Server.Typesetting;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Extensions.Options;
 
 namespace LupiraWeb.Server.Endpoints.Resume;
 
@@ -11,7 +10,6 @@ internal sealed class ResumePdfHandler(
     IProjectRepository projectRepository,
     ISkillRepository skillRepository,
     ResumePdfRenderer renderer,
-    IOptions<ResumeOptions> options,
     ILogger<ResumePdfHandler> logger)
 {
     public async Task<Results<FileContentHttpResult, NotFound, ProblemHttpResult>> GetPdfAsync(CancellationToken ct)
@@ -22,8 +20,6 @@ internal sealed class ResumePdfHandler(
 
         var source = new ResumeSource(
             owner,
-            options.Value.Email,
-            options.Value.Phone,
             await engagementRepository.ListAsync(ct),
             await projectRepository.ListAsync(ct),
             await skillRepository.ListAsync(ct));

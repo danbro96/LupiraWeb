@@ -44,8 +44,8 @@ internal static class ResumeTexWriter
     private static void WriteContact(StringBuilder tex, ResumeSource s)
     {
         tex.AppendLine(@"\section{Contact}");
-        if (Present(s.Email)) tex.AppendLine($@"\email{{{Text(s.Email)}}}");
-        if (Present(s.Phone)) tex.AppendLine($@"\phone{{{Text(s.Phone)}}}");
+        if (Present(s.Owner.Email)) tex.AppendLine($@"\email{{{Text(s.Owner.Email)}}}");
+        if (Present(s.Owner.Phone)) tex.AppendLine($@"\phone{{{Text(s.Owner.Phone)}}}");
         if (Present(s.Owner.Location)) tex.AppendLine($@"\location{{{Text(s.Owner.Location)}}}");
         if (Present(s.Owner.LinkedInUrl))
             tex.AppendLine($@"\linkedin{{{Text(s.Owner.FullName)}}}{{{Url(s.Owner.LinkedInUrl!)}}}");

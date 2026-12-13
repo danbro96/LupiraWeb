@@ -2,9 +2,7 @@ using LupiraWeb.Server.Contracts;
 using LupiraWeb.Server.Data.Repositories;
 using LupiraWeb.Server.Endpoints.Resume;
 using LupiraWeb.Server.Integration.CareerApi.Dtos;
-using LupiraWeb.Server.Typesetting;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Extensions.Options;
 using NSubstitute;
 using Xunit;
 using Dtos = LupiraWeb.Server.Endpoints.Resume.Dtos;
@@ -17,15 +15,12 @@ public class ResumeHandlerTests
         IMyInfoRepository? myInfoRepository = null,
         IEngagementRepository? engagementRepository = null,
         IProjectRepository? projectRepository = null,
-        ISkillRepository? skillRepository = null,
-        string? email = null,
-        string? phone = null) =>
+        ISkillRepository? skillRepository = null) =>
         new(
             myInfoRepository ?? Substitute.For<IMyInfoRepository>(),
             engagementRepository ?? Substitute.For<IEngagementRepository>(),
             projectRepository ?? Substitute.For<IProjectRepository>(),
-            skillRepository ?? StubSkillRepo(),
-            Options.Create(new ResumeOptions { Email = email, Phone = phone }));
+            skillRepository ?? StubSkillRepo());
 
     private static IEngagementRepository StubEngagementRepo(IReadOnlyList<CareerEngagementDto> list)
     {
@@ -73,8 +68,9 @@ public class ResumeHandlerTests
         myInfoRepository.GetAsync(Arg.Any<CancellationToken>()).Returns(new OwnerInfo(
             Guid.NewGuid(),
             "Daniel Broström",
-            null, null, null, null, null, null));
-        var handler = CreateHandler(myInfoRepository: myInfoRepository, email: "owner@example.test", phone: "+46 70 000 00 00");
+            null, null, null, null, null, null,
+            "owner@example.test", "+46 70 000 00 00"));
+        var handler = CreateHandler(myInfoRepository: myInfoRepository);
 
         var result = await handler.GetMeAsync(CancellationToken.None);
 

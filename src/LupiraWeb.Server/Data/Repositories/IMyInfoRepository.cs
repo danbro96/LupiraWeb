@@ -9,7 +9,9 @@ public sealed record OwnerInfo(
     string? Location,
     string? GithubUrl,
     string? LinkedInUrl,
-    string? WebsiteUrl);
+    string? WebsiteUrl,
+    string? Email,
+    string? Phone);
 
 public interface IMyInfoRepository
 {

@@ -1,9 +1,7 @@
 using LupiraWeb.Server.Data.Repositories;
 using LupiraWeb.Server.Endpoints.Resume.Dtos;
 using LupiraWeb.Server.Integration.CareerApi.Dtos;
-using LupiraWeb.Server.Typesetting;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Extensions.Options;
 
 namespace LupiraWeb.Server.Endpoints.Resume;
 
@@ -11,15 +9,14 @@ internal class ResumeHandler(
     IMyInfoRepository myInfoRepository,
     IEngagementRepository engagementRepository,
     IProjectRepository projectRepository,
-    ISkillRepository skillRepository,
-    IOptions<ResumeOptions> options)
+    ISkillRepository skillRepository)
 {
     public async Task<Results<Ok<MyInfo>, NotFound>> GetMeAsync(CancellationToken ct)
     {
         var owner = await myInfoRepository.GetAsync(ct);
         if (owner is null)
             return TypedResults.NotFound();
-        return TypedResults.Ok(MyInfo.From(owner, options.Value.Email, options.Value.Phone));
+        return TypedResults.Ok(MyInfo.From(owner));
     }
 
     public async Task<Ok<IReadOnlyList<Engagement>>> GetEngagementsAsync(CancellationToken ct)

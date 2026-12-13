@@ -13,6 +13,8 @@ public sealed record CareerProfileDto(
     string? Tagline,
     string? Bio,
     string? Location,
+    string? Email,
+    string? Phone,
     string? GithubUrl,
     string? LinkedInUrl,
     string? WebsiteUrl);

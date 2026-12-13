@@ -1,10 +1,9 @@
 import { ImageResponse } from "next/og";
+import { loadProfile } from "@/src/profile";
+import { SHARE_IMAGE, SITE_NAME } from "@/src/site";
 
-export const alt = "Daniel Broström";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-
-export default function OpengraphImage() {
+export async function GET() {
+  const me = await loadProfile();
   return new ImageResponse(
     <div
       style={{
@@ -18,11 +17,11 @@ export default function OpengraphImage() {
         color: "#e5e7eb",
       }}
     >
-      <div style={{ fontSize: 88, fontWeight: 700 }}>Daniel Broström</div>
+      {me && <div style={{ fontSize: 88, fontWeight: 700 }}>{me.fullName}</div>}
       <div style={{ fontSize: 32, color: "#E76F51", marginTop: 48 }}>
-        lupira.com
+        {SITE_NAME}
       </div>
     </div>,
-    size
+    SHARE_IMAGE
   );
 }

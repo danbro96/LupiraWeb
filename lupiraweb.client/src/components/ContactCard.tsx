@@ -1,4 +1,5 @@
 import type { MyInfo } from "@/src/api/models";
+import { telHref } from "@/src/profile";
 import EmailIcon from "./icons/EmailIcon";
 import GitHubIcon from "./icons/GitHubIcon";
 import PhoneIcon from "./icons/PhoneIcon";
@@ -17,7 +18,7 @@ export default function ContactCard({ me }: { me: MyInfo }): React.ReactElement 
       {me.phone && (
         <div className="flex items-center">
           <PhoneIcon className="w-4 h-4 mr-2 text-slate-400" />
-          <Link href={`tel:${me.phone.replaceAll(" ", "")}`}>{me.phone}</Link>
+          <Link href={telHref(me.phone)}>{me.phone}</Link>
         </div>
       )}
       {me.githubUrl && (

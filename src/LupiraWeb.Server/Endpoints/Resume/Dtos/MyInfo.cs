@@ -15,12 +15,12 @@ public sealed class MyInfo
     public string? LinkedInUrl { get; set; }
     public string? WebsiteUrl { get; set; }
 
-    public static MyInfo From(OwnerInfo o, string? email, string? phone) => new()
+    public static MyInfo From(OwnerInfo o) => new()
     {
         Id = o.Id,
         FullName = o.FullName,
-        Email = email,
-        Phone = phone,
+        Email = o.Email,
+        Phone = o.Phone,
         Tagline = o.Tagline,
         Bio = o.Bio,
         Location = o.Location,

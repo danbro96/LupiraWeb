@@ -10,7 +10,7 @@ public class ResumeTexWriterTests
 {
     private static readonly OwnerInfo Owner = new(
         Guid.NewGuid(), "Ada Lovelace", "Engines and numbers", null, "London",
-        "https://github.com/ada", "https://www.linkedin.com/in/ada/", null);
+        "https://github.com/ada", "https://www.linkedin.com/in/ada/", null, "ada@example.com", "+44 1");
 
     private static string Write(
         IReadOnlyList<CareerEngagementDto>? engagements = null,
@@ -18,7 +18,7 @@ public class ResumeTexWriterTests
         IReadOnlyList<CareerSkillDto>? skills = null,
         OwnerInfo? owner = null) =>
         ResumeTexWriter.Write(new ResumeSource(
-            owner ?? Owner, "ada@example.com", "+44 1", engagements ?? [], projects ?? [], skills ?? []));
+            owner ?? Owner, engagements ?? [], projects ?? [], skills ?? []));
 
     private static CareerEngagementDto Engagement(
         EngagementKind kind, string org, string title, DateOnly start, DateOnly? end = null,

@@ -61,7 +61,8 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         new(HttpStatusCode.OK) { Content = JsonContent.Create(value, options: JsonOpts) };
 
     private static CareerProfileDto Profile =>
-        new(OwnerPrincipalId, "Test User", "Tester", null, null, null, null, null);
+        new(OwnerPrincipalId, "Test User", "Tester", null, null,
+            ResumeTestFactory.OwnerEmail, ResumeTestFactory.OwnerPhone, null, null, null);
 
     private static CareerEngagementDto Engagement => new(
         ResumeTestFactory.SeededEngagementId,

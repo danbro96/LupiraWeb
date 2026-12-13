@@ -3,11 +3,12 @@ import ContactCard from "@/src/components/ContactCard";
 import Link from "@/src/components/Link";
 import SectionCard from "@/src/components/SectionCard";
 import SkillBadge from "@/src/components/SkillBadge";
-import { getEngagements, getMyInfo, getSkills } from "@/src/api/lupiraWebServerApi";
-import type { Engagement, MyInfo } from "@/src/api/models";
+import { getEngagements, getSkills } from "@/src/api/lupiraWebServerApi";
+import type { Engagement } from "@/src/api/models";
 import { formatPeriod } from "@/src/dates";
 import { roleAt } from "@/src/engagements";
 import { loadOr } from "@/src/load";
+import { loadProfile } from "@/src/profile";
 import { byStrength, maturityLevel } from "@/src/skills";
 
 export const metadata: Metadata = {
@@ -34,10 +35,7 @@ function Roles({ engagements }: { engagements: Engagement[] }) {
 
 export default async function AboutPage() {
   const [me, engagements, skills] = await Promise.all([
-    loadOr<MyInfo | null>("About profile", async () => {
-      const res = await getMyInfo();
-      return res.status === 200 ? res.data : null;
-    }, null),
+    loadProfile(),
     loadOr("About engagements", async () => (await getEngagements()).data, []),
     loadOr("About skills", async () => (await getSkills()).data, []),
   ]);

@@ -64,6 +64,9 @@ test("landing page greets with the profile from the backend", async ({
     page.getByRole("heading", { name: "Hi, I'm Stub Person" })
   ).toBeVisible();
   await expect(page.getByText("Stub tagline")).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "+46 70 000 00 00" })
+  ).toHaveAttribute("href", "tel:+46700000000");
 });
 
 test("share preview image renders", async ({ page, request }) => {
@@ -71,6 +74,10 @@ test("share preview image renders", async ({ page, request }) => {
   const ogImage = await page
     .locator('meta[property="og:image"]')
     .getAttribute("content");
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+    "content",
+    "Stub Person"
+  );
   const { pathname, search } = new URL(ogImage!);
   const response = await request.get(pathname + search);
   expect(response.status()).toBe(200);

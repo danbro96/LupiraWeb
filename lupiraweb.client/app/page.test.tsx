@@ -37,6 +37,7 @@ describe("LandingPage", () => {
       screen.getByRole("heading", { level: 1, name: "Welcome" })
     ).toBeInTheDocument();
     expect(screen.queryByText(/Bad Gateway/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/I'm Daniel/)).not.toBeInTheDocument();
     expect(console.error).toHaveBeenCalled();
   });
 
