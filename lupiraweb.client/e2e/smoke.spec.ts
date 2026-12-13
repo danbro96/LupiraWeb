@@ -3,6 +3,8 @@ import { test, expect } from "@playwright/test";
 const routes: { path: string; title: RegExp }[] = [
   { path: "/", title: /Lupira$/ },
   { path: "/about", title: /^About - Lupira$/ },
+  { path: "/work", title: /^Work - Lupira$/ },
+  { path: "/work/stub-work", title: /^Stub work - Lupira$/ },
   { path: "/demos", title: /^Demos - Lupira$/ },
   { path: "/kokos", title: /^Kokos - Lupira$/ },
   { path: "/cookies", title: /^Cookies - Lupira$/ },
@@ -20,6 +22,19 @@ test("unknown path serves the not-found page", async ({ page }) => {
   const response = await page.goto("/does-not-exist");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+});
+
+test("unknown work slug serves the not-found page", async ({ page }) => {
+  const response = await page.goto("/work/does-not-exist");
+  expect(response?.status()).toBe(404);
+});
+
+test("work page links to the case study", async ({ page }) => {
+  await page.goto("/work");
+  await page.getByRole("link", { name: /Stub work/ }).click();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Problem" })
+  ).toBeVisible();
 });
 
 test("landing page greets with the profile from the backend", async ({

@@ -11,6 +11,7 @@ using LupiraWeb.Server.Endpoints.Experiences;
 using LupiraWeb.Server.Endpoints.Media;
 using LupiraWeb.Server.Endpoints.Resume;
 using LupiraWeb.Server.Endpoints.Skills;
+using LupiraWeb.Server.Endpoints.Work;
 using LupiraWeb.Server.Integration.CareerApi;
 using LupiraWeb.Server.Integration.CareerApi.Auth;
 using LupiraWeb.Server.Integration.CareerApi.Repositories;
@@ -101,6 +102,7 @@ builder.Services.AddScoped<LupiraWeb.Server.Endpoints.Skills.SkillsHandler>();
 builder.Services.AddScoped<MediaHandler>();
 builder.Services.AddScoped<ArtifactsHandler>();
 builder.Services.AddScoped<ExperiencesHandler>();
+builder.Services.AddScoped<WorkHandler>();
 
 builder.Services.AddHttpClient<ChatHandler>(c =>
 {
@@ -164,6 +166,7 @@ app.MapResumeEndpoints();
 app.MapSkillsEndpoints();
 app.MapMediaEndpoints();
 app.MapArtifactsEndpoints();
+app.MapWorkEndpoints();
 app.MapExperiencesEndpoints();
 
 app.MapChatEndpoints();

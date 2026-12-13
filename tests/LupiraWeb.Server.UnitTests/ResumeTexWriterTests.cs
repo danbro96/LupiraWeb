@@ -29,7 +29,7 @@ public class ResumeTexWriterTests
 
     private static CareerProjectDto Project(
         string title, string? description = null, Guid? engagementId = null, DateOnly? start = null) =>
-        new(Guid.NewGuid(), ProjectKind.Professional, title, description, null, null, engagementId, start, null,
+        new(Guid.NewGuid(), ProjectKind.Professional, title, title.ToLowerInvariant(), description, null, null, engagementId, start, null,
             null, ProjectStatus.Active, []);
 
     private static CareerSkillDto Skill(

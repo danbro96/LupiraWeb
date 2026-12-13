@@ -14,10 +14,6 @@ public static class MediaEndpoints
                 (Guid id, MediaHandler handler, CancellationToken ct) => handler.GetAsync(id, ct))
             .WithName("GetMedia");
 
-        group.MapGet("/{id:guid}/blob",
-                (Guid id, MediaHandler handler, CancellationToken ct) => handler.DownloadAsync(id, ct))
-            .WithName("DownloadMedia");
-
         return app;
     }
 }

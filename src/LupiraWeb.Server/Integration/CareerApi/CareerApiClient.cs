@@ -38,6 +38,9 @@ internal sealed class CareerApiClient : ICareerApiClient
     public Task<CareerProjectDto?> GetProjectAsync(Guid id, CancellationToken ct) =>
         GetAsync<CareerProjectDto>($"{_prefix}/projects/{id}", ct);
 
+    public Task<CareerProjectDto?> GetProjectBySlugAsync(string slug, CancellationToken ct) =>
+        GetAsync<CareerProjectDto>($"{_prefix}/projects/by-slug/{Uri.EscapeDataString(slug)}", ct);
+
     public Task<IReadOnlyList<CareerSkillDto>> GetSkillsAsync(CancellationToken ct) =>
         GetListAsync<CareerSkillDto>($"{_prefix}/skills", ct);
 

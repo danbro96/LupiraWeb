@@ -1,3 +1,13 @@
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export async function customFetch<T>(
   url: string,
   init?: RequestInit,
@@ -16,7 +26,7 @@ export async function customFetch<T>(
         : await res.text();
 
   if (!res.ok) {
-    throw new Error(`${res.status} ${res.statusText} for ${url}`);
+    throw new ApiError(res.status, `${res.status} ${res.statusText} for ${url}`);
   }
 
   return {

@@ -12,6 +12,7 @@ export interface Project {
   id: string;
   kind: ProjectKind;
   title: string;
+  slug: string;
   /** @nullable */
   description?: string | null;
   /** @nullable */

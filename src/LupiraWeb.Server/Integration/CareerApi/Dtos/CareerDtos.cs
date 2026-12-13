@@ -36,6 +36,7 @@ public sealed record CareerProjectDto(
     Guid Id,
     ProjectKind Kind,
     string Title,
+    string Slug,
     string? Description,
     string? Narrative,
     string? Url,
@@ -71,7 +72,7 @@ public sealed record CareerProjectLink(Guid ProjectId, MediaRole Role);
 
 public sealed record CareerMediaDto(
     Guid Id,
-    string BlobRef,
+    string Url,
     string MimeType,
     int? Width,
     int? Height,

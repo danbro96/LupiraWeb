@@ -22,18 +22,10 @@ public class MediaHandler(ICareerApiClient client)
         return TypedResults.Ok(ToDto(media));
     }
 
-    public Task<Results<FileStreamHttpResult, NotFound>> DownloadAsync(Guid id, CancellationToken ct)
-    {
-        // TODO(escalation): CareerApi returns only a BlobRef (MinIO object key), with no endpoint that
-        // streams the binary. The route and response union are preserved, returning 404 until an upstream
-        // media-binary surface (or a presigned MinIO URL we can proxy) exists.
-        return Task.FromResult<Results<FileStreamHttpResult, NotFound>>(TypedResults.NotFound());
-    }
-
     private static MediaAssetDto ToDto(CareerMediaDto m) => new()
     {
         Id = m.Id,
-        BlobRef = m.BlobRef,
+        Url = m.Url,
         MimeType = m.MimeType,
         Width = m.Width,
         Height = m.Height,

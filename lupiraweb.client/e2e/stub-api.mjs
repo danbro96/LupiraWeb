@@ -16,6 +16,28 @@ const routes = {
     bio: "Stub bio.",
   }),
   "/api/resume/pdf": { type: "application/pdf", body: "%PDF-1.4 stub" },
+  "/api/work": json([
+    {
+      slug: "stub-work",
+      title: "Stub work",
+      kind: "Professional",
+      status: "Shipped",
+      start: "2020-01-01",
+      organizationName: "Stub Org",
+    },
+  ]),
+  "/api/work/stub-work": json({
+    slug: "stub-work",
+    title: "Stub work",
+    kind: "Professional",
+    status: "Shipped",
+    start: "2020-01-01",
+    organizationName: "Stub Org",
+    narrative: "## Problem\n\nStub narrative.",
+    skills: ["Stub skill"],
+    media: [],
+    links: [],
+  }),
 };
 
 createServer((req, res) => {

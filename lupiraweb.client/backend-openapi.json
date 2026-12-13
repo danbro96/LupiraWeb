@@ -340,30 +340,6 @@
         }
       }
     },
-    "/api/media/{id}/blob": {
-      "get": {
-        "tags": [
-          "Media"
-        ],
-        "operationId": "DownloadMedia",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
     "/api/artifacts": {
       "get": {
         "tags": [
@@ -411,6 +387,62 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ArtifactDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/work": {
+      "get": {
+        "tags": [
+          "Work"
+        ],
+        "operationId": "ListWork",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkItemDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/work/{slug}": {
+      "get": {
+        "tags": [
+          "Work"
+        ],
+        "operationId": "GetWork",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkDetailDto"
                 }
               }
             }
@@ -1057,7 +1089,7 @@
       "MediaAssetDto": {
         "required": [
           "id",
-          "blobRef",
+          "url",
           "mimeType",
           "altText",
           "linkedProjects",
@@ -1069,7 +1101,7 @@
             "type": "string",
             "format": "uuid"
           },
-          "blobRef": {
+          "url": {
             "type": "string"
           },
           "mimeType": {
@@ -1211,6 +1243,7 @@
           "id",
           "kind",
           "title",
+          "slug",
           "skills"
         ],
         "type": "object",
@@ -1223,6 +1256,9 @@
             "$ref": "#/components/schemas/ProjectKind"
           },
           "title": {
+            "type": "string"
+          },
+          "slug": {
             "type": "string"
           },
           "description": {
@@ -1603,6 +1639,221 @@
             "type": "string"
           }
         }
+      },
+      "WorkDetailDto": {
+        "required": [
+          "slug",
+          "title",
+          "kind",
+          "status",
+          "skills",
+          "media",
+          "links"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "narrative": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "outcome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProjectKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProjectStatus"
+          },
+          "start": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "end": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "organizationName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkMediaDto"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkLinkDto"
+            }
+          }
+        }
+      },
+      "WorkItemDto": {
+        "required": [
+          "slug",
+          "title",
+          "kind",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProjectKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProjectStatus"
+          },
+          "start": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "end": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "organizationName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "thumbnail": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkMediaDto"
+              }
+            ]
+          }
+        }
+      },
+      "WorkLinkDto": {
+        "required": [
+          "kind",
+          "title",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ArtifactKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "WorkMediaDto": {
+        "required": [
+          "url",
+          "mimeType",
+          "altText",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string"
+          },
+          "caption": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "width": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "height": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "role": {
+            "$ref": "#/components/schemas/MediaRole"
+          }
+        }
       }
     }
   },
@@ -1630,6 +1881,9 @@
     },
     {
       "name": "Skills"
+    },
+    {
+      "name": "Work"
     }
   ]
 }

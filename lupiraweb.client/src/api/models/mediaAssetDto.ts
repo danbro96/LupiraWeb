@@ -8,7 +8,7 @@ import type { MediaProjectLinkDto } from './mediaProjectLinkDto';
 
 export interface MediaAssetDto {
   id: string;
-  blobRef: string;
+  url: string;
   mimeType: string;
   /** @nullable */
   width?: number | null;

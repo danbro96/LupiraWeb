@@ -24,7 +24,7 @@ public class MediaEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var list = await response.Content.ReadFromJsonAsync<List<MediaAssetDto>>(TestJson.Options);
-        Assert.NotNull(list);
+        Assert.Equal(CareerApiStubHandler.HeroImageUrl, Assert.Single(list!).Url);
     }
 
     [Fact]
@@ -33,17 +33,6 @@ public class MediaEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
         var client = _factory.CreateClient();
 
         var response = await client.GetAsync($"/api/media/{Guid.NewGuid()}");
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task Download_blob_returns_404_until_upstream_binary_surface_exists()
-    {
-        // Degraded behavior: CareerApi exposes no media binary endpoint (only a BlobRef/MinIO key).
-        var client = _factory.CreateClient();
-
-        var response = await client.GetAsync($"/api/media/{Guid.NewGuid()}/blob");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

@@ -19,6 +19,9 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
 
     public static readonly Guid OwnerPrincipalId = Guid.Parse("90000000-0000-0000-0000-000000000001");
     public static readonly Guid OrganizationId = Guid.Parse("80000000-0000-0000-0000-000000000001");
+    public static readonly Guid HeroImageId = Guid.Parse("50000000-0000-0000-0000-000000000001");
+    public const string ProjectSlug = "lupiraweb";
+    public const string HeroImageUrl = "https://s3.test/lupira-career/media/x/hero.png?X-Amz-Signature=abc";
 
     protected override Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request, CancellationToken cancellationToken)
@@ -36,13 +39,15 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         ["public", _, "engagements", var id] => MatchOr404(id, ResumeTestFactory.SeededEngagementId, Engagement),
         ["public", _, "projects"] => Json(new[] { Project }),
         ["public", _, "projects", var id] => MatchOr404(id, ResumeTestFactory.SeededProjectId, Project),
+        ["public", _, "projects", "by-slug", var slug] => slug == ProjectSlug ? Json(Project) : new HttpResponseMessage(HttpStatusCode.NotFound),
         ["public", _, "skills"] => Json(new[] { Skill }),
         ["public", _, "skills", var id] => MatchOr404(id, ResumeTestFactory.SeededSkillId, Skill),
         ["public", _, "skills", var id, "timeline"] => MatchOr404(id, ResumeTestFactory.SeededSkillId, Timeline),
         ["public", _, "skills", var id, "maturity"] => MatchOr404(id, ResumeTestFactory.SeededSkillId, Maturity),
         ["public", _, "experience"] => Json(Experience),
-        ["public", _, "media"] => Json(Array.Empty<CareerMediaDto>()),
-        ["public", _, "artifacts"] => Json(Array.Empty<CareerArtifactDto>()),
+        ["public", _, "media"] => Json(new[] { HeroImage }),
+        ["public", _, "media", var id] => MatchOr404(id, HeroImageId, HeroImage),
+        ["public", _, "artifacts"] => Json(new[] { Repo }),
         _ => new HttpResponseMessage(HttpStatusCode.NotFound),
     };
 
@@ -76,6 +81,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         ResumeTestFactory.SeededProjectId,
         ProjectKind.Professional,
         "LupiraWeb",
+        ProjectSlug,
         null,
         "## Problem",
         null,
@@ -85,6 +91,30 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         null,
         ProjectStatus.Active,
         [ResumeTestFactory.SeededSkillId]);
+
+    private static CareerMediaDto HeroImage => new(
+        HeroImageId,
+        HeroImageUrl,
+        "image/png",
+        1200,
+        630,
+        "The landing page",
+        "Landing",
+        false,
+        [new CareerProjectLink(ResumeTestFactory.SeededProjectId, MediaRole.Hero)],
+        []);
+
+    private static CareerArtifactDto Repo => new(
+        Guid.Parse("60000000-0000-0000-0000-000000000001"),
+        ArtifactKind.Repo,
+        "https://github.com/danbro96/LupiraWeb",
+        "Source",
+        null,
+        null,
+        false,
+        [ResumeTestFactory.SeededProjectId],
+        [],
+        []);
 
     private static CareerSkillDto Skill => new(
         ResumeTestFactory.SeededSkillId,

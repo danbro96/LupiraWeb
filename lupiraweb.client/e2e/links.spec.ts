@@ -1,6 +1,14 @@
 import { test, expect } from "@playwright/test";
 
-const pages = ["/", "/about", "/demos", "/kokos", "/cookies"];
+const pages = [
+  "/",
+  "/about",
+  "/work",
+  "/work/stub-work",
+  "/demos",
+  "/kokos",
+  "/cookies",
+];
 
 for (const path of pages) {
   test(`${path} has no broken same-origin links or images`, async ({

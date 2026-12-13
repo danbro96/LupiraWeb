@@ -15,4 +15,7 @@ internal sealed class ProjectRepository(ICareerApiClient client) : IProjectRepos
 
     public Task<CareerProjectDto?> GetAsync(Guid id, CancellationToken ct) =>
         client.GetProjectAsync(id, ct);
+
+    public Task<CareerProjectDto?> GetBySlugAsync(string slug, CancellationToken ct) =>
+        client.GetProjectBySlugAsync(slug, ct);
 }

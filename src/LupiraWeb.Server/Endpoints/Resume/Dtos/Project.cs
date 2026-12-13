@@ -8,6 +8,7 @@ public sealed class Project
     public required Guid Id { get; set; }
     public required ProjectKind Kind { get; set; }
     public required string Title { get; set; }
+    public required string Slug { get; set; }
     public string? Description { get; set; }
     public string? Narrative { get; set; }
     public string? Url { get; set; }
@@ -26,6 +27,7 @@ public sealed class Project
             Id = p.Id,
             Kind = p.Kind,
             Title = p.Title,
+            Slug = p.Slug,
             Description = p.Description,
             Narrative = p.Narrative,
             Url = p.Url,

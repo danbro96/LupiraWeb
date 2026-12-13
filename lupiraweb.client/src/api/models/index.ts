@@ -47,3 +47,7 @@ export * from './skillTimelineResponse';
 export * from './synthesizeRequest';
 export * from './titleEpochDto';
 export * from './voice';
+export * from './workDetailDto';
+export * from './workItemDto';
+export * from './workLinkDto';
+export * from './workMediaDto';

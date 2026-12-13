@@ -1,0 +1,94 @@
+using LupiraWeb.Server.Contracts;
+using LupiraWeb.Server.Data.Repositories;
+using LupiraWeb.Server.Endpoints.Work.Dtos;
+using LupiraWeb.Server.Integration.CareerApi;
+using LupiraWeb.Server.Integration.CareerApi.Dtos;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace LupiraWeb.Server.Endpoints.Work;
+
+public class WorkHandler(
+    IProjectRepository projects,
+    IEngagementRepository engagements,
+    ISkillRepository skills,
+    ICareerApiClient client)
+{
+    public async Task<Ok<IReadOnlyList<WorkItemDto>>> ListAsync(CancellationToken ct)
+    {
+        var projectList = await projects.ListAsync(ct);
+        var organizations = await OrganizationNamesAsync(ct);
+        var media = await client.GetMediaAsync(ct);
+
+        return TypedResults.Ok<IReadOnlyList<WorkItemDto>>(projectList.Select(p => new WorkItemDto
+        {
+            Slug = p.Slug,
+            Title = p.Title,
+            Description = p.Description,
+            Kind = p.Kind,
+            Status = p.Status,
+            Start = p.Start,
+            End = p.End,
+            OrganizationName = OrganizationOf(p, organizations),
+            Thumbnail = MediaOf(p, media)
+                .Where(m => m.MimeType.StartsWith("image/", StringComparison.Ordinal))
+                .OrderBy(m => m.Role switch { MediaRole.Thumbnail => 0, MediaRole.Hero => 1, _ => 2 })
+                .FirstOrDefault(),
+        }).ToList());
+    }
+
+    public async Task<Results<Ok<WorkDetailDto>, NotFound>> GetAsync(string slug, CancellationToken ct)
+    {
+        var p = await projects.GetBySlugAsync(slug, ct);
+        if (p is null)
+            return TypedResults.NotFound();
+
+        var organizations = await OrganizationNamesAsync(ct);
+        var skillNames = (await skills.ListAsync(ct)).ToDictionary(s => s.Id, s => s.Name);
+        var media = await client.GetMediaAsync(ct);
+        var artifacts = await client.GetArtifactsAsync(ct);
+
+        return TypedResults.Ok(new WorkDetailDto
+        {
+            Slug = p.Slug,
+            Title = p.Title,
+            Description = p.Description,
+            Narrative = p.Narrative,
+            Outcome = p.Outcome,
+            Url = p.Url,
+            Kind = p.Kind,
+            Status = p.Status,
+            Start = p.Start,
+            End = p.End,
+            OrganizationName = OrganizationOf(p, organizations),
+            Skills = p.SkillIds.Where(skillNames.ContainsKey).Select(id => skillNames[id]).ToList(),
+            Media = MediaOf(p, media)
+                .Where(m => m.Role != MediaRole.Thumbnail)
+                .OrderBy(m => m.Role == MediaRole.Hero ? 0 : 1)
+                .ToList(),
+            Links = artifacts
+                .Where(a => a.LinkedProjectIds.Contains(p.Id))
+                .Select(a => new WorkLinkDto { Kind = a.Kind, Title = a.Title, Url = a.Url, Description = a.Description })
+                .ToList(),
+        });
+    }
+
+    private async Task<Dictionary<Guid, string?>> OrganizationNamesAsync(CancellationToken ct) =>
+        (await engagements.ListAsync(ct)).ToDictionary(e => e.Id, e => e.OrganizationName);
+
+    private static string? OrganizationOf(CareerProjectDto p, Dictionary<Guid, string?> organizations) =>
+        p.EngagementId is Guid id ? organizations.GetValueOrDefault(id) : null;
+
+    private static IEnumerable<WorkMediaDto> MediaOf(CareerProjectDto p, IEnumerable<CareerMediaDto> media) =>
+        media.SelectMany(m => m.LinkedProjects
+            .Where(l => l.ProjectId == p.Id)
+            .Select(l => new WorkMediaDto
+            {
+                Url = m.Url,
+                MimeType = m.MimeType,
+                AltText = m.AltText,
+                Caption = m.Caption,
+                Width = m.Width,
+                Height = m.Height,
+                Role = l.Role,
+            }));
+}

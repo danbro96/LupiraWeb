@@ -15,6 +15,7 @@ public interface ICareerApiClient
 
     Task<IReadOnlyList<CareerProjectDto>> GetProjectsAsync(Guid? engagementId, CancellationToken ct);
     Task<CareerProjectDto?> GetProjectAsync(Guid id, CancellationToken ct);
+    Task<CareerProjectDto?> GetProjectBySlugAsync(string slug, CancellationToken ct);
 
     Task<IReadOnlyList<CareerSkillDto>> GetSkillsAsync(CancellationToken ct);
     Task<CareerSkillDto?> GetSkillAsync(Guid id, CancellationToken ct);

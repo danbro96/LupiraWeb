@@ -80,13 +80,14 @@ public class ResumeEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
     }
 
     [Fact]
-    public async Task GetProject_by_id_carries_the_markdown_narrative()
+    public async Task GetProject_by_id_carries_the_markdown_narrative_and_slug()
     {
         var client = _factory.CreateClient();
 
         var project = await client.GetFromJsonAsync<Project>($"/api/resume/projects/{ResumeTestFactory.SeededProjectId}", TestJson.Options);
 
         Assert.Equal("## Problem", project!.Narrative);
+        Assert.Equal(CareerApiStubHandler.ProjectSlug, project.Slug);
     }
 
     [Fact]

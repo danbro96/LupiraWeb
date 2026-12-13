@@ -1,0 +1,16 @@
+using LupiraWeb.Server.Contracts;
+
+namespace LupiraWeb.Server.Endpoints.Work.Dtos;
+
+public sealed class WorkItemDto
+{
+    public required string Slug { get; set; }
+    public required string Title { get; set; }
+    public string? Description { get; set; }
+    public required ProjectKind Kind { get; set; }
+    public required ProjectStatus Status { get; set; }
+    public DateOnly? Start { get; set; }
+    public DateOnly? End { get; set; }
+    public string? OrganizationName { get; set; }
+    public WorkMediaDto? Thumbnail { get; set; }
+}

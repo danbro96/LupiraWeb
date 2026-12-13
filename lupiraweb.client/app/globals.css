@@ -3,3 +3,28 @@
 body {
   @apply bg-slate-900 text-gray-200;
 }
+
+.narrative {
+  @apply max-w-3xl space-y-4 leading-relaxed text-slate-300;
+}
+.narrative h2 {
+  @apply pt-2 text-xl font-semibold text-gray-100;
+}
+.narrative h3 {
+  @apply font-semibold text-gray-100;
+}
+.narrative ul {
+  @apply list-disc space-y-1 pl-6;
+}
+.narrative ol {
+  @apply list-decimal space-y-1 pl-6;
+}
+.narrative a {
+  @apply text-teal-300 underline;
+}
+.narrative code {
+  @apply rounded bg-slate-800 px-1 text-sm;
+}
+.narrative strong {
+  @apply text-gray-100;
+}

@@ -5,7 +5,7 @@ namespace LupiraWeb.Server.Endpoints.Media.Dtos;
 public sealed class MediaAssetDto
 {
     public required Guid Id { get; set; }
-    public required string BlobRef { get; set; }
+    public required string Url { get; set; }
     public required string MimeType { get; set; }
     public int? Width { get; set; }
     public int? Height { get; set; }

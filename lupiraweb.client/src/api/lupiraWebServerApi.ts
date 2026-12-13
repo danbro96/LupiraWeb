@@ -25,7 +25,9 @@ import type {
   SkillRelatedResponse,
   SkillTimelineResponse,
   SynthesizeRequest,
-  Voice
+  Voice,
+  WorkDetailDto,
+  WorkItemDto
 } from './models';
 
 import { customFetch } from './fetcher';
@@ -507,39 +509,6 @@ export const getMedia = async (id: string, options?: Parameters<typeof customFet
 
 
 
-export type downloadMediaResponse404 = {
-  data: void
-  status: 404
-}
-
-;
-export type downloadMediaResponseError = (downloadMediaResponse404) & {
-  headers: Headers;
-};
-
-export type downloadMediaResponse = (downloadMediaResponseError)
-
-export const getDownloadMediaUrl = (id: string,) => {
-
-
-
-
-  return `/api/media/${id}/blob`
-}
-
-export const downloadMedia = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<downloadMediaResponse> => {
-
-  return customFetch<downloadMediaResponse>(getDownloadMediaUrl(id),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
 export type listArtifactsResponse200 = {
   data: ArtifactDto[]
   status: 200
@@ -603,6 +572,79 @@ export const getGetArtifactUrl = (id: string,) => {
 export const getArtifact = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<getArtifactResponse> => {
 
   return customFetch<getArtifactResponse>(getGetArtifactUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type listWorkResponse200 = {
+  data: WorkItemDto[]
+  status: 200
+}
+
+export type listWorkResponseSuccess = (listWorkResponse200) & {
+  headers: Headers;
+};
+;
+
+export type listWorkResponse = (listWorkResponseSuccess)
+
+export const getListWorkUrl = () => {
+
+
+
+
+  return `/api/work`
+}
+
+export const listWork = async ( options?: Parameters<typeof customFetch>[1]): Promise<listWorkResponse> => {
+
+  return customFetch<listWorkResponse>(getListWorkUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type getWorkResponse200 = {
+  data: WorkDetailDto
+  status: 200
+}
+
+export type getWorkResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getWorkResponseSuccess = (getWorkResponse200) & {
+  headers: Headers;
+};
+export type getWorkResponseError = (getWorkResponse404) & {
+  headers: Headers;
+};
+
+export type getWorkResponse = (getWorkResponseSuccess | getWorkResponseError)
+
+export const getGetWorkUrl = (slug: string,) => {
+
+
+
+
+  return `/api/work/${slug}`
+}
+
+export const getWork = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<getWorkResponse> => {
+
+  return customFetch<getWorkResponse>(getGetWorkUrl(slug),
   {
     ...options,
     method: 'GET'
