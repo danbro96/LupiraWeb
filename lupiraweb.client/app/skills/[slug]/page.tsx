@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import Link from "@/src/components/Link";
-import MaturityDots from "@/src/components/MaturityDots";
 import PageHeader from "@/src/components/PageHeader";
 import SectionCard from "@/src/components/SectionCard";
 import SkillBadge from "@/src/components/SkillBadge";
+import SkillTile from "@/src/components/SkillTile";
 import { getSkill } from "@/src/api/lupiraWebServerApi";
 import { ApiError } from "@/src/api/fetcher";
 import type { SkillDetailDto } from "@/src/api/models";
@@ -41,8 +41,7 @@ export default async function SkillPage({ params }: Props) {
           <>
             <span>{skill.category}</span>
             <span aria-hidden="true">·</span>
-            <span>{skill.maturity}</span>
-            <MaturityDots maturity={skill.maturity} />
+            <SkillTile name={skill.maturity} maturity={skill.maturity} />
           </>
         }
       >
@@ -65,9 +64,9 @@ export default async function SkillPage({ params }: Props) {
         <SectionCard title="Maturity over time">
           <ol className="space-y-2">
             {skill.trajectory.map((point) => (
-              <li key={`${point.occurredOn}-${point.maturity}`} className="flex flex-wrap gap-x-3">
-                <span className="w-20 font-mono text-xs leading-6 text-fg-subtle">{formatMonth(point.occurredOn)}</span>
-                <span className="font-medium text-fg">{point.maturity}</span>
+              <li key={`${point.occurredOn}-${point.maturity}`} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="w-20 font-mono text-xs text-fg-subtle">{formatMonth(point.occurredOn)}</span>
+                <SkillTile name={point.maturity} maturity={point.maturity} />
                 {point.reason && <span className="text-fg-muted">{point.reason}</span>}
               </li>
             ))}

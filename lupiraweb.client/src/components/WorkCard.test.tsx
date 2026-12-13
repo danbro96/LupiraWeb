@@ -26,4 +26,20 @@ describe("WorkCard", () => {
     render(<WorkCard work={item({ status: "Active", end: null })} />);
     expect(screen.getByText("Active")).toBeInTheDocument();
   });
+
+  it("draws a cover when the work has no thumbnail", () => {
+    const { container } = render(<WorkCard work={item({})} />);
+    expect(container.querySelector("[aria-hidden='true'] svg")).toBeInTheDocument();
+    expect(container.querySelector("img")).not.toBeInTheDocument();
+  });
+
+  it("shows the thumbnail instead of a cover", () => {
+    const { container } = render(
+      <WorkCard
+        work={item({ thumbnail: { url: "https://s3.test/bench.png", mimeType: "image/png", altText: "The test bench", role: "Thumbnail" } })}
+      />
+    );
+    expect(screen.getByRole("img", { name: "The test bench" })).toBeInTheDocument();
+    expect(container.querySelector("svg")).not.toBeInTheDocument();
+  });
 });

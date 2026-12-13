@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 const root = process.cwd();
 const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
 const tokens = Object.fromEntries(
-  [...css.matchAll(/--color-([a-z-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, hex]) => [name, hex])
+  [...css.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, hex]) => [name, hex])
 );
 
 function luminance(hex: string): number {
@@ -31,6 +31,11 @@ describe("theme tokens", () => {
     ["success", "surface"],
     ["signature", "surface"],
     ["danger", "surface"],
+    ["fg-muted", "data-1"],
+    ["fg", "data-2"],
+    ["fg", "data-3"],
+    ["on-accent", "data-4"],
+    ["on-accent", "data-5"],
   ])("%s on %s meets WCAG AA for text", (fg, bg) => {
     expect(tokens[fg], fg).toBeDefined();
     expect(tokens[bg], bg).toBeDefined();

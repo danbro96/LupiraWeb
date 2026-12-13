@@ -3,6 +3,7 @@ import { useId } from "react";
 import type { WorkItemDto } from "@/src/api/models";
 import { formatPeriod } from "@/src/dates";
 import Chip from "./Chip";
+import WorkCover from "./WorkCover";
 import WorkMedia from "./WorkMedia";
 import { cardLink } from "./ui";
 
@@ -15,7 +16,7 @@ export default function WorkCard({ work }: { work: WorkItemDto }): React.ReactEl
       aria-labelledby={titleId}
       className={`${cardLink} block h-full overflow-hidden`}
     >
-      {work.thumbnail && <WorkMedia media={work.thumbnail} className="aspect-video rounded-none" />}
+      {work.thumbnail ? <WorkMedia media={work.thumbnail} className="aspect-video rounded-none" /> : <WorkCover />}
       <div className="space-y-2 p-5">
         <Chip tone={active ? "success" : "neutral"} dot={active}>
           {work.status}

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import CareerTimeline from "@/src/components/CareerTimeline";
 import Chip from "@/src/components/Chip";
+import Eyebrow from "@/src/components/Eyebrow";
 import Link from "@/src/components/Link";
 import PageHeader from "@/src/components/PageHeader";
 import SkillBadge from "@/src/components/SkillBadge";
+import { card } from "@/src/components/ui";
 import { getEngagements, getProjects } from "@/src/api/lupiraWebServerApi";
 import type { Engagement, EngagementKind, Project, Skill } from "@/src/api/models";
 import { formatPeriod } from "@/src/dates";
@@ -102,6 +105,15 @@ export default async function ExperiencePage() {
   return (
     <section className="space-y-8">
       <PageHeader title="Experience" />
+
+      {engagements.length > 0 && (
+        <section aria-labelledby="timeline" className={`${card} space-y-4 p-6`}>
+          <Eyebrow as="h2" id="timeline">
+            Timeline
+          </Eyebrow>
+          <CareerTimeline engagements={engagements} today={Temporal.Now.plainDateISO()} />
+        </section>
+      )}
 
       {entries.length === 0 && <p className="text-fg-subtle">Nothing published yet.</p>}
 

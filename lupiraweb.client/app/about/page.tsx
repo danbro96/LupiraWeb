@@ -3,7 +3,7 @@ import ContactCard from "@/src/components/ContactCard";
 import Link from "@/src/components/Link";
 import PageHeader from "@/src/components/PageHeader";
 import SectionCard from "@/src/components/SectionCard";
-import SkillBadge from "@/src/components/SkillBadge";
+import SkillTile from "@/src/components/SkillTile";
 import { buttonClass } from "@/src/components/ui";
 import { getEngagements, getSkills } from "@/src/api/lupiraWebServerApi";
 import type { Engagement } from "@/src/api/models";
@@ -86,7 +86,7 @@ export default async function AboutPage() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {members.map((s) => (
-                      <SkillBadge key={s.id} label={s.name} href={`/skills/${s.slug}`} />
+                      <SkillTile key={s.id} name={s.name} maturity={s.maturity} href={`/skills/${s.slug}`} />
                     ))}
                   </div>
                 </div>

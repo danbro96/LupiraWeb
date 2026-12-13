@@ -59,13 +59,13 @@ describe("ExperiencePage", () => {
   it("lists engagements and standalone projects newest first under their start year", async () => {
     render(await ExperiencePage());
 
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["2023", "2019", "2012"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Timeline", "2023", "2019", "2012"]);
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
       "Trainee → Consultant — Strivo",
       "Home lab",
       "Mechanical Engineering — KTH",
     ]);
-    expect(screen.getByText(/Study/)).toBeInTheDocument();
+    expect(within(screen.getByRole("article", { name: "Mechanical Engineering — KTH" })).getByText(/Study/)).toBeInTheDocument();
   });
 
   it("links nested projects to their case studies and skills to their pages", async () => {
@@ -87,6 +87,16 @@ describe("ExperiencePage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("charts engagements on a timeline, newest first", async () => {
+    render(await ExperiencePage());
+
+    const timeline = screen.getByRole("region", { name: "Timeline" });
+    expect(within(timeline).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "Consultant — Strivo, Feb 2023 – present",
+      "Mechanical Engineering — KTH, Aug 2012 – Jun 2014",
+    ]);
+  });
+
   it("shows an empty state when the backend fails", async () => {
     vi.mocked(getEngagements).mockRejectedValue(new Error("502 Bad Gateway"));
     vi.mocked(getProjects).mockRejectedValue(new Error("502 Bad Gateway"));
@@ -94,5 +104,6 @@ describe("ExperiencePage", () => {
     render(await ExperiencePage());
 
     expect(screen.getByText("Nothing published yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Timeline" })).not.toBeInTheDocument();
   });
 });

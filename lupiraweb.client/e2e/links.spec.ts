@@ -34,7 +34,7 @@ for (const path of pages) {
         targets
           .map((t) => new URL(t, baseURL))
           .filter((u) => u.origin === new URL(baseURL!).origin)
-          .map((u) => u.pathname)
+          .map((u) => u.pathname + u.search)
       ),
     ];
 

@@ -15,6 +15,11 @@
   --color-signature: #e76f51;
   --color-success: #4ade80;
   --color-danger: #f87171;
+  --color-data-1: #12323d;
+  --color-data-2: #134e4a;
+  --color-data-3: #0f766e;
+  --color-data-4: #14b8a6;
+  --color-data-5: #5eead4;
 }
 
 @theme inline {

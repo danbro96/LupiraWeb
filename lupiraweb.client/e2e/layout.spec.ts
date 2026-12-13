@@ -14,14 +14,27 @@ test.describe("on a phone", () => {
 
   test("the header fits without sideways scrolling and keeps the logo", async ({ page }) => {
     await page.goto("/");
-    const { scrollWidth, innerWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
     const logo = await page.getByRole("banner").getByRole("img", { name: "Lupira" }).boundingBox();
     expect(logo?.width).toBe(32);
   });
+
+  for (const path of ["/", "/experience", "/skills"]) {
+    test(`${path} fits without sideways scrolling`, async ({ page }) => {
+      await page.goto(path);
+      const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+    });
+  }
+});
+
+test("the portrait loads through the image optimizer", async ({ page }) => {
+  await page.goto("/");
+  const portrait = page.getByRole("img", { name: "Stub Person" });
+  await expect(portrait).toHaveJSProperty("complete", true);
+  expect(await portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("the photo lightbox dims the page behind it", async ({ page }) => {
