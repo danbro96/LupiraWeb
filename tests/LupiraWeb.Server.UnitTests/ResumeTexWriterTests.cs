@@ -28,9 +28,10 @@ public class ResumeTexWriterTests
             [new CareerTitleEpochDto(Guid.NewGuid(), title, start, end)], []);
 
     private static CareerProjectDto Project(
-        string title, string? description = null, Guid? engagementId = null, DateOnly? start = null) =>
+        string title, string? description = null, Guid? engagementId = null, DateOnly? start = null,
+        ProjectStatus status = ProjectStatus.Active) =>
         new(Guid.NewGuid(), ProjectKind.Professional, title, title.ToLowerInvariant(), description, null, null, engagementId, start, null,
-            null, ProjectStatus.Active, []);
+            null, status, []);
 
     private static CareerSkillDto Skill(
         string name, Maturity maturity = Maturity.Working, Guid? parent = null, Guid? id = null,
@@ -122,7 +123,15 @@ public class ResumeTexWriterTests
 
         Assert.Contains(@"\section[\faCode]{Projects}", tex);
         Assert.Contains(@"\job{2024/01 - present}{Lupira}{Self-hosted family platform}", tex);
-        Assert.Contains(@"\worksample{2025/05}{Mlemmel}{Voron/VzBot hybrid printer.}", tex);
+        Assert.Contains(@"\worksample{2025/05 - present}{Mlemmel}{Voron/VzBot hybrid printer.}", tex);
+    }
+
+    [Fact]
+    public void A_project_that_is_not_active_and_has_no_end_shows_only_its_start()
+    {
+        var tex = Write(projects: [Project("Bench", "Test bench.", start: new DateOnly(2021, 4, 1), status: ProjectStatus.Archived)]);
+
+        Assert.Contains(@"\worksample{2021/04}{Bench}{Test bench.}", tex);
     }
 
     [Fact]

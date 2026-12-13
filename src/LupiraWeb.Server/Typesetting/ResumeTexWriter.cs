@@ -117,7 +117,7 @@ internal static class ResumeTexWriter
         }
 
         foreach (var p in samples)
-            tex.AppendLine($@"\worksample{{{(p.Start is DateOnly start ? Range(start, p.End, ongoing: false) : "")}}}{{{Text(p.Title)}}}{{{Text(p.Description)}}}");
+            tex.AppendLine($@"\worksample{{{(p.Start is DateOnly start ? Range(start, p.End, ongoing: p.Status == ProjectStatus.Active) : "")}}}{{{Text(p.Title)}}}{{{Text(p.Description)}}}");
     }
 
     private static string Role(CareerEngagementDto e)
