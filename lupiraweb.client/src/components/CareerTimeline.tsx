@@ -4,7 +4,7 @@ import { careerTimeline, type TimelineTone } from "@/src/timeline";
 const bars: Record<TimelineTone, string> = {
   current: "bg-accent shadow-[0_0_12px] shadow-accent/35",
   past: "bg-data-3",
-  study: "border border-data-3 bg-data-2",
+  study: "border-[1.5px] border-data-4",
 };
 
 const legend: [TimelineTone, string][] = [
