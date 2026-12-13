@@ -142,16 +142,6 @@ export default function AboutPage() {
       <SectionCard title="Contact">
         <ContactCard />
       </SectionCard>
-
-      <div className="flex justify-end border-t border-slate-800 pt-6">
-        <a
-          href="/Resume_Daniel_Brostrom.pdf"
-          download
-          className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2 text-sm text-gray-200 hover:border-teal-400 hover:text-teal-400 transition-colors"
-        >
-          Download resumé (PDF)
-        </a>
-      </div>
     </article>
   );
 }

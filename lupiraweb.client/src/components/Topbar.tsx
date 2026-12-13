@@ -10,7 +10,6 @@ export default function Topbar(): React.ReactElement {
         <nav className="flex gap-4 text-sm">
           <Link href="/">Home</Link>
           <Link href="/about">About</Link>
-          {/* <Link href="/projects">Projects</Link> */}
           <Link href="/kokos">Kokos</Link>
           <Link href="/demos">Demos</Link>
         </nav>

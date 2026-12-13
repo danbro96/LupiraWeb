@@ -1,12 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import Topbar from "@/src/components/Topbar";
 import Footer from "@/src/components/Footer";
+import { SITE_URL } from "@/src/site";
 import "./globals.css";
 
+const description = "Portfolio of Daniel Broström.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     template: "%s - Lupira",
     default: "Lupira",
+  },
+  description,
+  openGraph: {
+    type: "website",
+    siteName: "Lupira",
+    locale: "en",
+    description,
   },
 };
 

@@ -41,7 +41,7 @@ dotnet test
 # Frontend unit (Vitest + RTL)
 cd lupiraweb.client && npm test
 
-# Frontend e2e (Playwright — needs backend running)
+# Frontend e2e (Playwright against e2e/stub-api.mjs; needs `npm run build` first)
 cd lupiraweb.client && npm run test:e2e
 ```
 

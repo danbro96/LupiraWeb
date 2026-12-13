@@ -39,8 +39,7 @@ Two workflows in [.github/workflows/](../.github/workflows/).
 | `contract-drift` | The committed [public spec](../lupiraweb.client/backend-openapi.json) matches what the build produces. Fails if a backend change regenerated the spec but the dev forgot to commit it. |
 | `client-drift` | `npm run generate:api` produces the same Orval output as what's committed under [lupiraweb.client/src/api/](../lupiraweb.client/src/api/) (excluding the hand-written [fetcher.ts](../lupiraweb.client/src/api/fetcher.ts)). |
 | `frontend-test` | `npm run lint` + `npm test` (Vitest). |
-
-Playwright E2E is **not in CI** — run it locally with `npm run test:e2e` when it matters.
+| `frontend-e2e` | Production build (`next build` + `next start`) passes Playwright against a stub BFF ([e2e/stub-api.mjs](../lupiraweb.client/e2e/stub-api.mjs)): routes render, same-origin links/images resolve, share image renders. |
 
 Make all four jobs required in branch protection for `main`.
 

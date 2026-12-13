@@ -1,18 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-const routes: { path: string; title: RegExp; status: number }[] = [
-  { path: "/", title: /Lupira$/, status: 200 },
-  { path: "/about", title: /^About - Lupira$/, status: 200 },
-  { path: "/projects", title: /^Projects - Lupira$/, status: 200 },
-  { path: "/projects/example", title: /^Project Example - Lupira$/, status: 200 },
-  { path: "/kokos", title: /^Kokos - Lupira$/, status: 200 },
-  { path: "/cookies", title: /^Cookies - Lupira$/, status: 200 },
+const routes: { path: string; title: RegExp }[] = [
+  { path: "/", title: /Lupira$/ },
+  { path: "/about", title: /^About - Lupira$/ },
+  { path: "/demos", title: /^Demos - Lupira$/ },
+  { path: "/kokos", title: /^Kokos - Lupira$/ },
+  { path: "/cookies", title: /^Cookies - Lupira$/ },
 ];
 
-for (const { path, title, status } of routes) {
+for (const { path, title } of routes) {
   test(`${path} renders with correct title`, async ({ page }) => {
     const response = await page.goto(path);
-    expect(response?.status()).toBe(status);
+    expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(title);
   });
 }
@@ -23,12 +22,23 @@ test("unknown path serves the not-found page", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
 });
 
-test("landing page renders a weather forecast from the backend", async ({
+test("landing page greets with the profile from the backend", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Weather forecast" })).toBeVisible();
-  // The minimal API always returns 5 items.
-  const items = page.locator("main ul > li");
-  await expect(items).toHaveCount(5);
+  await expect(
+    page.getByRole("heading", { name: "Hi, I'm Stub Person" })
+  ).toBeVisible();
+  await expect(page.getByText("Stub tagline")).toBeVisible();
+});
+
+test("share preview image renders", async ({ page, request }) => {
+  await page.goto("/");
+  const ogImage = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute("content");
+  const { pathname, search } = new URL(ogImage!);
+  const response = await request.get(pathname + search);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("image/png");
 });

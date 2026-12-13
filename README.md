@@ -54,5 +54,5 @@ Requires **Docker Desktop** running, the **Container Tools** workload in the Vis
 ```bash
 dotnet test                                # backend unit + integration
 cd lupiraweb.client && npm test            # frontend unit (Vitest + RTL)
-cd lupiraweb.client && npm run test:e2e    # e2e (Playwright; needs backend running)
+cd lupiraweb.client && npm run test:e2e    # e2e (Playwright; build first — runs against a stub API)
 ```
