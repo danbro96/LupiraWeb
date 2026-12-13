@@ -11,13 +11,11 @@ import { formatPeriod } from "@/src/dates";
 import { roleAt } from "@/src/engagements";
 import { loadOr } from "@/src/load";
 import { loadProfile } from "@/src/profile";
-import { byStrength, maturityLevel } from "@/src/skills";
+import { strongestByArea } from "@/src/skills";
 
 export const metadata: Metadata = {
   title: "About",
 };
-
-const STRONG = maturityLevel("Fluent");
 
 const newestFirst = (a: Engagement, b: Engagement) => b.start.localeCompare(a.start);
 
@@ -46,7 +44,7 @@ export default async function AboutPage() {
   const current = employment.filter((e) => !e.end);
   const previous = employment.filter((e) => e.end);
   const education = engagements.filter((e) => e.kind === "Study").sort(newestFirst);
-  const strongest = skills.filter((s) => maturityLevel(s.maturity) >= STRONG).sort(byStrength);
+  const strongest = strongestByArea(skills);
 
   return (
     <article className="mx-auto max-w-5xl space-y-8">
@@ -80,9 +78,18 @@ export default async function AboutPage() {
       <div className="grid gap-8 md:grid-cols-2">
         {strongest.length > 0 && (
           <SectionCard title="Strongest skills">
-            <div className="flex flex-wrap gap-2">
-              {strongest.map((s) => (
-                <SkillBadge key={s.id} label={s.name} href={`/skills/${s.slug}`} />
+            <div className="space-y-4">
+              {strongest.map(({ root, skills: members }) => (
+                <div key={root?.id ?? "other"} role="group" aria-labelledby={`area-${root?.id ?? "other"}`}>
+                  <p id={`area-${root?.id ?? "other"}`} className="mb-2 text-sm text-fg-subtle">
+                    {root ? <Link href={`/skills/${root.slug}`} tone="quiet">{root.name}</Link> : "Other"}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {members.map((s) => (
+                      <SkillBadge key={s.id} label={s.name} href={`/skills/${s.slug}`} />
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
             <div className="mt-4 flex gap-4 text-sm">

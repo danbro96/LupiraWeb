@@ -30,3 +30,21 @@ export function groupSkills(skills: Skill[]): SkillGroup[] {
     .sort(byStrength);
   return standalone.length > 0 ? [...groups, { root: null, skills: standalone }] : groups;
 }
+
+const STRONG = maturityLevel("Fluent");
+
+export function strongestByArea(skills: Skill[]): SkillGroup[] {
+  const ids = new Set(skills.map((s) => s.id));
+  const childrenOf = (skill: Skill) => skills.filter((s) => s.parentSkillId === skill.id);
+  const strong = (skill: Skill) => maturityLevel(skill.maturity) >= STRONG;
+  const topLevel = skills.filter((s) => !s.parentSkillId || !ids.has(s.parentSkillId));
+
+  const areas: SkillGroup[] = topLevel
+    .map((root) => ({ root, skills: childrenOf(root).filter(strong).sort(byStrength) }))
+    .filter((g) => g.skills.length > 0)
+    .sort((a, b) => a.root.name.localeCompare(b.root.name));
+  const standalone = topLevel
+    .filter((s) => childrenOf(s).length === 0 && strong(s))
+    .sort(byStrength);
+  return standalone.length > 0 ? [...areas, { root: null, skills: standalone }] : areas;
+}

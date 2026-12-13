@@ -23,12 +23,13 @@ const engagement = (over: Partial<Engagement>): Engagement => ({
   ...over,
 });
 
-const skill = (name: string, maturity: Skill["maturity"]): Skill => ({
+const skill = (name: string, maturity: Skill["maturity"], parentSkillId?: string): Skill => ({
   id: name,
   name,
   slug: name.toLowerCase(),
   category: "Language",
   maturity,
+  parentSkillId,
 });
 
 describe("AboutPage", () => {
@@ -49,11 +50,31 @@ describe("AboutPage", () => {
         engagement({ id: "a", institution: "Babbage & Co", title: "Engineer", start: "2023-02-01" }),
         engagement({ id: "b", institution: "Old Mill", title: "Fitter", start: "2015-01-01", end: "2018-06-30" }),
         engagement({ id: "c", institution: "Loom Works", title: "Drafter", start: "2019-01-01", end: "2022-12-31" }),
+        engagement({
+          id: "f",
+          institution: "Firefly AB",
+          title: "Production Technician",
+          start: "2016-02-15",
+          end: "2022-03-31",
+          titles: [
+            { titleId: "t3", text: "Production Technician", from: "2021-04-15" },
+            { titleId: "t1", text: "Intern", from: "2016-02-15", to: "2017-08-15" },
+            { titleId: "t2", text: "Design Engineer", from: "2017-08-16", to: "2021-04-14" },
+          ],
+        }),
         engagement({ id: "d", kind: "Study", institution: "KTH", title: "Mechanical Engineering", start: "2012-08-01", end: "2014-06-30" }),
       ])
     );
     vi.mocked(getSkills).mockReset().mockResolvedValue(
-      ok([skill("Csharp", "Expert"), skill("Cobol", "Aware"), skill("Git", "Fluent")])
+      ok([
+        skill("Software", "Fluent"),
+        skill("Csharp", "Expert", "Software"),
+        skill("Dotnet", "Expert", "Csharp"),
+        skill("Cobol", "Aware", "Software"),
+        skill("Ops", "Working"),
+        skill("Git", "Fluent", "Ops"),
+        skill("Welding", "Fluent"),
+      ])
     );
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -66,19 +87,26 @@ describe("AboutPage", () => {
     const previous = screen.getByRole("region", { name: "Previous roles" });
     expect(within(previous).getAllByText(/ — /).map((e) => e.textContent)).toEqual([
       "Drafter — Loom Works",
+      "Intern → Design Engineer → Production Technician — Firefly AB",
       "Fitter — Old Mill",
     ]);
     const education = screen.getByRole("region", { name: "Education" });
     expect(within(education).getByText("Mechanical Engineering — KTH")).toBeInTheDocument();
   });
 
-  it("links the strongest skills to their pages", async () => {
+  it("groups the strongest skills by area and links them", async () => {
     render(await AboutPage());
 
     const skills = screen.getByRole("region", { name: "Strongest skills" });
-    expect(within(skills).getByRole("link", { name: "Csharp" })).toHaveAttribute("href", "/skills/csharp");
-    expect(within(skills).getByRole("link", { name: "Git" })).toHaveAttribute("href", "/skills/git");
-    expect(within(skills).queryByRole("link", { name: "Cobol" })).not.toBeInTheDocument();
+    const software = within(skills).getByRole("group", { name: "Software" });
+    expect(within(software).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
+      "/skills/software",
+      "/skills/csharp",
+    ]);
+    expect(within(skills).getByRole("group", { name: "Ops" })).toHaveTextContent("Git");
+    expect(within(skills).getByRole("group", { name: "Other" })).toHaveTextContent("Welding");
+    expect(within(skills).queryByText("Dotnet")).not.toBeInTheDocument();
+    expect(within(skills).queryByText("Cobol")).not.toBeInTheDocument();
     expect(within(skills).getByRole("link", { name: "All skills" })).toHaveAttribute("href", "/skills");
   });
 

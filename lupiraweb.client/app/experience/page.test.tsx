@@ -37,6 +37,10 @@ describe("ExperiencePage", () => {
           id: "b",
           institution: "Strivo",
           title: "Consultant",
+          titles: [
+            { titleId: "t2", text: "Consultant", from: "2024-01-01" },
+            { titleId: "t1", text: "Trainee", from: "2023-02-01", to: "2023-12-31" },
+          ],
           start: "2023-02-01",
           projects: [project({ id: "p1", title: "Cloud move", slug: "cloud-move", engagementId: "b" })],
           skills: [{ id: "s", name: "C#", slug: "csharp", category: "Language", maturity: "Expert" }],
@@ -57,7 +61,7 @@ describe("ExperiencePage", () => {
 
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["2023", "2019", "2012"]);
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
-      "Consultant — Strivo",
+      "Trainee → Consultant — Strivo",
       "Home lab",
       "Mechanical Engineering — KTH",
     ]);
@@ -67,7 +71,7 @@ describe("ExperiencePage", () => {
   it("links nested projects to their case studies and skills to their pages", async () => {
     render(await ExperiencePage());
 
-    const strivo = screen.getByRole("article", { name: "Consultant — Strivo" });
+    const strivo = screen.getByRole("article", { name: "Trainee → Consultant — Strivo" });
     expect(within(strivo).getByRole("link", { name: "Cloud move" })).toHaveAttribute("href", "/work/cloud-move");
     expect(within(strivo).getByRole("link", { name: "C#" })).toHaveAttribute("href", "/skills/csharp");
     expect(screen.getByRole("link", { name: "Home lab" })).toHaveAttribute("href", "/work/home-lab");
@@ -77,7 +81,7 @@ describe("ExperiencePage", () => {
   it("marks ongoing engagements as current", async () => {
     render(await ExperiencePage());
 
-    expect(within(screen.getByRole("article", { name: "Consultant — Strivo" })).getByText("Now")).toBeInTheDocument();
+    expect(within(screen.getByRole("article", { name: "Trainee → Consultant — Strivo" })).getByText("Now")).toBeInTheDocument();
     expect(
       within(screen.getByRole("article", { name: "Mechanical Engineering — KTH" })).queryByText("Now")
     ).not.toBeInTheDocument();
