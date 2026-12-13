@@ -142,6 +142,22 @@
         }
       }
     },
+    "/api/resume/pdf": {
+      "get": {
+        "tags": [
+          "Resume"
+        ],
+        "operationId": "GetResumePdf",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/resume/skills": {
       "get": {
         "tags": [

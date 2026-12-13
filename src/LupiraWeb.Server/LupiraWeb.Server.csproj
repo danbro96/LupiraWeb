@@ -32,6 +32,11 @@
   <ItemGroup>
     <InternalsVisibleTo Include="LupiraWeb.Server.UnitTests" />
     <InternalsVisibleTo Include="LupiraWeb.Server.IntegrationTests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Typesetting\Template\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="RenameOpenApiDoc" AfterTargets="GenerateOpenApiDocuments" Condition="Exists('$(OpenApiDocumentsDirectory)\$(AssemblyName).json')">

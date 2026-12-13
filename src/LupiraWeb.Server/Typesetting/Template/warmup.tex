@@ -1,0 +1,31 @@
+% Image build compiles this once so Tectonic's cache holds every file the résumé needs.
+\input{preamble}
+\begin{document}
+\name{Warm Up}
+\tagline{Cache}
+\photo[round]{photo.png}{\dimexpr \headerheight-\marginbottom/2}
+\makeheader
+\highlightbar{
+\section{Contact}
+\email{a@example.com}
+\phone{0}
+\location{X}
+\linkedin{X}{https://example.com}
+\github{@x}{https://example.com}
+\homepage{x}{https://example.com}
+\section{Skills}
+\skillsection{X}
+\skill{X}{3}
+\section{References}
+\simpleskill{X}
+}
+\mainbar{
+\section[\faGears]{X}
+\job{2020/01 - present}{X}{X}{\vspace{0.5em} X \begin{itemize} \item X \end{itemize}}
+\section[\faCode]{X}
+\worksample{2020/01}{X}{X}
+\section[\faHeart]{X}
+\section[\faMortarBoard]{X}
+}
+\makebody
+\end{document}

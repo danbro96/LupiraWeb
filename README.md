@@ -15,7 +15,7 @@ Architecture overview and working rules live in [CLAUDE.md](CLAUDE.md). Deployme
 dotnet build LupiraWeb.Server
 cd lupiraweb.client && npm ci && npm run generate:api
 
-# Dev (two terminals)
+# Dev (two terminals). The résumé PDF (/api/resume/pdf) needs tectonic 0.17.0 on PATH.
 dotnet run --project LupiraWeb.Server --urls http://localhost:5188
 cd lupiraweb.client && npm run dev        # → http://localhost:3000
 

@@ -1,0 +1,158 @@
+using LupiraWeb.Server.Contracts;
+using LupiraWeb.Server.Data.Repositories;
+using LupiraWeb.Server.Integration.CareerApi.Dtos;
+using LupiraWeb.Server.Typesetting;
+using Xunit;
+
+namespace LupiraWeb.Server.Tests.Typesetting;
+
+public class ResumeTexWriterTests
+{
+    private static readonly OwnerInfo Owner = new(
+        Guid.NewGuid(), "Ada Lovelace", "", "Engines and numbers", null, "London",
+        "https://github.com/ada", "https://www.linkedin.com/in/ada/", null);
+
+    private static string Write(
+        IReadOnlyList<CareerEngagementDto>? engagements = null,
+        IReadOnlyList<CareerProjectDto>? projects = null,
+        IReadOnlyList<CareerSkillDto>? skills = null,
+        OwnerInfo? owner = null) =>
+        ResumeTexWriter.Write(new ResumeSource(
+            owner ?? Owner, "ada@example.com", "+44 1", engagements ?? [], projects ?? [], skills ?? []));
+
+    private static CareerEngagementDto Engagement(
+        EngagementKind kind, string org, string title, DateOnly start, DateOnly? end = null,
+        string? city = null, string? summary = null, Guid? id = null) =>
+        new(id ?? Guid.NewGuid(), kind, Guid.NewGuid(), org, start, end,
+            city is null ? null : new Location(LocationKind.Office, city, "Sweden"), summary, title,
+            [new CareerTitleEpochDto(Guid.NewGuid(), title, start, end)], []);
+
+    private static CareerProjectDto Project(
+        string title, string? description = null, Guid? engagementId = null, DateOnly? start = null) =>
+        new(Guid.NewGuid(), ProjectKind.Professional, title, description, null, null, engagementId, start, null,
+            null, ProjectStatus.Active, []);
+
+    private static CareerSkillDto Skill(
+        string name, Maturity maturity = Maturity.Working, Guid? parent = null, Guid? id = null,
+        SkillCategory category = SkillCategory.Tool) =>
+        new(id ?? Guid.NewGuid(), name, category, [], parent, false, null, maturity);
+
+    [Fact]
+    public void Escapes_latex_special_characters_in_data()
+    {
+        var tex = Write(owner: Owner with { FullName = @"R&D #1 100% $5 a_b ~ ^ \ {x}" });
+
+        Assert.Contains(
+            @"\name{R\&D \#1 100\% \$5 a\_b \textasciitilde{} \textasciicircum{} \textbackslash{} \{x\}}", tex);
+    }
+
+    [Fact]
+    public void Contact_lists_only_the_fields_that_are_present()
+    {
+        var tex = Write(owner: Owner with { LinkedInUrl = null });
+
+        Assert.Contains(@"\email{ada@example.com}", tex);
+        Assert.Contains(@"\phone{+44 1}", tex);
+        Assert.Contains(@"\location{London}", tex);
+        Assert.Contains(@"\github{@ada}{https://github.com/ada}", tex);
+        Assert.DoesNotContain(@"\linkedin", tex);
+        Assert.DoesNotContain(@"\homepage", tex);
+    }
+
+    [Fact]
+    public void Employment_is_a_job_with_its_projects_as_bullets()
+    {
+        var job = Engagement(EngagementKind.Employment, "RapAdd MFG AB", "Founder & CTO", new DateOnly(2022, 4, 25),
+            city: "Stockholm", summary: "Lead of the R&D team.");
+
+        var tex = Write([job], [Project("Plate changer", "Built the plate changer.", job.Id)]);
+
+        Assert.Contains(@"\section[\faGears]{Work history}", tex);
+        Assert.Contains(@"\job{2022/04 - present}{RapAdd MFG AB, Stockholm}{Founder \& CTO}", tex);
+        Assert.Contains(@"Lead of the R\&D team.", tex);
+        Assert.Contains(@"\item Built the plate changer.", tex);
+    }
+
+    [Fact]
+    public void Ended_engagement_shows_its_date_range()
+    {
+        var tex = Write([Engagement(EngagementKind.Employment, "Firefly AB", "Design Engineer",
+            new DateOnly(2016, 2, 15), new DateOnly(2021, 4, 14))]);
+
+        Assert.Contains(@"\job{2016/02 - 2021/04}{Firefly AB}{Design Engineer}", tex);
+    }
+
+    [Fact]
+    public void Study_goes_under_education_and_empty_sections_are_omitted()
+    {
+        var tex = Write([Engagement(EngagementKind.Study, "KTH", "Mechanical Engineering", new DateOnly(2016, 8, 1),
+            new DateOnly(2018, 6, 2))]);
+
+        Assert.Contains(@"\section[\faMortarBoard]{Education}", tex);
+        Assert.Contains(@"\job{2016/08 - 2018/06}{KTH}{Mechanical Engineering}", tex);
+        Assert.DoesNotContain("Work history", tex);
+        Assert.DoesNotContain("{Projects}", tex);
+    }
+
+    [Fact]
+    public void Hobby_engagements_and_standalone_projects_go_under_projects()
+    {
+        var hobby = Engagement(EngagementKind.Hobby, "Lupira", "Self-hosted family platform", new DateOnly(2024, 1, 1));
+
+        var tex = Write([hobby], [Project("Mlemmel", "Voron/VzBot hybrid printer.", start: new DateOnly(2025, 5, 1))]);
+
+        Assert.Contains(@"\section[\faCode]{Projects}", tex);
+        Assert.Contains(@"\job{2024/01 - present}{Lupira}{Self-hosted family platform}", tex);
+        Assert.Contains(@"\worksample{2025/05}{Mlemmel}{Voron/VzBot hybrid printer.}", tex);
+    }
+
+    [Fact]
+    public void Skills_group_under_their_root_with_maturity_dots_and_details()
+    {
+        var hardware = Guid.NewGuid();
+        var cad = Guid.NewGuid();
+
+        var tex = Write(skills:
+        [
+            Skill("Hardware Dev", id: hardware),
+            Skill("CAD", Maturity.Teaching, hardware, cad),
+            Skill("SolidWorks", parent: cad),
+            Skill("Autodesk Inventor", parent: cad),
+            Skill("PLC", Maturity.Fluent, hardware),
+        ]);
+
+        Assert.Contains(@"\skillsection{Hardware Dev}", tex);
+        Assert.Contains(@"\skill{CAD}{5}", tex);
+        Assert.Contains("(Autodesk Inventor, SolidWorks)", tex);
+        Assert.Contains(@"\skill{PLC}{3}", tex);
+        Assert.True(tex.IndexOf(@"\skill{CAD}", StringComparison.Ordinal) < tex.IndexOf(@"\skill{PLC}", StringComparison.Ordinal));
+        Assert.DoesNotContain(@"\skill{Hardware Dev}", tex);
+    }
+
+    [Fact]
+    public void Ungrouped_skills_fall_under_their_category()
+    {
+        var tex = Write(skills: [Skill("Python", Maturity.Expert, category: SkillCategory.Language)]);
+
+        Assert.Contains(@"\skillsection{Languages}", tex);
+        Assert.Contains(@"\skill{Python}{4}", tex);
+    }
+
+    [Fact]
+    public void Sidebar_sections_start_on_a_new_paragraph()
+    {
+        var tex = Write(skills: [Skill("Python")]).ReplaceLineEndings("\n");
+
+        Assert.Contains("\n\n\\section{Skills}", tex);
+        Assert.Contains("\n\n\\section{References}", tex);
+    }
+
+    [Fact]
+    public void Blank_lines_in_text_become_paragraphs()
+    {
+        var job = Engagement(EngagementKind.Employment, "Strivo AB", "System Developer", new DateOnly(2024, 9, 2),
+            summary: "First.\n\nSecond\nline.");
+
+        Assert.Contains(@"First.\par Second line.", Write([job]));
+    }
+}

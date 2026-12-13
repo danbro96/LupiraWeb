@@ -15,6 +15,7 @@ using LupiraWeb.Server.Integration.CareerApi;
 using LupiraWeb.Server.Integration.CareerApi.Auth;
 using LupiraWeb.Server.Integration.CareerApi.Repositories;
 using LupiraWeb.Server.Observability;
+using LupiraWeb.Server.Typesetting;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -92,6 +93,10 @@ builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<ISkillRepository, SkillRepository>();
 
 builder.Services.AddScoped<ResumeHandler>();
+builder.Services.AddScoped<ResumePdfHandler>();
+builder.Services.Configure<ResumeOptions>(builder.Configuration.GetSection(ResumeOptions.SectionName));
+builder.Services.AddSingleton<ITypesetter, TectonicTypesetter>();
+builder.Services.AddSingleton<ResumePdfRenderer>();
 builder.Services.AddScoped<LupiraWeb.Server.Endpoints.Skills.SkillsHandler>();
 builder.Services.AddScoped<MediaHandler>();
 builder.Services.AddScoped<ArtifactsHandler>();

@@ -26,6 +26,11 @@ public static class ResumeEndpoints
                 (Guid id, ResumeHandler handler, CancellationToken ct) => handler.GetProjectAsync(id, ct))
             .WithName("GetProject");
 
+        group.MapGet("/pdf",
+                (ResumePdfHandler handler, CancellationToken ct) => handler.GetPdfAsync(ct))
+            .WithName("GetResumePdf")
+            .Produces(StatusCodes.Status200OK, contentType: "application/pdf");
+
         group.MapGet("/skills",
                 (ResumeHandler handler, CancellationToken ct) => handler.GetSkillsAsync(ct))
             .WithName("GetSkills");

@@ -241,6 +241,46 @@ export const getProject = async (id: string, options?: Parameters<typeof customF
 
 
 
+export type getResumePdfResponse200 = {
+  data: void
+  status: 200
+}
+
+export type getResumePdfResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getResumePdfResponseSuccess = (getResumePdfResponse200) & {
+  headers: Headers;
+};
+export type getResumePdfResponseError = (getResumePdfResponse404) & {
+  headers: Headers;
+};
+
+export type getResumePdfResponse = (getResumePdfResponseSuccess | getResumePdfResponseError)
+
+export const getGetResumePdfUrl = () => {
+
+
+
+
+  return `/api/resume/pdf`
+}
+
+export const getResumePdf = async ( options?: Parameters<typeof customFetch>[1]): Promise<getResumePdfResponse> => {
+
+  return customFetch<getResumePdfResponse>(getGetResumePdfUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export type getSkillsResponse200 = {
   data: Skill[]
   status: 200
