@@ -24,7 +24,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi(options =>
 {
-    // A nullable use of an enum (SkillContextKind?) makes the framework append null to the shared
+    // A nullable use of an enum makes the framework append null to the shared
     // component schema, although the property's own oneOf already carries the nullability.
     // Generators read that null onto the enum type itself, so non-nullable uses inherit it too.
     options.AddSchemaTransformer((schema, context, _) =>

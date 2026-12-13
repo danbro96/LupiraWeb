@@ -1,12 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { listWork } from "@/src/api/lupiraWebServerApi";
+import { getSkills, listWork } from "@/src/api/lupiraWebServerApi";
 import sitemap from "./sitemap";
 
-vi.mock("@/src/api/lupiraWebServerApi", () => ({ listWork: vi.fn() }));
+vi.mock("@/src/api/lupiraWebServerApi", () => ({ listWork: vi.fn(), getSkills: vi.fn() }));
 
 const staticPages = [
   "https://www.lupira.com/",
   "https://www.lupira.com/about",
+  "https://www.lupira.com/experience",
+  "https://www.lupira.com/skills",
   "https://www.lupira.com/work",
   "https://www.lupira.com/demos",
   "https://www.lupira.com/demos/chat",
@@ -19,20 +21,31 @@ const staticPages = [
 describe("sitemap", () => {
   beforeEach(() => {
     vi.mocked(listWork).mockReset();
+    vi.mocked(getSkills).mockReset().mockRejectedValue(new Error("502 Bad Gateway for /api/resume/skills"));
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
-  it("lists every public page and each published work item under the canonical origin", async () => {
+  it("lists every public page, published work item and skill under the canonical origin", async () => {
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
       data: [{ slug: "test-bench", title: "Test bench", kind: "Professional", status: "Shipped" }],
     });
 
-    expect((await sitemap()).map((e) => e.url)).toEqual([...staticPages, "https://www.lupira.com/work/test-bench"]);
+    vi.mocked(getSkills).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: [{ id: "1", name: "C#", slug: "csharp", category: "Language", maturity: "Expert" }],
+    });
+
+    expect((await sitemap()).map((e) => e.url)).toEqual([
+      ...staticPages,
+      "https://www.lupira.com/work/test-bench",
+      "https://www.lupira.com/skills/csharp",
+    ]);
   });
 
-  it("still lists the static pages when work cannot be loaded", async () => {
+  it("still lists the static pages when work and skills cannot be loaded", async () => {
     vi.mocked(listWork).mockRejectedValue(new Error("502 Bad Gateway for /api/work"));
 
     expect((await sitemap()).map((e) => e.url)).toEqual(staticPages);

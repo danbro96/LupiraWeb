@@ -2,7 +2,9 @@ using LupiraWeb.Server.Contracts;
 using LupiraWeb.Server.Data.Repositories;
 using LupiraWeb.Server.Endpoints.Resume;
 using LupiraWeb.Server.Integration.CareerApi.Dtos;
+using LupiraWeb.Server.Typesetting;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using Xunit;
 using Dtos = LupiraWeb.Server.Endpoints.Resume.Dtos;
@@ -15,12 +17,14 @@ public class ResumeHandlerTests
         IMyInfoRepository? myInfoRepository = null,
         IEngagementRepository? engagementRepository = null,
         IProjectRepository? projectRepository = null,
-        ISkillRepository? skillRepository = null) =>
+        ISkillRepository? skillRepository = null,
+        string? email = null) =>
         new(
             myInfoRepository ?? Substitute.For<IMyInfoRepository>(),
             engagementRepository ?? Substitute.For<IEngagementRepository>(),
             projectRepository ?? Substitute.For<IProjectRepository>(),
-            skillRepository ?? StubSkillRepo());
+            skillRepository ?? StubSkillRepo(),
+            Options.Create(new ResumeOptions { Email = email }));
 
     private static IEngagementRepository StubEngagementRepo(IReadOnlyList<CareerEngagementDto> list)
     {
@@ -68,15 +72,14 @@ public class ResumeHandlerTests
         myInfoRepository.GetAsync(Arg.Any<CancellationToken>()).Returns(new OwnerInfo(
             Guid.NewGuid(),
             "Daniel Broström",
-            "daniel.brostrom@strivo.se",
             null, null, null, null, null, null));
-        var handler = CreateHandler(myInfoRepository: myInfoRepository);
+        var handler = CreateHandler(myInfoRepository: myInfoRepository, email: "owner@example.test");
 
         var result = await handler.GetMeAsync(CancellationToken.None);
 
         var ok = Assert.IsType<Ok<Dtos.MyInfo>>(result.Result);
         Assert.Equal("Daniel Broström", ok.Value!.FullName);
-        Assert.Equal("daniel.brostrom@strivo.se", ok.Value.Email);
+        Assert.Equal("owner@example.test", ok.Value.Email);
     }
 
     [Fact]

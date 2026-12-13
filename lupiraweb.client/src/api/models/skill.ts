@@ -4,10 +4,15 @@
  * LupiraWeb.Server | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { Maturity } from './maturity';
 import type { SkillCategory } from './skillCategory';
 
 export interface Skill {
   id: string;
   name: string;
+  slug: string;
   category: SkillCategory;
+  /** @nullable */
+  parentSkillId?: string | null;
+  maturity: Maturity;
 }

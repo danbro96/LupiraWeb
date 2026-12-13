@@ -15,20 +15,6 @@ public enum SkillCategory
     Other,
 }
 
-public enum SkillContextKind
-{
-    InEngagement,
-    InProject,
-    External,
-}
-
-public enum Intensity
-{
-    Touched,
-    Regular,
-    Core,
-}
-
 public enum Maturity
 {
     Aware,

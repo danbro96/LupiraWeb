@@ -4,15 +4,6 @@ Short-lived document: as items ship, collapse them into `CLAUDE.md`'s architectu
 
 LupiraWeb is now a read-only BFF + frontend. The career domain (event-sourced Employments/Projects/Skills, query-shape endpoints) lives in **[LupiraCareerApi](https://github.com/danbro96/LupiraCareerApi)**; the authenticated writer lives in **[LupiraFamilyWeb](https://github.com/danbro96/LupiraFamilyWeb)** (a React + .NET BFF SSO admin that writes the domain by calling CareerApi over HTTP). What remains below is what LupiraWeb itself still owns.
 
-## Public UI views
-
-One `/experience` page with a view-mode toggle:
-- **Timeline** (default): chronological, newest first.
-- **By employment**: grouped sections per job.
-- **By skill / area**: grouped sections per skill tag.
-
-Shared data fetch in an RSC reading from the public API; view-mode is a URL query param (`?view=timeline|employment|skill`) so links are shareable and server-render consistently.
-
 ## Moved elsewhere
 
 - **Career domain + event sourcing** (Employments, WorkProjects, Skills, Experiences; commands → events → projections) → [LupiraCareerApi](https://github.com/danbro96/LupiraCareerApi).

@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
 import { unstable_rethrow } from "next/navigation";
-import { listWork } from "@/src/api/lupiraWebServerApi";
+import { getSkills, listWork } from "@/src/api/lupiraWebServerApi";
 import { SITE_URL } from "@/src/site";
 
 const paths = [
   "/",
   "/about",
+  "/experience",
+  "/skills",
   "/work",
   "/demos",
   "/demos/chat",
@@ -25,8 +27,19 @@ async function workPaths(): Promise<string[]> {
   }
 }
 
+async function skillPaths(): Promise<string[]> {
+  try {
+    return (await getSkills()).data.map((s) => `/skills/${s.slug}`);
+  } catch (err) {
+    unstable_rethrow(err);
+    console.error("Sitemap skills fetch failed", err);
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return [...paths, ...(await workPaths())].map((path) => ({
+  const [work, skills] = await Promise.all([workPaths(), skillPaths()]);
+  return [...paths, ...work, ...skills].map((path) => ({
     url: new URL(path, SITE_URL).toString(),
   }));
 }

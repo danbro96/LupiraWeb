@@ -6,7 +6,7 @@
  */
 import type { Maturity } from './maturity';
 
-export interface SkillMaturityPointDto {
+export interface MaturityPointDto {
   occurredOn: string;
   maturity: Maturity;
   /** @nullable */

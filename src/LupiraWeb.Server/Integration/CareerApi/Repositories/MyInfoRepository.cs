@@ -3,8 +3,7 @@ using LupiraWeb.Server.Data.Repositories;
 namespace LupiraWeb.Server.Integration.CareerApi.Repositories;
 
 /// <summary>Maps the owner's public profile (CareerApi <c>/public/{handle}/profile</c>) to the flat
-/// <see cref="OwnerInfo"/> the résumé exposes. Email is intentionally absent from the public surface (it is
-/// owner-scoped identity, not published profile data), so it is left empty here.</summary>
+/// <see cref="OwnerInfo"/> the résumé exposes.</summary>
 internal sealed class MyInfoRepository(ICareerApiClient client) : IMyInfoRepository
 {
     public async Task<OwnerInfo?> GetAsync(CancellationToken ct)
@@ -16,7 +15,6 @@ internal sealed class MyInfoRepository(ICareerApiClient client) : IMyInfoReposit
         return new OwnerInfo(
             profile.OwnerPrincipalId,
             profile.FullName,
-            "",
             profile.Tagline,
             profile.Bio,
             profile.Location,

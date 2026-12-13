@@ -7,6 +7,24 @@ const json = (body) => ({
   body: JSON.stringify(body),
 });
 
+const stubSkill = {
+  id: "00000000-0000-0000-0000-000000000003",
+  name: "Stub skill",
+  slug: "stub-skill",
+  category: "Language",
+  maturity: "Fluent",
+};
+
+const stubProject = {
+  id: "00000000-0000-0000-0000-000000000004",
+  kind: "Professional",
+  title: "Stub work",
+  slug: "stub-work",
+  start: "2020-01-01",
+  engagementId: "00000000-0000-0000-0000-000000000002",
+  skills: [stubSkill],
+};
+
 const routes = {
   "/api/resume/me": json({
     id: "00000000-0000-0000-0000-000000000001",
@@ -14,6 +32,27 @@ const routes = {
     email: "stub@example.com",
     tagline: "Stub tagline",
     bio: "Stub bio.",
+  }),
+  "/api/resume/engagements": json([
+    {
+      id: "00000000-0000-0000-0000-000000000002",
+      kind: "Employment",
+      institution: "Stub Org",
+      title: "Stub role",
+      titles: [],
+      start: "2020-01-01",
+      skills: [stubSkill],
+      projects: [stubProject],
+    },
+  ]),
+  "/api/resume/projects": json([stubProject]),
+  "/api/resume/skills": json([stubSkill]),
+  "/api/skills/stub-skill": json({
+    ...stubSkill,
+    children: [],
+    trajectory: [{ occurredOn: "2020-01-01", maturity: "Fluent", reason: "Stub reason" }],
+    projects: [{ title: "Stub work", slug: "stub-work" }],
+    engagements: [{ institution: "Stub Org", title: "Stub role", kind: "Employment" }],
   }),
   "/readyz": { type: "text/plain", body: "Healthy" },
   "/api/resume/pdf": { type: "application/pdf", body: "%PDF-1.4 stub" },

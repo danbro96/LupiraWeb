@@ -3,6 +3,9 @@ import { test, expect } from "@playwright/test";
 const routes: { path: string; title: RegExp }[] = [
   { path: "/", title: /Lupira$/ },
   { path: "/about", title: /^About - Lupira$/ },
+  { path: "/experience", title: /^Experience - Lupira$/ },
+  { path: "/skills", title: /^Skills - Lupira$/ },
+  { path: "/skills/stub-skill", title: /^Stub skill - Lupira$/ },
   { path: "/work", title: /^Work - Lupira$/ },
   { path: "/work/stub-work", title: /^Stub work - Lupira$/ },
   { path: "/demos", title: /^Demos - Lupira$/ },
@@ -27,6 +30,18 @@ test("unknown path serves the not-found page", async ({ page }) => {
 test("unknown work slug serves the not-found page", async ({ page }) => {
   const response = await page.goto("/work/does-not-exist");
   expect(response?.status()).toBe(404);
+});
+
+test("unknown skill slug serves the not-found page", async ({ page }) => {
+  const response = await page.goto("/skills/does-not-exist");
+  expect(response?.status()).toBe(404);
+});
+
+test("about page lists the current role and links skills", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByText("Stub role — Stub Org")).toBeVisible();
+  await page.getByRole("link", { name: "Stub skill" }).click();
+  await expect(page.getByText("Stub reason")).toBeVisible();
 });
 
 test("work page links to the case study", async ({ page }) => {

@@ -44,12 +44,6 @@ internal sealed class CareerApiClient : ICareerApiClient
     public Task<IReadOnlyList<CareerSkillDto>> GetSkillsAsync(CancellationToken ct) =>
         GetListAsync<CareerSkillDto>($"{_prefix}/skills", ct);
 
-    public Task<CareerSkillDto?> GetSkillAsync(Guid id, CancellationToken ct) =>
-        GetAsync<CareerSkillDto>($"{_prefix}/skills/{id}", ct);
-
-    public Task<CareerSkillTimelineDto?> GetSkillTimelineAsync(Guid id, CancellationToken ct) =>
-        GetAsync<CareerSkillTimelineDto>($"{_prefix}/skills/{id}/timeline", ct);
-
     public Task<CareerSkillMaturityDto?> GetSkillMaturityAsync(Guid id, CancellationToken ct) =>
         GetAsync<CareerSkillMaturityDto>($"{_prefix}/skills/{id}/maturity", ct);
 

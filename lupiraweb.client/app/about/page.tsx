@@ -1,153 +1,104 @@
 import type { Metadata } from "next";
 import ContactCard from "@/src/components/ContactCard";
+import Link from "@/src/components/Link";
 import SectionCard from "@/src/components/SectionCard";
 import SkillBadge from "@/src/components/SkillBadge";
+import { getEngagements, getMyInfo, getSkills } from "@/src/api/lupiraWebServerApi";
+import type { Engagement, MyInfo } from "@/src/api/models";
+import { formatPeriod } from "@/src/dates";
+import { roleAt } from "@/src/engagements";
+import { loadOr } from "@/src/load";
+import { byStrength, maturityLevel } from "@/src/skills";
 
 export const metadata: Metadata = {
   title: "About",
 };
 
-interface Experience {
-  title: string;
-  company: string;
-  description: string;
+const STRONG = maturityLevel("Fluent");
+
+const newestFirst = (a: Engagement, b: Engagement) => b.start.localeCompare(a.start);
+
+function Roles({ engagements }: { engagements: Engagement[] }) {
+  return (
+    <div className="space-y-6">
+      {engagements.map((e) => (
+        <div key={e.id}>
+          <p className="font-medium text-gray-200">{roleAt(e)}</p>
+          <p className="text-xs text-slate-500">{formatPeriod(e.start, e.end)}</p>
+          {e.summary && <p className="mt-1 text-slate-400">{e.summary}</p>}
+        </div>
+      ))}
+    </div>
+  );
 }
 
-interface SkillCategory {
-  title: string;
-  skills: string[];
-}
+export default async function AboutPage() {
+  const [me, engagements, skills] = await Promise.all([
+    loadOr<MyInfo | null>("About profile", async () => {
+      const res = await getMyInfo();
+      return res.status === 200 ? res.data : null;
+    }, null),
+    loadOr("About engagements", async () => (await getEngagements()).data, []),
+    loadOr("About skills", async () => (await getSkills()).data, []),
+  ]);
 
-export default function AboutPage() {
-  const experiences: Experience[] = [
-    {
-      title: "Founder & CTO",
-      company: "RapAdd MFG AB",
-      description:
-        "Led R&D and development of an automated 3D-printing manufacturing platform. System architecture, full-stack development, DevOps, and technical leadership.",
-    },
-    {
-      title: "Design Engineer / Production Technician",
-      company: "Firefly AB",
-      description:
-        "Mechanical and mechatronics development of fire-prevention systems. Hardware design, PLC automation, and production tooling.",
-    },
-  ];
-
-  const skillCategories: SkillCategory[] = [
-    {
-      title: "Software",
-      skills: [
-        "React",
-        "Blazor",
-        "Razor Pages",
-        "TypeScript",
-        ".NET",
-        "Python",
-        "Java",
-        "UML design",
-        "Git workflows",
-      ],
-    },
-    {
-      title: "Infrastructure & DevOps",
-      skills: [
-        "Linux",
-        "Windows Server",
-        "AWS EC2/RDS/S3/Amplify",
-        "Azure WebApp Services",
-        "CI/CD",
-        "Azure DevOps",
-        "Yaml-pipelines",
-      ],
-    },
-    {
-      title: "Hardware & Engineering",
-      skills: [
-        "SolidWorks",
-        "Autodesk Inventor",
-        "PLC (TIA Portal)",
-        "Codesys",
-        "KiCad",
-        "CNC machining",
-        "3D printing",
-      ],
-    },
-  ];
+  const employment = engagements.filter((e) => e.kind === "Employment").sort(newestFirst);
+  const current = employment.filter((e) => !e.end);
+  const previous = employment.filter((e) => e.end);
+  const education = engagements.filter((e) => e.kind === "Study").sort(newestFirst);
+  const strongest = skills.filter((s) => maturityLevel(s.maturity) >= STRONG).sort(byStrength);
 
   return (
     <article className="mx-auto max-w-5xl space-y-12">
       <header className="space-y-4">
-        <h2 className="text-3xl font-semibold tracking-tight text-gray-100">
-          About
-        </h2>
-        <p className="max-w-3xl text-slate-400">
-          Full-stack web developer with a mechanical engineering background and
-          strong focus on systems thinking, automation, and reliable production
-          environments.
-        </p>
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-100">About</h1>
+        {me?.tagline && <p className="text-lg text-slate-300">{me.tagline}</p>}
+        {me?.bio && <p className="max-w-3xl text-slate-400">{me.bio}</p>}
       </header>
 
-      <SectionCard title="Current Role">
-        <p className="font-medium text-gray-200">
-          Full-stack Web Developer — Strivo AB
-        </p>
+      {current.length > 0 && (
+        <SectionCard title="Current role">
+          <Roles engagements={current} />
+        </SectionCard>
+      )}
 
-        <ul className="mt-3 list-disc list-inside space-y-1 text-slate-400">
-          <li>.NET backend (controllers & minimal APIs)</li>
-          <li>React, Blazor, Razor Pages</li>
-          <li>DevOps responsibility</li>
-          <li>On-prem → cloud migration</li>
-        </ul>
-      </SectionCard>
+      {previous.length > 0 && (
+        <SectionCard title="Previous roles">
+          <Roles engagements={previous} />
+        </SectionCard>
+      )}
 
-      <SectionCard title="Previous Experience">
-        <div className="space-y-6">
-          {experiences.map((exp, index) => (
-            <div key={index}>
-              <p className="font-medium text-gray-200">
-                {exp.title} — {exp.company}
-              </p>
-              <p className="mt-1 text-slate-400">{exp.description}</p>
-            </div>
-          ))}
-        </div>
-      </SectionCard>
+      {education.length > 0 && (
+        <SectionCard title="Education">
+          <Roles engagements={education} />
+        </SectionCard>
+      )}
 
-      <SectionCard title="Core Skills">
-        <div className="space-y-6">
-          {skillCategories.map((category, index) => (
-            <div key={index}>
-              <p className="mb-2 text-sm uppercase tracking-wide text-slate-500">
-                {category.title}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {category.skills.map((skill) => (
-                  <SkillBadge key={skill} label={skill} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </SectionCard>
+      {strongest.length > 0 && (
+        <SectionCard title="Strongest skills">
+          <div className="flex flex-wrap gap-2">
+            {strongest.map((s) => (
+              <SkillBadge key={s.id} label={s.name} href={`/skills/${s.slug}`} />
+            ))}
+          </div>
+          <div className="mt-4 flex gap-4 text-sm">
+            <Link href="/skills">All skills</Link>
+            <Link href="/experience">Full timeline</Link>
+          </div>
+        </SectionCard>
+      )}
 
-      <SectionCard title="Education">
-        <p className="text-slate-400">
-          Mechanical Engineering — KTH Royal Institute of Technology, Stockholm
-          <br />
-          Two years completed.
-        </p>
-      </SectionCard>
-
-      <SectionCard title="Contact">
-        <ContactCard />
-      </SectionCard>
+      {me && (
+        <SectionCard title="Contact">
+          <ContactCard me={me} />
+        </SectionCard>
+      )}
 
       <div className="flex justify-end border-t border-slate-800 pt-6">
         <a
           href="/api/resume/pdf"
           download
-          className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2 text-sm text-gray-200 hover:border-teal-400 hover:text-teal-400 transition-colors"
+          className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2 text-sm text-gray-200 hover:border-teal-400 hover:text-teal-300 transition-colors"
         >
           Download resumé (PDF)
         </a>

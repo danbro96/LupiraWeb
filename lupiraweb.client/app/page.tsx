@@ -55,10 +55,12 @@ export default async function LandingPage() {
         </div>
       )}
 
-      <div className="space-y-2">
-        <h3 className="text-lg font-medium">Contact me</h3>
-        <ContactCard />
-      </div>
+      {me && (
+        <div className="space-y-2">
+          <h3 className="text-lg font-medium">Contact me</h3>
+          <ContactCard me={me} />
+        </div>
+      )}
     </section>
   );
 }

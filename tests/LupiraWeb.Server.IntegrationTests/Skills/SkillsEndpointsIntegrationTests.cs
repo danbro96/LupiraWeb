@@ -17,74 +17,47 @@ public class SkillsEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
     }
 
     [Fact]
-    public async Task GetTimeline_returns_200_with_learned_and_applied()
+    public async Task GetSkill_by_slug_returns_history_and_where_it_was_used()
     {
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync($"/api/skills/{ResumeTestFactory.SeededSkillId}/timeline");
+        var response = await client.GetAsync("/api/skills/csharp");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var timeline = await response.Content.ReadFromJsonAsync<SkillTimelineResponse>(TestJson.Options);
-        Assert.NotNull(timeline);
-        Assert.Equal("C#", timeline!.Name);
-        Assert.Contains(timeline.Entries, e => e.Kind == "Learned" && e.ContextKind == SkillContextKind.InEngagement);
-        Assert.Contains(timeline.Entries, e => e.Kind == "Applied" && e.ContextKind == SkillContextKind.InProject);
+        var skill = await response.Content.ReadFromJsonAsync<SkillDetailDto>(TestJson.Options);
+        Assert.NotNull(skill);
+        Assert.Equal("C#", skill!.Name);
+        Assert.Equal("csharp", skill.Slug);
+        Assert.Equal(Maturity.Working, skill.Maturity);
+        Assert.Equal("software-development", skill.Parent?.Slug);
+        Assert.Empty(skill.Children);
+        var point = Assert.Single(skill.Trajectory);
+        Assert.Equal("Learned", point.Reason);
+        var project = Assert.Single(skill.Projects);
+        Assert.Equal(CareerApiStubHandler.ProjectSlug, project.Slug);
+        var engagement = Assert.Single(skill.Engagements);
+        Assert.Equal("Strivo", engagement.Institution);
+        Assert.Equal("Consultant", engagement.Title);
     }
 
     [Fact]
-    public async Task GetTimeline_returns_404_for_unknown_skill()
+    public async Task GetSkill_lists_children_of_a_parent_skill()
     {
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync($"/api/skills/{Guid.NewGuid()}/timeline");
+        var skill = await client.GetFromJsonAsync<SkillDetailDto>("/api/skills/software-development", TestJson.Options);
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Null(skill!.Parent);
+        Assert.Equal("csharp", Assert.Single(skill.Children).Slug);
+        Assert.Empty(skill.Projects);
     }
 
     [Fact]
-    public async Task GetRelated_returns_empty_for_single_seeded_skill()
+    public async Task GetSkill_returns_404_for_unknown_slug()
     {
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync($"/api/skills/{ResumeTestFactory.SeededSkillId}/related");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var related = await response.Content.ReadFromJsonAsync<SkillRelatedResponse>(TestJson.Options);
-        Assert.NotNull(related);
-        Assert.Empty(related!.Related);
-    }
-
-    [Fact]
-    public async Task GetRelated_returns_404_for_unknown_skill()
-    {
-        var client = _factory.CreateClient();
-
-        var response = await client.GetAsync($"/api/skills/{Guid.NewGuid()}/related");
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task GetMaturity_returns_current_and_trajectory()
-    {
-        var client = _factory.CreateClient();
-
-        var response = await client.GetAsync($"/api/skills/{ResumeTestFactory.SeededSkillId}/maturity");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var maturity = await response.Content.ReadFromJsonAsync<SkillMaturityResponse>(TestJson.Options);
-        Assert.NotNull(maturity);
-        Assert.Equal(Maturity.Working, maturity!.Current);
-        Assert.Single(maturity.Trajectory);
-        Assert.Equal(Maturity.Working, maturity.Trajectory[0].Maturity);
-    }
-
-    [Fact]
-    public async Task GetMaturity_returns_404_for_unknown_skill()
-    {
-        var client = _factory.CreateClient();
-
-        var response = await client.GetAsync($"/api/skills/{Guid.NewGuid()}/maturity");
+        var response = await client.GetAsync("/api/skills/cobol");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

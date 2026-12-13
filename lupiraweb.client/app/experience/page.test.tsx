@@ -1,0 +1,85 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { getEngagements, getProjects } from "@/src/api/lupiraWebServerApi";
+import type { Engagement, Project } from "@/src/api/models";
+import ExperiencePage from "./page";
+
+vi.mock("@/src/api/lupiraWebServerApi", () => ({ getEngagements: vi.fn(), getProjects: vi.fn() }));
+
+const ok = <T,>(data: T) => ({ status: 200 as const, headers: new Headers(), data });
+
+const project = (over: Partial<Project>): Project => ({
+  id: "p",
+  kind: "Professional",
+  title: "P",
+  slug: "p",
+  skills: [],
+  ...over,
+});
+
+const engagement = (over: Partial<Engagement>): Engagement => ({
+  id: "e",
+  kind: "Employment",
+  institution: "Org",
+  titles: [],
+  start: "2020-01-01",
+  skills: [],
+  projects: [],
+  ...over,
+});
+
+describe("ExperiencePage", () => {
+  beforeEach(() => {
+    vi.mocked(getEngagements).mockReset().mockResolvedValue(
+      ok([
+        engagement({ id: "a", institution: "KTH", kind: "Study", title: "Mechanical Engineering", start: "2012-08-01", end: "2014-06-30" }),
+        engagement({
+          id: "b",
+          institution: "Strivo",
+          title: "Consultant",
+          start: "2023-02-01",
+          projects: [project({ id: "p1", title: "Cloud move", slug: "cloud-move", engagementId: "b" })],
+          skills: [{ id: "s", name: "C#", slug: "csharp", category: "Language", maturity: "Expert" }],
+        }),
+      ])
+    );
+    vi.mocked(getProjects).mockReset().mockResolvedValue(
+      ok([
+        project({ id: "p1", title: "Cloud move", slug: "cloud-move", engagementId: "b" }),
+        project({ id: "p2", title: "Home lab", slug: "home-lab", start: "2019-05-01", kind: "Personal" }),
+      ])
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it("lists engagements and standalone projects newest first under their start year", async () => {
+    render(await ExperiencePage());
+
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["2023", "2019", "2012"]);
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "Consultant — Strivo",
+      "Home lab",
+      "Mechanical Engineering — KTH",
+    ]);
+    expect(screen.getByText(/Study/)).toBeInTheDocument();
+  });
+
+  it("links nested projects to their case studies and skills to their pages", async () => {
+    render(await ExperiencePage());
+
+    const strivo = screen.getByRole("article", { name: "Consultant — Strivo" });
+    expect(within(strivo).getByRole("link", { name: "Cloud move" })).toHaveAttribute("href", "/work/cloud-move");
+    expect(within(strivo).getByRole("link", { name: "C#" })).toHaveAttribute("href", "/skills/csharp");
+    expect(screen.getByRole("link", { name: "Home lab" })).toHaveAttribute("href", "/work/home-lab");
+    expect(screen.getAllByRole("link", { name: "Cloud move" })).toHaveLength(1);
+  });
+
+  it("shows an empty state when the backend fails", async () => {
+    vi.mocked(getEngagements).mockRejectedValue(new Error("502 Bad Gateway"));
+    vi.mocked(getProjects).mockRejectedValue(new Error("502 Bad Gateway"));
+
+    render(await ExperiencePage());
+
+    expect(screen.getByText("Nothing published yet.")).toBeInTheDocument();
+  });
+});

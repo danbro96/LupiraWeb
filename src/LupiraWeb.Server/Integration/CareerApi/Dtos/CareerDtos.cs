@@ -96,23 +96,6 @@ public sealed record CareerArtifactDto(
     IReadOnlyList<Guid> LinkedEngagementIds,
     IReadOnlyList<CareerArtifactSkillLink> LinkedSkills);
 
-public sealed record CareerSkillTimelineEntryDto(
-    string Kind,
-    DateOnly OccurredOn,
-    SkillContextKind? ContextKind,
-    Guid? ContextId,
-    string? ContextLabel,
-    Intensity? Intensity,
-    Maturity? Maturity,
-    Guid? OtherSkillId,
-    string? Note);
-
-public sealed record CareerSkillTimelineDto(
-    Guid Id,
-    Guid OwnerPrincipalId,
-    string Name,
-    IReadOnlyList<CareerSkillTimelineEntryDto> Entries);
-
 public sealed record CareerSkillMaturityPointDto(DateOnly OccurredOn, Maturity Maturity, string? Reason);
 
 public sealed record CareerSkillMaturityDto(

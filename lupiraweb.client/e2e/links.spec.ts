@@ -3,6 +3,9 @@ import { test, expect } from "@playwright/test";
 const pages = [
   "/",
   "/about",
+  "/experience",
+  "/skills",
+  "/skills/stub-skill",
   "/work",
   "/work/stub-work",
   "/demos",

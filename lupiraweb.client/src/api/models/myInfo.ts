@@ -8,7 +8,8 @@
 export interface MyInfo {
   id: string;
   fullName: string;
-  email: string;
+  /** @nullable */
+  email?: string | null;
   /** @nullable */
   tagline?: string | null;
   /** @nullable */

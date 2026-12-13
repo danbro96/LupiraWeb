@@ -1,3 +1,4 @@
+using LupiraWeb.Server.Contracts;
 using LupiraWeb.Server.Endpoints.Resume.Dtos;
 using System.Net;
 using System.Net.Http.Json;
@@ -25,6 +26,7 @@ public class ResumeEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
         var me = await response.Content.ReadFromJsonAsync<MyInfo>();
         Assert.NotNull(me);
         Assert.Equal("Test User", me!.FullName);
+        Assert.Equal(ResumeTestFactory.OwnerEmail, me.Email);
     }
 
     [Fact]
@@ -110,7 +112,10 @@ public class ResumeEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var list = await response.Content.ReadFromJsonAsync<List<Skill>>(TestJson.Options);
         Assert.NotNull(list);
-        Assert.Contains(list!, s => s.Name == "C#");
+        var csharp = Assert.Single(list!, s => s.Name == "C#");
+        Assert.Equal("csharp", csharp.Slug);
+        Assert.Equal(CareerApiStubHandler.ParentSkillId, csharp.ParentSkillId);
+        Assert.Equal(Maturity.Working, csharp.Maturity);
     }
 
     [Fact]

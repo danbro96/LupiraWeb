@@ -204,20 +204,19 @@
         }
       }
     },
-    "/api/skills/{id}/timeline": {
+    "/api/skills/{slug}": {
       "get": {
         "tags": [
           "Skills"
         ],
-        "operationId": "GetSkillTimeline",
+        "operationId": "GetSkill",
         "parameters": [
           {
-            "name": "id",
+            "name": "slug",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -227,75 +226,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SkillTimelineResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/skills/{id}/related": {
-      "get": {
-        "tags": [
-          "Skills"
-        ],
-        "operationId": "GetSkillRelated",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SkillRelatedResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/skills/{id}/maturity": {
-      "get": {
-        "tags": [
-          "Skills"
-        ],
-        "operationId": "GetSkillMaturity",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SkillMaturityResponse"
+                  "$ref": "#/components/schemas/SkillDetailDto"
                 }
               }
             }
@@ -1082,13 +1013,6 @@
         "type": "string",
         "format": "binary"
       },
-      "Intensity": {
-        "enum": [
-          "Touched",
-          "Regular",
-          "Core"
-        ]
-      },
       "Location": {
         "required": [
           "kind",
@@ -1130,6 +1054,28 @@
           "Expert",
           "Teaching"
         ]
+      },
+      "MaturityPointDto": {
+        "required": [
+          "occurredOn",
+          "maturity"
+        ],
+        "type": "object",
+        "properties": {
+          "occurredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "maturity": {
+            "$ref": "#/components/schemas/Maturity"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "MediaAssetDto": {
         "required": [
@@ -1219,8 +1165,7 @@
       "MyInfo": {
         "required": [
           "id",
-          "fullName",
-          "email"
+          "fullName"
         ],
         "type": "object",
         "properties": {
@@ -1232,7 +1177,10 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "tagline": {
             "type": [
@@ -1382,7 +1330,9 @@
         "required": [
           "id",
           "name",
-          "category"
+          "slug",
+          "category",
+          "maturity"
         ],
         "type": "object",
         "properties": {
@@ -1393,8 +1343,21 @@
           "name": {
             "type": "string"
           },
+          "slug": {
+            "type": "string"
+          },
           "category": {
             "$ref": "#/components/schemas/SkillCategory"
+          },
+          "parentSkillId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "maturity": {
+            "$ref": "#/components/schemas/Maturity"
           }
         }
       },
@@ -1409,204 +1372,115 @@
           "Other"
         ]
       },
-      "SkillContextKind": {
-        "enum": [
-          "InEngagement",
-          "InProject",
-          "External"
-        ]
-      },
-      "SkillMaturityPointDto": {
+      "SkillDetailDto": {
         "required": [
-          "occurredOn",
-          "maturity"
+          "name",
+          "slug",
+          "category",
+          "maturity",
+          "children",
+          "trajectory",
+          "projects",
+          "engagements"
         ],
         "type": "object",
         "properties": {
-          "occurredOn": {
-            "type": "string",
-            "format": "date"
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/SkillCategory"
           },
           "maturity": {
             "$ref": "#/components/schemas/Maturity"
           },
-          "reason": {
-            "type": [
-              "null",
-              "string"
+          "parent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SkillRefDto"
+              }
             ]
-          }
-        }
-      },
-      "SkillMaturityResponse": {
-        "required": [
-          "skillId",
-          "current",
-          "trajectory"
-        ],
-        "type": "object",
-        "properties": {
-          "skillId": {
-            "type": "string",
-            "format": "uuid"
           },
-          "current": {
-            "$ref": "#/components/schemas/Maturity"
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillRefDto"
+            }
           },
           "trajectory": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SkillMaturityPointDto"
+              "$ref": "#/components/schemas/MaturityPointDto"
             }
-          }
-        }
-      },
-      "SkillRelatedEntry": {
-        "required": [
-          "skillId",
-          "name",
-          "count"
-        ],
-        "type": "object",
-        "properties": {
-          "skillId": {
-            "type": "string",
-            "format": "uuid"
           },
-          "name": {
-            "type": "string"
-          },
-          "count": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "firstSeen": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "lastSeen": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          }
-        }
-      },
-      "SkillRelatedResponse": {
-        "required": [
-          "skillId",
-          "related"
-        ],
-        "type": "object",
-        "properties": {
-          "skillId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "related": {
+          "projects": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SkillRelatedEntry"
+              "$ref": "#/components/schemas/SkillProjectDto"
+            }
+          },
+          "engagements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillEngagementDto"
             }
           }
         }
       },
-      "SkillTimelineEntryDto": {
+      "SkillEngagementDto": {
         "required": [
-          "kind",
-          "occurredOn"
+          "institution",
+          "kind"
         ],
         "type": "object",
         "properties": {
+          "institution": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "kind": {
-            "type": "string"
-          },
-          "occurredOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "contextKind": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/SkillContextKind"
-              }
-            ]
-          },
-          "contextId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "contextLabel": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "intensity": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Intensity"
-              }
-            ]
-          },
-          "maturity": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Maturity"
-              }
-            ]
-          },
-          "otherSkillId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "note": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "$ref": "#/components/schemas/EngagementKind"
           }
         }
       },
-      "SkillTimelineResponse": {
+      "SkillProjectDto": {
         "required": [
-          "skillId",
-          "name",
-          "entries"
+          "title",
+          "slug"
         ],
         "type": "object",
         "properties": {
-          "skillId": {
-            "type": "string",
-            "format": "uuid"
+          "title": {
+            "type": "string"
           },
+          "slug": {
+            "type": "string"
+          }
+        }
+      },
+      "SkillRefDto": {
+        "required": [
+          "name",
+          "slug"
+        ],
+        "type": "object",
+        "properties": {
           "name": {
             "type": "string"
           },
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SkillTimelineEntryDto"
-            }
+          "slug": {
+            "type": "string"
           }
         }
       },

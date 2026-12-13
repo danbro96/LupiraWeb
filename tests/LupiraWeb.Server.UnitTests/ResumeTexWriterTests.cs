@@ -9,7 +9,7 @@ namespace LupiraWeb.Server.Tests.Typesetting;
 public class ResumeTexWriterTests
 {
     private static readonly OwnerInfo Owner = new(
-        Guid.NewGuid(), "Ada Lovelace", "", "Engines and numbers", null, "London",
+        Guid.NewGuid(), "Ada Lovelace", "Engines and numbers", null, "London",
         "https://github.com/ada", "https://www.linkedin.com/in/ada/", null);
 
     private static string Write(

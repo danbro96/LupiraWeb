@@ -6,7 +6,7 @@ public sealed class MyInfo
 {
     public required Guid Id { get; set; }
     public required string FullName { get; set; }
-    public required string Email { get; set; }
+    public string? Email { get; set; }
     public string? Tagline { get; set; }
     public string? Bio { get; set; }
     public string? Location { get; set; }
@@ -14,11 +14,11 @@ public sealed class MyInfo
     public string? LinkedInUrl { get; set; }
     public string? WebsiteUrl { get; set; }
 
-    public static MyInfo From(OwnerInfo o) => new()
+    public static MyInfo From(OwnerInfo o, string? email) => new()
     {
         Id = o.Id,
         FullName = o.FullName,
-        Email = o.Email,
+        Email = email,
         Tagline = o.Tagline,
         Bio = o.Bio,
         Location = o.Location,

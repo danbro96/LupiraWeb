@@ -22,9 +22,7 @@ import type {
   OcrResponse,
   Project,
   Skill,
-  SkillMaturityResponse,
-  SkillRelatedResponse,
-  SkillTimelineResponse,
+  SkillDetailDto,
   SynthesizeRequest,
   Voice,
   WorkDetailDto,
@@ -350,116 +348,36 @@ export const getSkills = async ( options?: Parameters<typeof customFetch>[1]): P
 
 
 
-export type getSkillTimelineResponse200 = {
-  data: SkillTimelineResponse
+export type getSkillResponse200 = {
+  data: SkillDetailDto
   status: 200
 }
 
-export type getSkillTimelineResponse404 = {
+export type getSkillResponse404 = {
   data: void
   status: 404
 }
 
-export type getSkillTimelineResponseSuccess = (getSkillTimelineResponse200) & {
+export type getSkillResponseSuccess = (getSkillResponse200) & {
   headers: Headers;
 };
-export type getSkillTimelineResponseError = (getSkillTimelineResponse404) & {
-  headers: Headers;
-};
-
-export type getSkillTimelineResponse = (getSkillTimelineResponseSuccess | getSkillTimelineResponseError)
-
-export const getGetSkillTimelineUrl = (id: string,) => {
-
-
-
-
-  return `/api/skills/${id}/timeline`
-}
-
-export const getSkillTimeline = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<getSkillTimelineResponse> => {
-
-  return customFetch<getSkillTimelineResponse>(getGetSkillTimelineUrl(id),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-export type getSkillRelatedResponse200 = {
-  data: SkillRelatedResponse
-  status: 200
-}
-
-export type getSkillRelatedResponse404 = {
-  data: void
-  status: 404
-}
-
-export type getSkillRelatedResponseSuccess = (getSkillRelatedResponse200) & {
-  headers: Headers;
-};
-export type getSkillRelatedResponseError = (getSkillRelatedResponse404) & {
+export type getSkillResponseError = (getSkillResponse404) & {
   headers: Headers;
 };
 
-export type getSkillRelatedResponse = (getSkillRelatedResponseSuccess | getSkillRelatedResponseError)
+export type getSkillResponse = (getSkillResponseSuccess | getSkillResponseError)
 
-export const getGetSkillRelatedUrl = (id: string,) => {
-
-
+export const getGetSkillUrl = (slug: string,) => {
 
 
-  return `/api/skills/${id}/related`
+
+
+  return `/api/skills/${slug}`
 }
 
-export const getSkillRelated = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<getSkillRelatedResponse> => {
+export const getSkill = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<getSkillResponse> => {
 
-  return customFetch<getSkillRelatedResponse>(getGetSkillRelatedUrl(id),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-export type getSkillMaturityResponse200 = {
-  data: SkillMaturityResponse
-  status: 200
-}
-
-export type getSkillMaturityResponse404 = {
-  data: void
-  status: 404
-}
-
-export type getSkillMaturityResponseSuccess = (getSkillMaturityResponse200) & {
-  headers: Headers;
-};
-export type getSkillMaturityResponseError = (getSkillMaturityResponse404) & {
-  headers: Headers;
-};
-
-export type getSkillMaturityResponse = (getSkillMaturityResponseSuccess | getSkillMaturityResponseError)
-
-export const getGetSkillMaturityUrl = (id: string,) => {
-
-
-
-
-  return `/api/skills/${id}/maturity`
-}
-
-export const getSkillMaturity = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<getSkillMaturityResponse> => {
-
-  return customFetch<getSkillMaturityResponse>(getGetSkillMaturityUrl(id),
+  return customFetch<getSkillResponse>(getGetSkillUrl(slug),
   {
     ...options,
     method: 'GET'

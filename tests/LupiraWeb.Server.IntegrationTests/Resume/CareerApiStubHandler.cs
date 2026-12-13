@@ -19,6 +19,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
 
     public static readonly Guid OwnerPrincipalId = Guid.Parse("90000000-0000-0000-0000-000000000001");
     public static readonly Guid OrganizationId = Guid.Parse("80000000-0000-0000-0000-000000000001");
+    public static readonly Guid ParentSkillId = Guid.Parse("30000000-0000-0000-0000-000000000002");
     public static readonly Guid HeroImageId = Guid.Parse("50000000-0000-0000-0000-000000000001");
     public const string ProjectSlug = "lupiraweb";
     public const string HeroImageUrl = "https://s3.test/lupira-career/media/x/hero.png?X-Amz-Signature=abc";
@@ -40,9 +41,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         ["public", _, "projects"] => Json(new[] { Project }),
         ["public", _, "projects", var id] => MatchOr404(id, ResumeTestFactory.SeededProjectId, Project),
         ["public", _, "projects", "by-slug", var slug] => slug == ProjectSlug ? Json(Project) : new HttpResponseMessage(HttpStatusCode.NotFound),
-        ["public", _, "skills"] => Json(new[] { Skill }),
-        ["public", _, "skills", var id] => MatchOr404(id, ResumeTestFactory.SeededSkillId, Skill),
-        ["public", _, "skills", var id, "timeline"] => MatchOr404(id, ResumeTestFactory.SeededSkillId, Timeline),
+        ["public", _, "skills"] => Json(new[] { Skill, ParentSkill }),
         ["public", _, "skills", var id, "maturity"] => MatchOr404(id, ResumeTestFactory.SeededSkillId, Maturity),
         ["public", _, "experience"] => Json(Experience),
         ["public", _, "media"] => Json(new[] { HeroImage }),
@@ -121,21 +120,20 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         "C#",
         SkillCategory.Language,
         [],
-        null,
+        ParentSkillId,
         false,
         Start,
         LupiraWeb.Server.Contracts.Maturity.Working);
 
-    private static CareerSkillTimelineDto Timeline => new(
-        ResumeTestFactory.SeededSkillId,
-        OwnerPrincipalId,
-        "C#",
-        [
-            new CareerSkillTimelineEntryDto("Learned", Start, SkillContextKind.InEngagement,
-                ResumeTestFactory.SeededEngagementId, null, null, LupiraWeb.Server.Contracts.Maturity.Working, null, null),
-            new CareerSkillTimelineEntryDto("Applied", Start, SkillContextKind.InProject,
-                ResumeTestFactory.SeededProjectId, null, Intensity.Regular, null, null, null),
-        ]);
+    private static CareerSkillDto ParentSkill => new(
+        ParentSkillId,
+        "Software Development",
+        SkillCategory.Domain,
+        [],
+        null,
+        false,
+        Start,
+        LupiraWeb.Server.Contracts.Maturity.Fluent);
 
     private static CareerSkillMaturityDto Maturity => new(
         ResumeTestFactory.SeededSkillId,

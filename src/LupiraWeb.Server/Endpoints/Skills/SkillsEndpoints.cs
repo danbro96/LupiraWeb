@@ -6,17 +6,9 @@ public static class SkillsEndpoints
     {
         var group = app.MapGroup("/api/skills").WithTags("Skills");
 
-        group.MapGet("/{id:guid}/timeline",
-                (Guid id, SkillsHandler handler, CancellationToken ct) => handler.GetTimelineAsync(id, ct))
-            .WithName("GetSkillTimeline");
-
-        group.MapGet("/{id:guid}/related",
-                (Guid id, SkillsHandler handler, CancellationToken ct) => handler.GetRelatedAsync(id, ct))
-            .WithName("GetSkillRelated");
-
-        group.MapGet("/{id:guid}/maturity",
-                (Guid id, SkillsHandler handler, CancellationToken ct) => handler.GetMaturityAsync(id, ct))
-            .WithName("GetSkillMaturity");
+        group.MapGet("/{slug}",
+                (string slug, SkillsHandler handler, CancellationToken ct) => handler.GetAsync(slug, ct))
+            .WithName("GetSkill");
 
         return app;
     }
