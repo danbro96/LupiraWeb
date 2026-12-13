@@ -101,10 +101,10 @@ internal static class ResumeTexWriter
         foreach (var e in jobs)
         {
             var place = e.Location?.City is { Length: > 0 } city ? $"{e.OrganizationName}, {city}" : e.OrganizationName;
-            var role = e.CurrentTitle ?? e.Titles.OrderBy(t => t.From).LastOrDefault()?.Text;
+            var role = Role(e);
             var bullets = projects.Where(p => p.EngagementId == e.Id).OrderByDescending(p => p.Start).ToList();
 
-            tex.AppendLine($@"\job{{{Range(e.Start, e.End)}}}{{{Text(place)}}}{{{Text(role)}}}{{");
+            tex.AppendLine($@"\job{{{Range(e.Start, e.End)}}}{{{Text(place)}}}{{{role}}}{{");
             if (Present(e.Summary) || bullets.Count > 0) tex.AppendLine(@"\vspace{0.5em}");
             if (Present(e.Summary)) tex.AppendLine(Text(e.Summary));
             if (bullets.Count > 0)
@@ -118,6 +118,12 @@ internal static class ResumeTexWriter
 
         foreach (var p in samples)
             tex.AppendLine($@"\worksample{{{(p.Start is DateOnly start ? Range(start, p.End, ongoing: false) : "")}}}{{{Text(p.Title)}}}{{{Text(p.Description)}}}");
+    }
+
+    private static string Role(CareerEngagementDto e)
+    {
+        var titles = e.Titles.OrderBy(t => t.From).Select(t => Text(t.Text)).Where(t => t.Length > 0).ToList();
+        return titles.Count == 0 ? Text(e.CurrentTitle) : string.Join(@" $\rightarrow$ ", titles);
     }
 
     private static string Range(DateOnly start, DateOnly? end, bool ongoing = true) =>

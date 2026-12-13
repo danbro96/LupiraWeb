@@ -83,6 +83,25 @@ public class ResumeTexWriterTests
     }
 
     [Fact]
+    public void Job_shows_the_title_progression_in_order()
+    {
+        var firefly = Engagement(EngagementKind.Employment, "Firefly AB", "Production Technician",
+            new DateOnly(2016, 2, 15), new DateOnly(2022, 3, 31)) with
+        {
+            Titles =
+            [
+                new CareerTitleEpochDto(Guid.NewGuid(), "Production Technician", new DateOnly(2021, 4, 15), null),
+                new CareerTitleEpochDto(Guid.NewGuid(), "Design Engineer", new DateOnly(2017, 8, 16), new DateOnly(2021, 4, 14)),
+                new CareerTitleEpochDto(Guid.NewGuid(), "Intern", new DateOnly(2016, 2, 15), new DateOnly(2017, 8, 15)),
+            ],
+        };
+
+        var tex = Write([firefly]);
+
+        Assert.Contains(@"{Intern $\rightarrow$ Design Engineer $\rightarrow$ Production Technician}", tex);
+    }
+
+    [Fact]
     public void Study_goes_under_education_and_empty_sections_are_omitted()
     {
         var tex = Write([Engagement(EngagementKind.Study, "KTH", "Mechanical Engineering", new DateOnly(2016, 8, 1),
