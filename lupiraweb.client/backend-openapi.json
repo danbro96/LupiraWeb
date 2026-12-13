@@ -1709,6 +1709,16 @@
                 "$ref": "#/components/schemas/WorkMediaDto"
               }
             ]
+          },
+          "clip": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkMediaDto"
+              }
+            ]
           }
         }
       },

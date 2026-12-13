@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { getMyInfo, listWork } from "@/src/api/lupiraWebServerApi";
 import LandingPage from "./page";
 
@@ -41,7 +41,7 @@ describe("LandingPage", () => {
     expect(console.error).toHaveBeenCalled();
   });
 
-  it("links the three most recent work items", async () => {
+  it("indexes all published work", async () => {
     vi.mocked(getMyInfo).mockRejectedValue(new Error("down"));
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
@@ -51,9 +51,12 @@ describe("LandingPage", () => {
 
     render(await LandingPage());
 
-    expect(screen.getByRole("link", { name: "Work a" })).toHaveAttribute("href", "/work/a");
-    expect(screen.getByRole("link", { name: "Work c" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Work d" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "All work" })).toHaveAttribute("href", "/work");
+    const index = screen.getByRole("region", { name: "Work" });
+    expect(within(index).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual([
+      "/work/a",
+      "/work/b",
+      "/work/c",
+      "/work/d",
+    ]);
   });
 });

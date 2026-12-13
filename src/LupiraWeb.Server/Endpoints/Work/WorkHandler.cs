@@ -19,20 +19,26 @@ public class WorkHandler(
         var organizations = await OrganizationNamesAsync(ct);
         var media = await client.GetMediaAsync(ct);
 
-        return TypedResults.Ok<IReadOnlyList<WorkItemDto>>(projectList.Select(p => new WorkItemDto
+        return TypedResults.Ok<IReadOnlyList<WorkItemDto>>(projectList.Select(p =>
         {
-            Slug = p.Slug,
-            Title = p.Title,
-            Description = p.Description,
-            Kind = p.Kind,
-            Status = p.Status,
-            Start = p.Start,
-            End = p.End,
-            OrganizationName = OrganizationOf(p, organizations),
-            Thumbnail = MediaOf(p, media)
-                .Where(m => m.MimeType.StartsWith("image/", StringComparison.Ordinal))
-                .OrderBy(m => m.Role switch { MediaRole.Thumbnail => 0, MediaRole.Hero => 1, _ => 2 })
-                .FirstOrDefault(),
+            var projectMedia = MediaOf(p, media).ToList();
+            return new WorkItemDto
+            {
+                Slug = p.Slug,
+                Title = p.Title,
+                Description = p.Description,
+                Kind = p.Kind,
+                Status = p.Status,
+                Start = p.Start,
+                End = p.End,
+                OrganizationName = OrganizationOf(p, organizations),
+                Thumbnail = projectMedia
+                    .Where(m => m.MimeType.StartsWith("image/", StringComparison.Ordinal))
+                    .OrderBy(m => m.Role switch { MediaRole.Thumbnail => 0, MediaRole.Hero => 1, _ => 2 })
+                    .FirstOrDefault(),
+                Clip = projectMedia
+                    .FirstOrDefault(m => m.Role == MediaRole.Thumbnail && m.MimeType.StartsWith("video/", StringComparison.Ordinal)),
+            };
         }).ToList());
     }
 

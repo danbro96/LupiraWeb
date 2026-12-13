@@ -14,3 +14,7 @@ export function formatPeriod(
   if (!start) return "";
   return `${formatMonth(start)} – ${end ? formatMonth(end) : "present"}`;
 }
+
+export function formatYear(isoDate: string): string {
+  return String(Temporal.PlainDate.from(isoDate).year);
+}

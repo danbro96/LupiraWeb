@@ -2,16 +2,15 @@ import NextLink from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import ContactCard from "@/src/components/ContactCard";
 import Eyebrow from "@/src/components/Eyebrow";
-import Link from "@/src/components/Link";
-import WorkCard from "@/src/components/WorkCard";
+import WorkIndex from "@/src/components/WorkIndex";
 import { buttonClass } from "@/src/components/ui";
 import { listWork } from "@/src/api/lupiraWebServerApi";
 import type { WorkItemDto } from "@/src/api/models";
 import { loadProfile } from "@/src/profile";
 
-async function recentWork(): Promise<WorkItemDto[]> {
+async function publishedWork(): Promise<WorkItemDto[]> {
   try {
-    return (await listWork()).data.slice(0, 3);
+    return (await listWork()).data;
   } catch (err) {
     unstable_rethrow(err);
     console.error("Landing work fetch failed", err);
@@ -20,7 +19,7 @@ async function recentWork(): Promise<WorkItemDto[]> {
 }
 
 export default async function LandingPage() {
-  const [me, work] = await Promise.all([loadProfile(), recentWork()]);
+  const [me, work] = await Promise.all([loadProfile(), publishedWork()]);
 
   return (
     <div className="space-y-14">
@@ -53,22 +52,11 @@ export default async function LandingPage() {
       </section>
 
       {work.length > 0 && (
-        <section aria-labelledby="recent-work" className="space-y-4">
-          <div className="flex items-baseline justify-between">
-            <Eyebrow as="h2" id="recent-work">
-              Recent work
-            </Eyebrow>
-            <Link href="/work" tone="quiet" className="text-sm">
-              All work
-            </Link>
-          </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {work.map((w) => (
-              <li key={w.slug}>
-                <WorkCard work={w} />
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="work" className="space-y-4">
+          <Eyebrow as="h2" id="work">
+            Work
+          </Eyebrow>
+          <WorkIndex items={work} />
         </section>
       )}
 

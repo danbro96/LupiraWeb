@@ -13,4 +13,7 @@ public sealed class WorkItemDto
     public DateOnly? End { get; set; }
     public string? OrganizationName { get; set; }
     public WorkMediaDto? Thumbnail { get; set; }
+
+    /// <summary>Short looping video for previews; a video linked with the Thumbnail role.</summary>
+    public WorkMediaDto? Clip { get; set; }
 }

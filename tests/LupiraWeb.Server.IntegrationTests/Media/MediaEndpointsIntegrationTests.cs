@@ -24,7 +24,9 @@ public class MediaEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var list = await response.Content.ReadFromJsonAsync<List<MediaAssetDto>>(TestJson.Options);
-        Assert.Equal(CareerApiStubHandler.HeroImageUrl, Assert.Single(list!).Url);
+        Assert.Equal(
+            [CareerApiStubHandler.HeroImageUrl, CareerApiStubHandler.ThumbnailClipUrl],
+            list!.Select(m => m.Url));
     }
 
     [Fact]

@@ -22,4 +22,5 @@ export interface WorkItemDto {
   /** @nullable */
   organizationName?: string | null;
   thumbnail?: null | WorkMediaDto;
+  clip?: null | WorkMediaDto;
 }

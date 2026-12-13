@@ -22,6 +22,17 @@ public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFi
     }
 
     [Fact]
+    public async Task List_carries_the_video_linked_as_thumbnail_as_the_clip()
+    {
+        var items = await factory.CreateClient().GetFromJsonAsync<List<WorkItemDto>>("/api/work", TestJson.Options);
+
+        var item = Assert.Single(items!);
+        Assert.Equal(CareerApiStubHandler.ThumbnailClipUrl, item.Clip!.Url);
+        Assert.Equal("video/mp4", item.Clip.MimeType);
+        Assert.Equal(CareerApiStubHandler.HeroImageUrl, item.Thumbnail!.Url);
+    }
+
+    [Fact]
     public async Task Get_by_slug_returns_narrative_media_links_and_skills()
     {
         var work = await factory.CreateClient().GetFromJsonAsync<WorkDetailDto>($"/api/work/{CareerApiStubHandler.ProjectSlug}", TestJson.Options);

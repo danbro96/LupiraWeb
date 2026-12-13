@@ -23,6 +23,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
     public static readonly Guid HeroImageId = Guid.Parse("50000000-0000-0000-0000-000000000001");
     public const string ProjectSlug = "lupiraweb";
     public const string HeroImageUrl = "https://s3.test/lupira-career/media/x/hero.png?X-Amz-Signature=abc";
+    public const string ThumbnailClipUrl = "https://s3.test/lupira-career/media/y/loop.mp4?X-Amz-Signature=def";
 
     protected override Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request, CancellationToken cancellationToken)
@@ -44,7 +45,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         ["public", _, "skills"] => Json(new[] { Skill, ParentSkill }),
         ["public", _, "skills", var id, "maturity"] => MatchOr404(id, ResumeTestFactory.SeededSkillId, Maturity),
         ["public", _, "experience"] => Json(Experience),
-        ["public", _, "media"] => Json(new[] { HeroImage }),
+        ["public", _, "media"] => Json(new[] { HeroImage, ThumbnailClip }),
         ["public", _, "media", var id] => MatchOr404(id, HeroImageId, HeroImage),
         ["public", _, "artifacts"] => Json(new[] { Repo }),
         _ => new HttpResponseMessage(HttpStatusCode.NotFound),
@@ -102,6 +103,18 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         "Landing",
         false,
         [new CareerProjectLink(ResumeTestFactory.SeededProjectId, MediaRole.Hero)],
+        []);
+
+    private static CareerMediaDto ThumbnailClip => new(
+        Guid.Parse("50000000-0000-0000-0000-000000000002"),
+        ThumbnailClipUrl,
+        "video/mp4",
+        1280,
+        720,
+        "The landing page scrolling",
+        null,
+        false,
+        [new CareerProjectLink(ResumeTestFactory.SeededProjectId, MediaRole.Thumbnail)],
         []);
 
     private static CareerArtifactDto Repo => new(
