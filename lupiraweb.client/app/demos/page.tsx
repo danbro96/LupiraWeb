@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import Link from "@/src/components/Link";
-import SectionCard from "@/src/components/SectionCard";
+import NextLink from "next/link";
+import Chip from "@/src/components/Chip";
+import PageHeader from "@/src/components/PageHeader";
+import { cardLink } from "@/src/components/ui";
 import { DemoKind } from "@/src/api/models";
 import { availableDemos } from "@/src/demos";
 
@@ -45,34 +47,26 @@ export default async function DemosIndexPage() {
 
   return (
     <article className="mx-auto max-w-5xl space-y-8">
-      <header className="space-y-3">
-        <h2 className="text-3xl font-semibold tracking-tight text-gray-100">
-          Demos
-        </h2>
-        <p className="max-w-3xl text-slate-400">
-          Live demos backed by self-hosted services. Each capability is exposed
-          through LupiraWeb&apos;s API; the model behind it is an implementation
-          detail.
-        </p>
-      </header>
+      <PageHeader
+        title="Demos"
+        intro="Live demos backed by self-hosted services. Each capability is exposed through LupiraWeb's API; the model behind it is an implementation detail."
+      />
 
       {running.length === 0 && (
-        <p className="text-slate-400">No demos are running right now.</p>
+        <p className="text-fg-subtle">No demos are running right now.</p>
       )}
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {running.map((d) => (
-          <Link
-            key={d.href}
-            href={d.href}
-            className="group block no-underline"
-          >
-            <SectionCard title={d.title}>
-              <p className="text-slate-400 group-hover:text-slate-200 transition-colors">
-                {d.description}
-              </p>
-            </SectionCard>
-          </Link>
+          <NextLink key={d.href} href={d.href} className={`${cardLink} block space-y-3 p-6`}>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold text-fg">{d.title}</h2>
+              <Chip tone="success" dot>
+                Online
+              </Chip>
+            </div>
+            <p className="text-sm leading-relaxed text-fg-muted">{d.description}</p>
+          </NextLink>
         ))}
       </div>
     </article>

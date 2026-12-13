@@ -14,7 +14,7 @@ export default function MaturityDots({
       {Array.from({ length: DOTS }, (_, i) => (
         <span
           key={i}
-          className={`h-2 w-2 rounded-full ${i <= level ? "bg-teal-400" : "bg-slate-700"}`}
+          className={`h-2 w-2 rounded-full ${i <= level ? "bg-accent" : "bg-line"}`}
         />
       ))}
     </span>

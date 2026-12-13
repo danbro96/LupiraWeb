@@ -5,7 +5,7 @@ export type SkillBadgeProps = {
   href?: string;
 };
 
-const classes = "rounded-md border border-slate-600 px-2 py-1 text-sm text-slate-300";
+const classes = "rounded-md border border-line px-2 py-0.5 font-mono text-xs text-fg-muted";
 
 export default function SkillBadge({
   label,
@@ -13,7 +13,7 @@ export default function SkillBadge({
 }: SkillBadgeProps): React.ReactElement {
   if (href) {
     return (
-      <NextLink href={href} className={`${classes} hover:border-teal-400 hover:text-teal-300`}>
+      <NextLink href={href} className={`${classes} transition-colors hover:border-accent hover:text-link`}>
         {label}
       </NextLink>
     );

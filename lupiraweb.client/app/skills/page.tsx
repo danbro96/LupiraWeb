@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "@/src/components/Link";
 import MaturityDots from "@/src/components/MaturityDots";
+import PageHeader from "@/src/components/PageHeader";
+import { card } from "@/src/components/ui";
 import { getSkills } from "@/src/api/lupiraWebServerApi";
 import type { Skill } from "@/src/api/models";
 import { loadOr } from "@/src/load";
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 function SkillLink({ skill }: { skill: Skill }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <Link href={`/skills/${skill.slug}`}>{skill.name}</Link>
+      <Link href={`/skills/${skill.slug}`} tone="plain">{skill.name}</Link>
       <MaturityDots maturity={skill.maturity} />
     </span>
   );
@@ -24,15 +26,15 @@ export default async function SkillsPage() {
 
   return (
     <section className="space-y-8">
-      <h1 className="text-3xl font-semibold">Skills</h1>
+      <PageHeader title="Skills" />
 
-      {skills.length === 0 && <p className="text-slate-400">Nothing published yet.</p>}
+      {skills.length === 0 && <p className="text-fg-subtle">Nothing published yet.</p>}
 
       {groupSkills(skills).map(({ root, skills: members }, i) => (
-        <section key={root?.id ?? "other"} aria-labelledby={`skill-group-${i}`} className="space-y-3">
+        <section key={root?.id ?? "other"} aria-labelledby={`skill-group-${i}`} className={`${card} space-y-4 p-6`}>
           <div className="flex items-center gap-2">
-            <h2 id={`skill-group-${i}`} className="text-lg font-medium text-gray-100">
-              {root ? <Link href={`/skills/${root.slug}`}>{root.name}</Link> : "Other"}
+            <h2 id={`skill-group-${i}`} className="text-lg font-medium text-fg">
+              {root ? <Link href={`/skills/${root.slug}`} tone="plain">{root.name}</Link> : "Other"}
             </h2>
             {root && <MaturityDots maturity={root.maturity} />}
           </div>

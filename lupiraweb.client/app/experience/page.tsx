@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Chip from "@/src/components/Chip";
 import Link from "@/src/components/Link";
+import PageHeader from "@/src/components/PageHeader";
 import SkillBadge from "@/src/components/SkillBadge";
 import { getEngagements, getProjects } from "@/src/api/lupiraWebServerApi";
 import type { Engagement, EngagementKind, Project, Skill } from "@/src/api/models";
@@ -38,11 +40,14 @@ function EngagementEntry({ engagement: e }: { engagement: Engagement }) {
   const meta = [formatPeriod(e.start, e.end), kindLabels[e.kind]].filter(Boolean).join(" · ");
   return (
     <article aria-labelledby={headingId} className="space-y-2">
-      <h3 id={headingId} className="font-medium text-gray-100">{roleAt(e)}</h3>
-      <p className="text-xs text-slate-500">{meta}</p>
-      {e.summary && <p className="text-slate-400">{e.summary}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 id={headingId} className="font-medium text-fg">{roleAt(e)}</h3>
+        {!e.end && <Chip tone="signature">Now</Chip>}
+      </div>
+      <p className="font-mono text-xs text-fg-subtle">{meta}</p>
+      {e.summary && <p className="leading-relaxed text-fg-muted">{e.summary}</p>}
       {e.projects.length > 0 && (
-        <ul className="list-disc list-inside text-sm">
+        <ul className="list-disc list-inside space-y-1 text-sm marker:text-fg-subtle">
           {e.projects.map((p) => (
             <li key={p.id}>
               <Link href={`/work/${p.slug}`}>{p.title}</Link>
@@ -59,11 +64,14 @@ function ProjectEntry({ project: p }: { project: Project }) {
   const headingId = `project-${p.id}`;
   return (
     <article aria-labelledby={headingId} className="space-y-2">
-      <h3 id={headingId} className="font-medium">
-        <Link href={`/work/${p.slug}`}>{p.title}</Link>
-      </h3>
-      <p className="text-xs text-slate-500">{formatPeriod(p.start, p.end)}</p>
-      {p.description && <p className="text-slate-400">{p.description}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 id={headingId} className="font-medium">
+          <Link href={`/work/${p.slug}`}>{p.title}</Link>
+        </h3>
+        {!p.end && <Chip tone="signature">Now</Chip>}
+      </div>
+      <p className="font-mono text-xs text-fg-subtle">{formatPeriod(p.start, p.end)}</p>
+      {p.description && <p className="leading-relaxed text-fg-muted">{p.description}</p>}
       <Skills skills={p.skills} />
     </article>
   );
@@ -93,14 +101,14 @@ export default async function ExperiencePage() {
 
   return (
     <section className="space-y-8">
-      <h1 className="text-3xl font-semibold">Experience</h1>
+      <PageHeader title="Experience" />
 
-      {entries.length === 0 && <p className="text-slate-400">Nothing published yet.</p>}
+      {entries.length === 0 && <p className="text-fg-subtle">Nothing published yet.</p>}
 
       {byYear(entries).map(([year, items]) => (
         <section key={year} aria-labelledby={`year-${year}`} className="grid gap-4 sm:grid-cols-[5rem_1fr]">
-          <h2 id={`year-${year}`} className="text-lg font-medium text-teal-400">{year}</h2>
-          <div className="space-y-6 border-l border-slate-700 pl-6">
+          <h2 id={`year-${year}`} className="font-mono text-lg text-link">{year}</h2>
+          <div className="space-y-8 border-l border-line pl-6">
             {items.map((entry) =>
               entry.kind === "engagement" ? (
                 <EngagementEntry key={entry.engagement.id} engagement={entry.engagement} />

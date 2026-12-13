@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import Link from "@/src/components/Link";
 import MaturityDots from "@/src/components/MaturityDots";
+import PageHeader from "@/src/components/PageHeader";
 import SectionCard from "@/src/components/SectionCard";
 import SkillBadge from "@/src/components/SkillBadge";
 import { getSkill } from "@/src/api/lupiraWebServerApi";
@@ -33,23 +34,24 @@ export default async function SkillPage({ params }: Props) {
 
   return (
     <article className="space-y-8">
-      <header className="space-y-2">
-        <Link href="/skills" className="text-sm">
-          ← Skills
-        </Link>
-        <h1 className="text-3xl font-semibold">{skill.name}</h1>
-        <p className="flex items-center gap-3 text-slate-400">
-          <span>{skill.category}</span>
-          <span>·</span>
-          <span>{skill.maturity}</span>
-          <MaturityDots maturity={skill.maturity} />
-        </p>
+      <PageHeader
+        title={skill.name}
+        back={{ href: "/skills", label: "← Skills" }}
+        meta={
+          <>
+            <span>{skill.category}</span>
+            <span aria-hidden="true">·</span>
+            <span>{skill.maturity}</span>
+            <MaturityDots maturity={skill.maturity} />
+          </>
+        }
+      >
         {skill.parent && (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-fg-subtle">
             Part of <Link href={`/skills/${skill.parent.slug}`}>{skill.parent.name}</Link>
           </p>
         )}
-      </header>
+      </PageHeader>
 
       {skill.children.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -64,9 +66,9 @@ export default async function SkillPage({ params }: Props) {
           <ol className="space-y-2">
             {skill.trajectory.map((point) => (
               <li key={`${point.occurredOn}-${point.maturity}`} className="flex flex-wrap gap-x-3">
-                <span className="w-20 text-sm text-slate-500">{formatMonth(point.occurredOn)}</span>
-                <span className="font-medium text-gray-200">{point.maturity}</span>
-                {point.reason && <span className="text-slate-400">{point.reason}</span>}
+                <span className="w-20 font-mono text-xs leading-6 text-fg-subtle">{formatMonth(point.occurredOn)}</span>
+                <span className="font-medium text-fg">{point.maturity}</span>
+                {point.reason && <span className="text-fg-muted">{point.reason}</span>}
               </li>
             ))}
           </ol>
@@ -82,7 +84,7 @@ export default async function SkillPage({ params }: Props) {
               </li>
             ))}
             {skill.engagements.map((e) => (
-              <li key={roleAt(e)} className="text-slate-300">
+              <li key={roleAt(e)} className="text-fg-muted">
                 {roleAt(e)}
               </li>
             ))}

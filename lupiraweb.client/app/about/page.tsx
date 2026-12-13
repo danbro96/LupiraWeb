@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import ContactCard from "@/src/components/ContactCard";
 import Link from "@/src/components/Link";
+import PageHeader from "@/src/components/PageHeader";
 import SectionCard from "@/src/components/SectionCard";
 import SkillBadge from "@/src/components/SkillBadge";
+import { buttonClass } from "@/src/components/ui";
 import { getEngagements, getSkills } from "@/src/api/lupiraWebServerApi";
 import type { Engagement } from "@/src/api/models";
 import { formatPeriod } from "@/src/dates";
@@ -24,9 +26,9 @@ function Roles({ engagements }: { engagements: Engagement[] }) {
     <div className="space-y-6">
       {engagements.map((e) => (
         <div key={e.id}>
-          <p className="font-medium text-gray-200">{roleAt(e)}</p>
-          <p className="text-xs text-slate-500">{formatPeriod(e.start, e.end)}</p>
-          {e.summary && <p className="mt-1 text-slate-400">{e.summary}</p>}
+          <p className="font-medium text-fg">{roleAt(e)}</p>
+          <p className="font-mono text-xs text-fg-subtle">{formatPeriod(e.start, e.end)}</p>
+          {e.summary && <p className="mt-2 leading-relaxed text-fg-muted">{e.summary}</p>}
         </div>
       ))}
     </div>
@@ -47,12 +49,15 @@ export default async function AboutPage() {
   const strongest = skills.filter((s) => maturityLevel(s.maturity) >= STRONG).sort(byStrength);
 
   return (
-    <article className="mx-auto max-w-5xl space-y-12">
-      <header className="space-y-4">
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-100">About</h1>
-        {me?.tagline && <p className="text-lg text-slate-300">{me.tagline}</p>}
-        {me?.bio && <p className="max-w-3xl text-slate-400">{me.bio}</p>}
-      </header>
+    <article className="mx-auto max-w-5xl space-y-8">
+      <PageHeader title="About" intro={me?.tagline}>
+        {me?.bio && <p className="max-w-3xl leading-relaxed text-fg-subtle">{me.bio}</p>}
+        <div className="pt-2">
+          <a href="/api/resume/pdf" download className={buttonClass("primary")}>
+            Download resumé (PDF)
+          </a>
+        </div>
+      </PageHeader>
 
       {current.length > 0 && (
         <SectionCard title="Current role">
@@ -72,34 +77,26 @@ export default async function AboutPage() {
         </SectionCard>
       )}
 
-      {strongest.length > 0 && (
-        <SectionCard title="Strongest skills">
-          <div className="flex flex-wrap gap-2">
-            {strongest.map((s) => (
-              <SkillBadge key={s.id} label={s.name} href={`/skills/${s.slug}`} />
-            ))}
-          </div>
-          <div className="mt-4 flex gap-4 text-sm">
-            <Link href="/skills">All skills</Link>
-            <Link href="/experience">Full timeline</Link>
-          </div>
-        </SectionCard>
-      )}
+      <div className="grid gap-8 md:grid-cols-2">
+        {strongest.length > 0 && (
+          <SectionCard title="Strongest skills">
+            <div className="flex flex-wrap gap-2">
+              {strongest.map((s) => (
+                <SkillBadge key={s.id} label={s.name} href={`/skills/${s.slug}`} />
+              ))}
+            </div>
+            <div className="mt-4 flex gap-4 text-sm">
+              <Link href="/skills" tone="quiet">All skills</Link>
+              <Link href="/experience" tone="quiet">Full timeline</Link>
+            </div>
+          </SectionCard>
+        )}
 
-      {me && (
-        <SectionCard title="Contact">
-          <ContactCard me={me} />
-        </SectionCard>
-      )}
-
-      <div className="flex justify-end border-t border-slate-800 pt-6">
-        <a
-          href="/api/resume/pdf"
-          download
-          className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2 text-sm text-gray-200 hover:border-teal-400 hover:text-teal-300 transition-colors"
-        >
-          Download resumé (PDF)
-        </a>
+        {me && (
+          <SectionCard title="Contact">
+            <ContactCard me={me} />
+          </SectionCard>
+        )}
       </div>
     </article>
   );

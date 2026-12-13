@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Button from "@/src/components/Button";
+import PageHeader from "@/src/components/PageHeader";
 import SectionCard from "@/src/components/SectionCard";
+import { field } from "@/src/components/ui";
 import { demoTextToSpeechGetVoices } from "@/src/api/lupiraWebServerApi";
 import type { Voice } from "@/src/api/models";
 import { synthesizeSpeech } from "@/src/api/demos";
@@ -57,15 +60,12 @@ export default function TextToSpeechDemo() {
   }
 
   return (
-    <article className="mx-auto max-w-3xl space-y-8">
-      <header className="space-y-2">
-        <h2 className="text-3xl font-semibold tracking-tight text-gray-100">
-          Text-to-Speech
-        </h2>
-        <p className="text-slate-400">
-          Pick a voice, type some text, and play the synthesized audio.
-        </p>
-      </header>
+    <article className="max-w-3xl space-y-8">
+      <PageHeader
+        title="Text-to-Speech"
+        back={{ href: "/demos", label: "← Demos" }}
+        intro="Pick a voice, type some text, and play the synthesized audio."
+      />
 
       <SectionCard title="Synthesize">
         <div className="space-y-4">
@@ -74,16 +74,16 @@ export default function TextToSpeechDemo() {
             onChange={(e) => setText(e.target.value)}
             rows={4}
             maxLength={4000}
-            className="w-full rounded-md border border-slate-700 bg-slate-950/40 p-3 text-gray-200 focus:border-teal-500 focus:outline-none"
+            className={field}
           />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block text-sm text-slate-400">Voice</span>
+              <span className="mb-1 block text-sm text-fg-subtle">Voice</span>
               <select
                 value={voiceId}
                 onChange={(e) => setVoiceId(e.target.value)}
-                className="w-full rounded-md border border-slate-700 bg-slate-950/40 p-2 text-gray-200 focus:border-teal-500 focus:outline-none"
+                className={`${field} p-2`}
               >
                 {voices.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -94,7 +94,7 @@ export default function TextToSpeechDemo() {
             </label>
 
             <label className="block">
-              <span className="mb-1 block text-sm text-slate-400">
+              <span className="mb-1 block text-sm text-fg-subtle">
                 Speed: {speed.toFixed(2)}×
               </span>
               <input
@@ -104,25 +104,20 @@ export default function TextToSpeechDemo() {
                 step={0.05}
                 value={speed}
                 onChange={(e) => setSpeed(Number(e.target.value))}
-                className="w-full"
+                className="w-full accent-accent"
               />
             </label>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSynthesize}
-            disabled={loading || !text.trim()}
-            className="rounded bg-teal-600 px-4 py-2 text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          <Button onClick={handleSynthesize} disabled={loading || !text.trim()}>
             {loading ? "Synthesizing…" : "Synthesize"}
-          </button>
+          </Button>
         </div>
       </SectionCard>
 
       {error && (
         <SectionCard title="Error">
-          <p className="text-red-400">{error}</p>
+          <p className="text-danger">{error}</p>
         </SectionCard>
       )}
 

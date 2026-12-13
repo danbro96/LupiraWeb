@@ -6,7 +6,7 @@ describe("CookiesPage", () => {
   it("renders the no-cookies notice", () => {
     render(<CookiesPage />);
     expect(
-      screen.getByRole("heading", { level: 2, name: "Cookies" }),
+      screen.getByRole("heading", { level: 1, name: "Cookies" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/does not use cookies, analytics, trackers/i),

@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import Chip from "@/src/components/Chip";
 import Link from "@/src/components/Link";
+import PageHeader from "@/src/components/PageHeader";
 import SectionCard from "@/src/components/SectionCard";
 import SkillBadge from "@/src/components/SkillBadge";
 import WorkMedia from "@/src/components/WorkMedia";
@@ -37,22 +39,25 @@ export default async function WorkDetailPage({ params }: Props) {
 
   return (
     <article className="space-y-8">
-      <header className="space-y-2">
-        <Link href="/work" className="text-sm">
-          ← Work
-        </Link>
-        <h1 className="text-3xl font-semibold">{work.title}</h1>
-        {context && <p className="text-slate-400">{context}</p>}
-        {work.description && (
-          <p className="text-lg text-slate-300">{work.description}</p>
-        )}
-      </header>
+      <PageHeader
+        title={work.title}
+        back={{ href: "/work", label: "← Work" }}
+        meta={
+          <>
+            {context && <span>{context}</span>}
+            <Chip tone={work.status === "Active" ? "success" : "neutral"} dot={work.status === "Active"}>
+              {work.status}
+            </Chip>
+          </>
+        }
+        intro={work.description}
+      />
 
       {work.media.map((media) => (
         <figure key={media.url} className="space-y-2">
           <WorkMedia media={media} />
           {media.caption && (
-            <figcaption className="text-sm text-slate-500">
+            <figcaption className="text-sm text-fg-subtle">
               {media.caption}
             </figcaption>
           )}
@@ -67,7 +72,7 @@ export default async function WorkDetailPage({ params }: Props) {
 
       {work.outcome && (
         <SectionCard title="Outcome">
-          <p className="text-slate-300">{work.outcome}</p>
+          <p className="leading-relaxed text-fg-muted">{work.outcome}</p>
         </SectionCard>
       )}
 

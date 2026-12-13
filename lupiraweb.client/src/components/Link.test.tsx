@@ -15,10 +15,16 @@ describe("Link", () => {
     expect(anchor).toHaveAttribute("href", "https://example.com");
   });
 
-  it("applies the shared styling classes", () => {
+  it("renders as an underlined accent link by default", () => {
     render(<Link href="/about">About</Link>);
     const anchor = screen.getByRole("link", { name: "About" });
-    expect(anchor).toHaveClass("text-slate-400");
-    expect(anchor).toHaveClass("hover:text-teal-300");
+    expect(anchor).toHaveClass("text-link", "underline");
+  });
+
+  it("renders quiet links in the subtle text color", () => {
+    render(<Link href="/cookies" tone="quiet">Cookies</Link>);
+    const anchor = screen.getByRole("link", { name: "Cookies" });
+    expect(anchor).toHaveClass("text-fg-subtle");
+    expect(anchor).not.toHaveClass("underline");
   });
 });

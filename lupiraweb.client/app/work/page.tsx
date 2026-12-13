@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import NextLink from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import WorkMedia from "@/src/components/WorkMedia";
+import PageHeader from "@/src/components/PageHeader";
+import WorkCard from "@/src/components/WorkCard";
 import { listWork } from "@/src/api/lupiraWebServerApi";
 import type { WorkItemDto } from "@/src/api/models";
-import { formatPeriod } from "@/src/dates";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -31,10 +30,10 @@ export default async function WorkPage() {
 
   return (
     <section className="space-y-8">
-      <h1 className="text-3xl font-semibold">Work</h1>
+      <PageHeader title="Work" />
 
       {items.length === 0 && (
-        <p className="text-slate-400">Nothing published yet.</p>
+        <p className="text-fg-subtle">Nothing published yet.</p>
       )}
 
       {groupByOrganization(items).map(([organization, group], i) => (
@@ -43,32 +42,13 @@ export default async function WorkPage() {
           aria-labelledby={`work-group-${i}`}
           className="space-y-3"
         >
-          <h2 id={`work-group-${i}`} className="text-lg font-medium">
+          <h2 id={`work-group-${i}`} className="text-lg font-medium text-fg">
             {organization}
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2">
             {group.map((work) => (
               <li key={work.slug}>
-                <NextLink
-                  href={`/work/${work.slug}`}
-                  className="block h-full overflow-hidden rounded-xl border border-slate-700 bg-slate-900/40 hover:border-teal-500/60"
-                >
-                  {work.thumbnail && (
-                    <WorkMedia
-                      media={work.thumbnail}
-                      className="aspect-video rounded-none"
-                    />
-                  )}
-                  <div className="space-y-1 p-4">
-                    <h3 className="font-semibold text-gray-100">{work.title}</h3>
-                    <p className="text-xs text-slate-500">
-                      {formatPeriod(work.start, work.end)}
-                    </p>
-                    {work.description && (
-                      <p className="text-sm text-slate-400">{work.description}</p>
-                    )}
-                  </div>
-                </NextLink>
+                <WorkCard work={work} />
               </li>
             ))}
           </ul>

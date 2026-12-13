@@ -1,17 +1,53 @@
 @import "tailwindcss";
 
-body {
-  @apply bg-slate-900 text-gray-200;
+@theme {
+  --color-canvas: #0f172a;
+  --color-surface: #162036;
+  --color-surface-raised: #1e293b;
+  --color-line: #334155;
+  --color-line-strong: #475569;
+  --color-fg: #f1f5f9;
+  --color-fg-muted: #cbd5e1;
+  --color-fg-subtle: #94a3b8;
+  --color-accent: #2dd4bf;
+  --color-link: #5eead4;
+  --color-on-accent: #0f172a;
+  --color-signature: #e76f51;
+  --color-success: #4ade80;
+  --color-danger: #f87171;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-accent) 30%, transparent);
+  }
 }
 
 .narrative {
-  @apply max-w-3xl space-y-4 leading-relaxed text-slate-300;
+  @apply max-w-3xl space-y-4 leading-relaxed text-fg-muted;
 }
 .narrative h2 {
-  @apply pt-2 text-xl font-semibold text-gray-100;
+  @apply pt-2 text-xl font-semibold text-fg;
 }
 .narrative h3 {
-  @apply font-semibold text-gray-100;
+  @apply font-semibold text-fg;
 }
 .narrative ul {
   @apply list-disc space-y-1 pl-6;
@@ -20,11 +56,11 @@ body {
   @apply list-decimal space-y-1 pl-6;
 }
 .narrative a {
-  @apply text-teal-300 underline;
+  @apply text-link underline decoration-link/40 underline-offset-4 hover:decoration-link;
 }
 .narrative code {
-  @apply rounded bg-slate-800 px-1 text-sm;
+  @apply rounded bg-surface-raised px-1 font-mono text-sm;
 }
 .narrative strong {
-  @apply text-gray-100;
+  @apply text-fg;
 }

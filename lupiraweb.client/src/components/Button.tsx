@@ -1,23 +1,28 @@
+import { buttonClass, type ButtonVariant } from "./ui";
+
 export interface ButtonProps {
   children: React.ReactNode;
   onClick?: () => void;
-  className?: string;
+  variant?: ButtonVariant;
   type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+  className?: string;
 }
 
 export default function Button({
   children,
   onClick,
-  className = "",
+  variant = "primary",
   type = "button",
-  ...props
+  disabled,
+  className = "",
 }: ButtonProps): React.ReactElement {
   return (
     <button
       type={type}
       onClick={onClick}
-      className={`bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded ${className}`}
-      {...props}
+      disabled={disabled}
+      className={`${buttonClass(variant)} ${className}`}
     >
       {children}
     </button>

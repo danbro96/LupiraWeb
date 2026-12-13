@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import Topbar from "@/src/components/Topbar";
 import Footer from "@/src/components/Footer";
 import { loadProfile } from "@/src/profile";
 import { SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/src/site";
 import "./globals.css";
+
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const me = await loadProfile();
@@ -37,11 +41,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>
-        <div className="min-h-screen bg-slate-900 text-gray-200 flex flex-col">
+        <div className="min-h-screen flex flex-col">
           <Topbar />
-          <main className="flex-1 max-w-5xl mx-auto px-6 py-10">
+          <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-10">
             {children}
           </main>
           <Footer />

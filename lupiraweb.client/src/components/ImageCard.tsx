@@ -15,15 +15,20 @@ export default function ImageCard({
 
   return (
     <>
-      <img
-        src={src}
-        alt={alt}
+      <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        className="w-full h-40 object-cover rounded cursor-pointer hover:opacity-80 transition-opacity"
-      />
+        className="block w-full overflow-hidden rounded-lg"
+      >
+        <img
+          src={src}
+          alt={alt}
+          className="w-full h-40 object-cover transition-opacity hover:opacity-80"
+        />
+      </button>
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4"
           onClick={() => setIsOpen(false)}
         >
           <img
@@ -33,8 +38,10 @@ export default function ImageCard({
             onClick={(e) => e.stopPropagation()} // Prevent closing when clicking the image
           />
           <button
+            type="button"
+            aria-label="Close"
             onClick={() => setIsOpen(false)}
-            className="absolute top-4 right-4 text-white text-2xl hover:text-gray-300"
+            className="absolute top-4 right-4 text-3xl text-white hover:text-fg-muted"
           >
             ×
           </button>

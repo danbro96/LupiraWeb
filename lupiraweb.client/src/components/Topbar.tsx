@@ -1,20 +1,29 @@
-import Link from "./Link";
+import NextLink from "next/link";
+import NavLink from "./NavLink";
+
+const sections = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/experience", label: "Experience" },
+  { href: "/skills", label: "Skills" },
+  { href: "/work", label: "Work" },
+  { href: "/kokos", label: "Kokos" },
+  { href: "/demos", label: "Demos" },
+];
 
 export default function Topbar(): React.ReactElement {
   return (
-    <header className="border-b border-slate-700">
-      <div className="max-w-5xl mx-auto flex items-center gap-6 px-6 py-4">
-        <Link href="/" aria-label="Back to homepage">
+    <header className="border-b border-line">
+      <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4">
+        <NextLink href="/" aria-label="Back to homepage" className="shrink-0">
           <img src="/logo.svg" alt="Lupira" className="w-8 h-8" />
-        </Link>
-        <nav className="flex gap-4 text-sm">
-          <Link href="/">Home</Link>
-          <Link href="/about">About</Link>
-          <Link href="/experience">Experience</Link>
-          <Link href="/skills">Skills</Link>
-          <Link href="/work">Work</Link>
-          <Link href="/kokos">Kokos</Link>
-          <Link href="/demos">Demos</Link>
+        </NextLink>
+        <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {sections.map(({ href, label }) => (
+            <NavLink key={href} href={href}>
+              {label}
+            </NavLink>
+          ))}
         </nav>
       </div>
     </header>

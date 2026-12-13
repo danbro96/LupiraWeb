@@ -54,7 +54,7 @@ describe.each(pages)("$title demo page", ({ kind, title, form, Page }) => {
     render(await Page());
 
     expect(screen.queryByText(form)).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
     expect(
       screen.getByText("This demo is offline right now.")
     ).toBeInTheDocument();

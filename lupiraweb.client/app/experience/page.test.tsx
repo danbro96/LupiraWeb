@@ -74,6 +74,15 @@ describe("ExperiencePage", () => {
     expect(screen.getAllByRole("link", { name: "Cloud move" })).toHaveLength(1);
   });
 
+  it("marks ongoing engagements as current", async () => {
+    render(await ExperiencePage());
+
+    expect(within(screen.getByRole("article", { name: "Consultant — Strivo" })).getByText("Now")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("article", { name: "Mechanical Engineering — KTH" })).queryByText("Now")
+    ).not.toBeInTheDocument();
+  });
+
   it("shows an empty state when the backend fails", async () => {
     vi.mocked(getEngagements).mockRejectedValue(new Error("502 Bad Gateway"));
     vi.mocked(getProjects).mockRejectedValue(new Error("502 Bad Gateway"));

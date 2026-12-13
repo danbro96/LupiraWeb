@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Button from "@/src/components/Button";
+import PageHeader from "@/src/components/PageHeader";
 import SectionCard from "@/src/components/SectionCard";
 import {
   demoVisionCaption,
@@ -68,15 +70,12 @@ export default function VisionDemo() {
   }
 
   return (
-    <article className="mx-auto max-w-3xl space-y-8">
-      <header className="space-y-2">
-        <h2 className="text-3xl font-semibold tracking-tight text-gray-100">
-          Vision
-        </h2>
-        <p className="text-slate-400">
-          Upload an image and run a caption, OCR, or object-detection task.
-        </p>
-      </header>
+    <article className="max-w-3xl space-y-8">
+      <PageHeader
+        title="Vision"
+        back={{ href: "/demos", label: "← Demos" }}
+        intro="Upload an image and run a caption, OCR, or object-detection task."
+      />
 
       <SectionCard title="Image">
         <div className="space-y-4">
@@ -84,7 +83,7 @@ export default function VisionDemo() {
             type="file"
             accept="image/*"
             onChange={handleFileChange}
-            className="block w-full text-sm text-slate-400 file:mr-4 file:rounded file:border-0 file:bg-teal-600 file:px-4 file:py-2 file:text-white file:hover:bg-teal-700"
+            className="block w-full text-sm text-fg-subtle file:mr-4 file:rounded-lg file:border-0 file:bg-accent file:px-4 file:py-2 file:font-semibold file:text-on-accent file:hover:bg-link"
           />
 
           {previewUrl && (
@@ -99,7 +98,7 @@ export default function VisionDemo() {
                     h: e.currentTarget.naturalHeight,
                   })
                 }
-                className="max-h-96 rounded border border-slate-700"
+                className="max-h-96 rounded border border-line"
               />
               {result?.kind === "detect" && imgDims && (
                 <svg
@@ -117,13 +116,13 @@ export default function VisionDemo() {
                           width={x2 - x1}
                           height={y2 - y1}
                           fill="none"
-                          stroke="#5eead4"
+                          className="stroke-link"
                           strokeWidth={Math.max(2, imgDims.w / 300)}
                         />
                         <text
                           x={x1}
                           y={Math.max(y1 - 4, 12)}
-                          fill="#5eead4"
+                          className="fill-link"
                           fontSize={Math.max(12, imgDims.w / 50)}
                         >
                           {d.label}
@@ -146,10 +145,11 @@ export default function VisionDemo() {
                 key={t}
                 type="button"
                 onClick={() => setTask(t)}
-                className={`rounded px-3 py-1 text-sm ${
+                aria-pressed={task === t}
+                className={`rounded-lg px-3 py-1 text-sm transition-colors ${
                   task === t
-                    ? "bg-teal-600 text-white"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    ? "bg-accent font-semibold text-on-accent"
+                    : "bg-surface-raised text-fg-muted hover:text-fg"
                 }`}
               >
                 {t === "caption" ? "Caption" : t === "ocr" ? "OCR" : "Detect"}
@@ -157,32 +157,27 @@ export default function VisionDemo() {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={!file || loading}
-            className="rounded bg-teal-600 px-4 py-2 text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          <Button onClick={handleSubmit} disabled={!file || loading}>
             {loading ? "Running…" : "Run"}
-          </button>
+          </Button>
         </div>
       </SectionCard>
 
       {error && (
         <SectionCard title="Error">
-          <p className="text-red-400">{error}</p>
+          <p className="text-danger">{error}</p>
         </SectionCard>
       )}
 
       {result?.kind === "caption" && (
         <SectionCard title="Caption">
-          <p className="text-slate-200">{result.caption}</p>
+          <p className="text-fg">{result.caption}</p>
         </SectionCard>
       )}
 
       {result?.kind === "ocr" && (
         <SectionCard title="Extracted Text">
-          <pre className="whitespace-pre-wrap font-sans text-slate-200">
+          <pre className="whitespace-pre-wrap font-sans text-fg">
             {result.text || "(no text found)"}
           </pre>
         </SectionCard>
@@ -191,9 +186,9 @@ export default function VisionDemo() {
       {result?.kind === "detect" && (
         <SectionCard title="Detections">
           {result.items.length === 0 ? (
-            <p className="text-slate-400">(none)</p>
+            <p className="text-fg-subtle">(none)</p>
           ) : (
-            <ul className="list-disc list-inside text-slate-200">
+            <ul className="list-disc list-inside text-fg">
               {result.items.map((d, i) => (
                 <li key={i}>
                   {d.label} — ({Math.round(d.x1)}, {Math.round(d.y1)})
