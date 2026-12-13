@@ -12,6 +12,8 @@ export * from './artifactSkillLinkDto';
 export * from './captionResponse';
 export * from './chatRequest';
 export * from './chatResponse';
+export * from './demoDto';
+export * from './demoKind';
 export * from './demoVisionCaptionBody';
 export * from './demoVisionDetectBody';
 export * from './demoVisionOcrBody';

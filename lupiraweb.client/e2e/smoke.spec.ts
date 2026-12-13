@@ -37,6 +37,10 @@ test("work page links to the case study", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("readiness probe follows the backend", async ({ request }) => {
+  expect((await request.get("/readyz")).status()).toBe(200);
+});
+
 test("landing page greets with the profile from the backend", async ({
   page,
 }) => {

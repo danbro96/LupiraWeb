@@ -25,7 +25,7 @@ flowchart LR
   end
 ```
 
-LupiraWeb runs as a **single** `lupira-web` App (backend + frontend). The backend is a stateless BFF: it holds no database, reads career/résumé data from **LupiraCareerApi** over HTTP, and emits OTLP to the platform's **`medelynas-otel`** OpenObserve (which owns external network `medelynas_telemetry`). CareerApi is reachable by service name over `medelynas_data`, or publicly at `career-api.lupira.com`; the App joins `medelynas_data` for the internal reach and `medelynas_telemetry` for OTLP egress. CareerApi owns its own event store and schema — LupiraWeb stands up no DB of its own. The writer/admin is a separate private repo, [LupiraFamilyWeb](https://github.com/danbro96/LupiraFamilyWeb).
+LupiraWeb runs as a **single** `lupira-web` App (backend + frontend). The backend is a stateless BFF: it holds no database, reads career/résumé data from **LupiraCareerApi** over HTTP, and emits OTLP to the platform's **`medelynas-otel`** OpenObserve (which owns external network `medelynas_telemetry`). CareerApi is reachable only by service name over `medelynas_data` (no public hostname); the App joins `medelynas_data` for the internal reach and `medelynas_telemetry` for OTLP egress. CareerApi owns its own event store and schema — LupiraWeb stands up no DB of its own. The writer/admin is a separate private repo, [LupiraFamilyWeb](https://github.com/danbro96/LupiraFamilyWeb).
 
 ## Pipelines
 
@@ -86,7 +86,7 @@ Prerequisites: `lupira-career-api` and the `medelynas-otel` Custom App already e
 4. Set env vars (see [deploy/.env.example](../deploy/.env.example)):
    - `IMAGE_TAG=latest` (or pin a `sha-*` for reproducibility).
    - `FRONTEND_PORT=40080`, `BACKEND_PORT=40081` — host ports the reverse proxy targets.
-   - `CAREERAPI_BASE_URL=http://lupira-career-api:8080` (service name over `medelynas_data`), or `https://career-api.lupira.com` if not co-located.
+   - `CAREERAPI_BASE_URL=http://lupira-career-api:8080` (service name over `medelynas_data`).
    - `CAREERAPI_PUBLIC_HANDLE=danbro` — which published portfolio to read (CareerApi `Profile.PublicHandle`).
    - `CAREERAPI_CLIENT_SECRET` + `CAREERAPI_SVC_TOKEN` — the backend mints a machine token (client_credentials, `aud: lupira-career`) from Authentik and refreshes it; no static JWT to rotate. `CAREERAPI_CLIENT_ID`, `CAREERAPI_SVC_USERNAME`, `CAREERAPI_TOKEN_ENDPOINT`, `CAREERAPI_SCOPE` default to the `lupira-web` values.
    - `DEMOS_*_BASE_URL` / `DEMOS_*_API_KEY` for the Chat / TextToSpeech / Vision demo upstreams (required base URLs).
@@ -145,7 +145,7 @@ Find the previous `sha-*` in the commit history (`git log --oneline`) or in the 
 **Image pull fails on TrueNAS with `429 Too Many Requests`.** Docker Hub anonymous rate limit. `docker login` on the NAS with a read-only token.
 
 **Backend boots but `/readyz` stays red.** The backend can't reach CareerApi. Check:
-- `CAREERAPI_BASE_URL` resolves (service name `lupira-career-api` on `medelynas_data`, or the public `career-api.lupira.com`).
+- `CAREERAPI_BASE_URL` resolves (service name `lupira-career-api` on `medelynas_data`).
 - The backend container is on the `medelynas_data` network: `docker network inspect medelynas_data`.
 - The minting credentials (`CAREERAPI_CLIENT_SECRET`, `CAREERAPI_SVC_TOKEN`) are valid and `CAREERAPI_PUBLIC_HANDLE` names a published portfolio — otherwise career data loads empty/errors even while `/readyz` (which only pings `/livez`) stays green.
 

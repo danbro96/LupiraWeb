@@ -5,6 +5,29 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/demos": {
+      "get": {
+        "tags": [
+          "Demos"
+        ],
+        "operationId": "ListDemos",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DemoDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/resume/me": {
       "get": {
         "tags": [
@@ -833,6 +856,28 @@
             "type": "string"
           }
         }
+      },
+      "DemoDto": {
+        "required": [
+          "kind",
+          "isAvailable"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DemoKind"
+          },
+          "isAvailable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DemoKind": {
+        "enum": [
+          "Chat",
+          "TextToSpeech",
+          "Vision"
+        ]
       },
       "Detection": {
         "required": [
@@ -1860,6 +1905,9 @@
   "tags": [
     {
       "name": "Artifacts"
+    },
+    {
+      "name": "Demos"
     },
     {
       "name": "Demos.Chat"

@@ -4,6 +4,7 @@ using LupiraWeb.Server.Data.Repositories;
 using LupiraWeb.Server.Dependencies;
 using LupiraWeb.Server.Endpoints;
 using LupiraWeb.Server.Endpoints.Artifacts;
+using LupiraWeb.Server.Endpoints.Demos;
 using LupiraWeb.Server.Endpoints.Demos.Chat;
 using LupiraWeb.Server.Endpoints.Demos.TextToSpeech;
 using LupiraWeb.Server.Endpoints.Demos.Vision;
@@ -137,12 +138,12 @@ builder.Services.AddHttpClient<VisionHandler>(c =>
 // Non-gating dependency probe (/depz): edges derive from the same config keys the demo clients bind.
 builder.Services.Configure<DepzOptions>(builder.Configuration.GetSection(DepzOptions.SectionName));
 var depzOpts = builder.Configuration.GetSection(DepzOptions.SectionName).Get<DepzOptions>() ?? new DepzOptions();
-builder.Services.AddSingleton(DependencyTargets.From(builder.Configuration));
+builder.Services.AddSingleton(sp => DependencyTargets.From(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<DependencyReportCache>();
 builder.Services.AddSingleton<DependencyProbe>();
 builder.Services.AddHttpClient(DependencyProbe.ProbeClientName, c => c.Timeout = depzOpts.ProbeTimeout);
-if (depzOpts.Enabled)
-    builder.Services.AddHostedService<DependencyPollWorker>();
+builder.Services.AddHostedService<DependencyPollWorker>();
+builder.Services.AddSingleton<DemosHandler>();
 
 // Liveness (/livez) + readiness (/readyz, pings CareerApi) probes.
 builder.Services.AddAppHealthChecks();
@@ -169,6 +170,7 @@ app.MapArtifactsEndpoints();
 app.MapWorkEndpoints();
 app.MapExperiencesEndpoints();
 
+app.MapDemosEndpoints();
 app.MapChatEndpoints();
 app.MapTextToSpeechEndpoints();
 app.MapVisionEndpoints();

@@ -15,7 +15,11 @@ const routes = {
     tagline: "Stub tagline",
     bio: "Stub bio.",
   }),
+  "/readyz": { type: "text/plain", body: "Healthy" },
   "/api/resume/pdf": { type: "application/pdf", body: "%PDF-1.4 stub" },
+  "/api/demos": json(
+    ["Chat", "TextToSpeech", "Vision"].map((kind) => ({ kind, isAvailable: true }))
+  ),
   "/api/work": json([
     {
       slug: "stub-work",

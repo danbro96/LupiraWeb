@@ -9,6 +9,7 @@ import type {
   CaptionResponse,
   ChatRequest,
   ChatResponse,
+  DemoDto,
   DemoVisionCaptionBody,
   DemoVisionDetectBody,
   DemoVisionOcrBody,
@@ -56,6 +57,39 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
   body: JSON.stringify(body),
 });
+
+export type listDemosResponse200 = {
+  data: DemoDto[]
+  status: 200
+}
+
+export type listDemosResponseSuccess = (listDemosResponse200) & {
+  headers: Headers;
+};
+;
+
+export type listDemosResponse = (listDemosResponseSuccess)
+
+export const getListDemosUrl = () => {
+
+
+
+
+  return `/api/demos`
+}
+
+export const listDemos = async ( options?: Parameters<typeof customFetch>[1]): Promise<listDemosResponse> => {
+
+  return customFetch<listDemosResponse>(getListDemosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
 
 export type getMyInfoResponse200 = {
   data: MyInfo

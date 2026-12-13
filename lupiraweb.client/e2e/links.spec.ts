@@ -6,6 +6,7 @@ const pages = [
   "/work",
   "/work/stub-work",
   "/demos",
+  "/demos/chat",
   "/kokos",
   "/cookies",
 ];
