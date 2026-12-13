@@ -19,7 +19,7 @@ internal class ResumeHandler(
         var owner = await myInfoRepository.GetAsync(ct);
         if (owner is null)
             return TypedResults.NotFound();
-        return TypedResults.Ok(MyInfo.From(owner, options.Value.Email));
+        return TypedResults.Ok(MyInfo.From(owner, options.Value.Email, options.Value.Phone));
     }
 
     public async Task<Ok<IReadOnlyList<Engagement>>> GetEngagementsAsync(CancellationToken ct)

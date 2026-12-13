@@ -1182,6 +1182,12 @@
               "string"
             ]
           },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "tagline": {
             "type": [
               "null",

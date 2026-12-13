@@ -1,6 +1,7 @@
 import type { MyInfo } from "@/src/api/models";
 import EmailIcon from "./icons/EmailIcon";
 import GitHubIcon from "./icons/GitHubIcon";
+import PhoneIcon from "./icons/PhoneIcon";
 import LinkedInIcon from "./icons/LinkedInIcon";
 import Link from "./Link";
 
@@ -11,6 +12,12 @@ export default function ContactCard({ me }: { me: MyInfo }): React.ReactElement 
         <div className="flex items-center">
           <EmailIcon className="w-4 h-4 mr-2 text-slate-400" />
           <Link href={`mailto:${me.email}`}>{me.email}</Link>
+        </div>
+      )}
+      {me.phone && (
+        <div className="flex items-center">
+          <PhoneIcon className="w-4 h-4 mr-2 text-slate-400" />
+          <Link href={`tel:${me.phone.replaceAll(" ", "")}`}>{me.phone}</Link>
         </div>
       )}
       {me.githubUrl && (

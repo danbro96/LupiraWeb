@@ -18,13 +18,14 @@ public class ResumeHandlerTests
         IEngagementRepository? engagementRepository = null,
         IProjectRepository? projectRepository = null,
         ISkillRepository? skillRepository = null,
-        string? email = null) =>
+        string? email = null,
+        string? phone = null) =>
         new(
             myInfoRepository ?? Substitute.For<IMyInfoRepository>(),
             engagementRepository ?? Substitute.For<IEngagementRepository>(),
             projectRepository ?? Substitute.For<IProjectRepository>(),
             skillRepository ?? StubSkillRepo(),
-            Options.Create(new ResumeOptions { Email = email }));
+            Options.Create(new ResumeOptions { Email = email, Phone = phone }));
 
     private static IEngagementRepository StubEngagementRepo(IReadOnlyList<CareerEngagementDto> list)
     {
@@ -73,13 +74,14 @@ public class ResumeHandlerTests
             Guid.NewGuid(),
             "Daniel Broström",
             null, null, null, null, null, null));
-        var handler = CreateHandler(myInfoRepository: myInfoRepository, email: "owner@example.test");
+        var handler = CreateHandler(myInfoRepository: myInfoRepository, email: "owner@example.test", phone: "+46 70 000 00 00");
 
         var result = await handler.GetMeAsync(CancellationToken.None);
 
         var ok = Assert.IsType<Ok<Dtos.MyInfo>>(result.Result);
         Assert.Equal("Daniel Broström", ok.Value!.FullName);
         Assert.Equal("owner@example.test", ok.Value.Email);
+        Assert.Equal("+46 70 000 00 00", ok.Value.Phone);
     }
 
     [Fact]

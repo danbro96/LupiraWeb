@@ -38,6 +38,7 @@ describe("AboutPage", () => {
         id: "1",
         fullName: "Ada Lovelace",
         email: "ada@example.com",
+        phone: "+46 70 000 00 00",
         tagline: "Analyst",
         bio: "Writes programs.",
         githubUrl: "https://github.com/ada",
@@ -87,7 +88,7 @@ describe("AboutPage", () => {
     expect(screen.getByText("Writes programs.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "ada@example.com" })).toHaveAttribute("href", "mailto:ada@example.com");
     expect(screen.getByRole("link", { name: "ada" })).toHaveAttribute("href", "https://github.com/ada");
-    expect(screen.queryByRole("link", { name: /^\+46/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "+46 70 000 00 00" })).toHaveAttribute("href", "tel:+46700000000");
   });
 
   it("still renders when the backend fails", async () => {

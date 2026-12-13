@@ -27,6 +27,7 @@ public class ResumeEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
         Assert.NotNull(me);
         Assert.Equal("Test User", me!.FullName);
         Assert.Equal(ResumeTestFactory.OwnerEmail, me.Email);
+        Assert.Equal(ResumeTestFactory.OwnerPhone, me.Phone);
     }
 
     [Fact]

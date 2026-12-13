@@ -11,6 +11,8 @@ export interface MyInfo {
   /** @nullable */
   email?: string | null;
   /** @nullable */
+  phone?: string | null;
+  /** @nullable */
   tagline?: string | null;
   /** @nullable */
   bio?: string | null;

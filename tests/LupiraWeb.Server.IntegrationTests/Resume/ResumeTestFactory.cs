@@ -14,6 +14,7 @@ namespace LupiraWeb.Server.Tests.Resume;
 public class ResumeTestFactory : WebApplicationFactory<Program>
 {
     public const string OwnerEmail = "owner@example.test";
+    public const string OwnerPhone = "+46 70 000 00 00";
     public static readonly Guid SeededEngagementId = Guid.Parse("10000000-0000-0000-0000-000000000001");
     public static readonly Guid SeededProjectId = Guid.Parse("20000000-0000-0000-0000-000000000001");
     public static readonly Guid SeededSkillId = Guid.Parse("30000000-0000-0000-0000-000000000001");
@@ -31,6 +32,7 @@ public class ResumeTestFactory : WebApplicationFactory<Program>
                 ["CareerApi:DevUser"] = "test@example.com",
                 ["CareerApi:PublicHandle"] = "test",
                 ["Resume:Email"] = OwnerEmail,
+                ["Resume:Phone"] = OwnerPhone,
             });
         });
 
