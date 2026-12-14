@@ -28,11 +28,30 @@ const load = cache(async (slug: string): Promise<WorkDetailDto> => {
   notFound();
 });
 
-function Figure({ media, className }: { media: WorkMediaDto; className: string }) {
+const FALLBACK_ASPECT = 4 / 3;
+const GALLERY_ROW_REM = 14;
+
+function Lead({ media }: { media: WorkMediaDto }) {
   return (
-    <figure className="space-y-2">
-      <WorkMedia media={media} className={className} />
-      {media.caption && <figcaption className="text-sm text-fg-subtle">{media.caption}</figcaption>}
+    <figure className="flex justify-center overflow-hidden rounded-2xl bg-surface-raised shadow-float">
+      <WorkMedia media={media} fit="natural" className="max-h-[70vh]" />
+    </figure>
+  );
+}
+
+function GalleryItem({ media }: { media: WorkMediaDto }) {
+  const aspect = media.width && media.height ? media.width / media.height : FALLBACK_ASPECT;
+  return (
+    <figure
+      className="relative min-w-0 overflow-hidden rounded-2xl bg-surface-raised"
+      style={{ flexGrow: aspect, flexBasis: `calc(${aspect} * ${GALLERY_ROW_REM}rem)`, aspectRatio: aspect }}
+    >
+      <WorkMedia media={media} className="absolute inset-0 h-full" />
+      {media.caption && (
+        <figcaption className="absolute inset-x-0 bottom-0 bg-fg/80 px-3 py-2 text-sm text-surface">
+          {media.caption}
+        </figcaption>
+      )}
     </figure>
   );
 }
@@ -69,7 +88,7 @@ export default async function WorkDetailPage({ params }: Props) {
       />
 
       <Sheet>
-        {hero && <Figure media={hero} className="aspect-video rounded-2xl shadow-float" />}
+        {hero && <Lead media={hero} />}
 
         {(work.narrative || hasRail) && (
           <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
@@ -123,9 +142,9 @@ export default async function WorkDetailPage({ params }: Props) {
             <h2 id="gallery" className="text-lg font-semibold text-fg">
               Gallery
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-wrap gap-3 after:grow-[999] after:content-['']">
               {gallery.map((media) => (
-                <Figure key={media.url} media={media} className="aspect-[4/3] rounded-2xl" />
+                <GalleryItem key={media.url} media={media} />
               ))}
             </div>
           </section>

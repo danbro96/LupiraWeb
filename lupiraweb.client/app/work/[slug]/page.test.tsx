@@ -77,6 +77,35 @@ describe("WorkDetailPage", () => {
     expect(screen.getByRole("img", { name: "The stack" })).toBeInTheDocument();
   });
 
+  it("shows the lead uncropped and sizes gallery items by their aspect ratio", async () => {
+    vi.mocked(getWork).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: {
+        slug: "forge",
+        title: "Forge",
+        kind: "Personal",
+        status: "Shipped",
+        skills: [],
+        media: [
+          { url: "https://s3.test/lead.jpg", mimeType: "image/jpeg", altText: "Lead", role: "Hero", width: 600, height: 1200 },
+          { url: "https://s3.test/wide.jpg", mimeType: "image/jpeg", altText: "Wide", role: "Gallery", width: 2400, height: 1200 },
+          { url: "https://s3.test/tall.jpg", mimeType: "image/jpeg", altText: "Tall", role: "Gallery", width: 1200, height: 2400 },
+          { url: "https://s3.test/unsized.jpg", mimeType: "image/jpeg", altText: "Unsized", role: "Gallery" },
+        ],
+        links: [],
+      },
+    });
+
+    render(await WorkDetailPage(params("forge")));
+
+    expect(screen.getByRole("img", { name: "Lead" }).className).not.toMatch(/aspect-|object-cover/);
+    const flexGrow = (name: string) => screen.getByRole("img", { name }).closest("figure")?.style.flexGrow;
+    expect(flexGrow("Wide")).toBe("2");
+    expect(flexGrow("Tall")).toBe("0.5");
+    expect(Number(flexGrow("Unsized"))).toBeCloseTo(4 / 3);
+  });
+
   it("is a 404 when the slug is unknown", async () => {
     vi.mocked(getWork).mockRejectedValue(
       new ApiError(404, "404 Not Found for /api/work/missing"),
