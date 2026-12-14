@@ -78,6 +78,17 @@ describe("ExperiencePage", () => {
     expect(screen.getAllByRole("link", { name: "Cloud move" })).toHaveLength(1);
   });
 
+  it("shows the first four skills of an entry and counts the rest", async () => {
+    const skills = ["A", "B", "C", "D", "E", "F"].map((name) => ({ id: name, name, slug: name.toLowerCase(), category: "Tool" as const, maturity: "Working" as const }));
+    vi.mocked(getProjects).mockResolvedValue(ok([project({ id: "p2", title: "Home lab", slug: "home-lab", start: "2019-05-01", skills })]));
+
+    render(await ExperiencePage());
+
+    const lab = screen.getByRole("article", { name: "Home lab" });
+    expect(within(lab).getAllByRole("link").map((a) => a.textContent)).toEqual(["Home lab", "A", "B", "C", "D"]);
+    expect(within(lab).getByText("+2")).toBeInTheDocument();
+  });
+
   it("marks ongoing engagements as current", async () => {
     render(await ExperiencePage());
 

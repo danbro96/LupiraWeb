@@ -1,15 +1,21 @@
 import Chip from "./Chip";
 import PageHeader from "./PageHeader";
+import Sheet from "./Sheet";
+import { card } from "./ui";
 
 export default function DemoUnavailable({ title }: { title: string }) {
   return (
-    <article className="max-w-3xl space-y-4">
+    <>
       <PageHeader
         title={title}
         back={{ href: "/demos", label: "← Demos" }}
         meta={<Chip>Offline</Chip>}
       />
-      <p className="text-fg-muted">This demo is offline right now.</p>
-    </article>
+      <Sheet>
+        <div className={`${card} max-w-3xl p-6`}>
+          <p className="text-fg-muted">This demo is offline right now.</p>
+        </div>
+      </Sheet>
+    </>
   );
 }

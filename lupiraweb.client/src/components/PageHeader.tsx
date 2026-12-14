@@ -1,4 +1,4 @@
-import Link from "./Link";
+import NextLink from "next/link";
 
 export type PageHeaderProps = {
   title: string;
@@ -16,14 +16,17 @@ export default function PageHeader({
   children,
 }: PageHeaderProps): React.ReactElement {
   return (
-    <header className="space-y-3">
+    <header className="space-y-4">
       {back && (
-        <Link href={back.href} tone="quiet" className="text-sm">
+        <NextLink
+          href={back.href}
+          className="inline-block rounded-full bg-surface/70 px-3 py-1 text-sm font-medium text-fg-muted transition-colors hover:bg-surface hover:text-fg"
+        >
           {back.label}
-        </Link>
+        </NextLink>
       )}
-      <h1 className="text-3xl font-semibold tracking-tight text-fg">{title}</h1>
-      {meta && <div className="flex flex-wrap items-center gap-3 text-fg-subtle">{meta}</div>}
+      <h1 className="text-4xl font-bold tracking-[-0.04em] text-fg sm:text-5xl">{title}</h1>
+      {meta && <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">{meta}</div>}
       {intro && <p className="max-w-3xl text-lg text-fg-muted">{intro}</p>}
       {children}
     </header>

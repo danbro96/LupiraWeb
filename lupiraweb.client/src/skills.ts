@@ -11,13 +11,6 @@ type Ranked = Pick<Skill, "name" | "maturity">;
 export const byStrength = (a: Ranked, b: Ranked) =>
   maturityLevel(b.maturity) - maturityLevel(a.maturity) || a.name.localeCompare(b.name);
 
-export function skillCount(skills: Skill[]): number {
-  const ids = new Set(skills.map((s) => s.id));
-  const parents = new Set(skills.map((s) => s.parentSkillId));
-  const isArea = (s: Skill) => (!s.parentSkillId || !ids.has(s.parentSkillId)) && parents.has(s.id);
-  return skills.filter((s) => !isArea(s)).length;
-}
-
 const STRONG = maturityLevel("Fluent");
 
 export function strongestByArea(skills: Skill[]): SkillGroup[] {

@@ -119,6 +119,12 @@ describe("AboutPage", () => {
     expect(screen.getByRole("link", { name: "+46 70 000 00 00" })).toHaveAttribute("href", "tel:+46700000000");
   });
 
+  it("shows the portrait next to the header", async () => {
+    render(await AboutPage());
+
+    expect(screen.getByRole("img", { name: "Ada Lovelace" }).getAttribute("src")).toContain("portrait.png");
+  });
+
   it("still renders when the backend fails", async () => {
     vi.mocked(getMyInfo).mockRejectedValue(new Error("502 Bad Gateway for /api/resume/me"));
     vi.mocked(getEngagements).mockRejectedValue(new Error("502"));

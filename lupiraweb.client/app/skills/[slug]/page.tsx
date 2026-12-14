@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import Link from "@/src/components/Link";
 import PageHeader from "@/src/components/PageHeader";
+import NextLink from "next/link";
 import SectionCard from "@/src/components/SectionCard";
+import Sheet from "@/src/components/Sheet";
 import SkillBadge from "@/src/components/SkillBadge";
 import SkillTile from "@/src/components/SkillTile";
 import { getSkill } from "@/src/api/lupiraWebServerApi";
@@ -32,8 +34,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SkillPage({ params }: Props) {
   const skill = await load((await params).slug);
 
+  const hasTrajectory = skill.trajectory.length > 0;
+  const used = skill.projects.length > 0 || skill.engagements.length > 0;
+
   return (
-    <article className="space-y-8">
+    <>
       <PageHeader
         title={skill.name}
         back={{ href: "/skills", label: "← Skills" }}
@@ -52,44 +57,66 @@ export default async function SkillPage({ params }: Props) {
         )}
       </PageHeader>
 
-      {skill.children.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {skill.children.map((child) => (
-            <SkillBadge key={child.slug} label={child.name} href={`/skills/${child.slug}`} />
-          ))}
+      <Sheet>
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+          {hasTrajectory && (
+            <SectionCard title="Maturity over time" className="lg:col-span-7">
+              <ol className="ml-1.5 border-l-2 border-line">
+                {skill.trajectory.map((point, i) => (
+                  <li key={`${point.occurredOn}-${point.maturity}`} className="relative pb-6 pl-6 last:pb-1">
+                    <span
+                      aria-hidden="true"
+                      className={`absolute top-1 -left-[7px] size-3 rounded-full border-2 border-accent ${i === skill.trajectory.length - 1 ? "bg-accent" : "bg-surface"}`}
+                    />
+                    <p className="tabular-nums text-xs text-fg-subtle">{formatMonth(point.occurredOn)}</p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <SkillTile name={point.maturity} maturity={point.maturity} />
+                      {point.reason && <span className="text-fg-muted">{point.reason}</span>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </SectionCard>
+          )}
+
+          {(used || skill.children.length > 0) && (
+            <div className={`space-y-6 ${hasTrajectory ? "lg:col-span-5" : "lg:col-span-12"}`}>
+              {used && (
+                <SectionCard title="Used in">
+                  <ul className="divide-y divide-surface-raised border-t border-surface-raised text-sm">
+                    {skill.projects.map((p) => (
+                      <li key={p.slug}>
+                        <NextLink
+                          href={`/work/${p.slug}`}
+                          className="flex justify-between gap-3 py-2.5 text-link transition-colors hover:text-fg"
+                        >
+                          {p.title}
+                          <span aria-hidden="true">→</span>
+                        </NextLink>
+                      </li>
+                    ))}
+                    {skill.engagements.map((e) => (
+                      <li key={roleAt(e)} className="py-2.5 text-fg-muted">
+                        {roleAt(e)}
+                      </li>
+                    ))}
+                  </ul>
+                </SectionCard>
+              )}
+
+              {skill.children.length > 0 && (
+                <SectionCard title="Includes">
+                  <div className="flex flex-wrap gap-1.5">
+                    {skill.children.map((child) => (
+                      <SkillBadge key={child.slug} label={child.name} href={`/skills/${child.slug}`} />
+                    ))}
+                  </div>
+                </SectionCard>
+              )}
+            </div>
+          )}
         </div>
-      )}
-
-      {skill.trajectory.length > 0 && (
-        <SectionCard title="Maturity over time">
-          <ol className="space-y-2">
-            {skill.trajectory.map((point) => (
-              <li key={`${point.occurredOn}-${point.maturity}`} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="w-20 font-mono text-xs text-fg-subtle">{formatMonth(point.occurredOn)}</span>
-                <SkillTile name={point.maturity} maturity={point.maturity} />
-                {point.reason && <span className="text-fg-muted">{point.reason}</span>}
-              </li>
-            ))}
-          </ol>
-        </SectionCard>
-      )}
-
-      {(skill.projects.length > 0 || skill.engagements.length > 0) && (
-        <SectionCard title="Used in">
-          <ul className="space-y-1">
-            {skill.projects.map((p) => (
-              <li key={p.slug}>
-                <Link href={`/work/${p.slug}`}>{p.title}</Link>
-              </li>
-            ))}
-            {skill.engagements.map((e) => (
-              <li key={roleAt(e)} className="text-fg-muted">
-                {roleAt(e)}
-              </li>
-            ))}
-          </ul>
-        </SectionCard>
-      )}
-    </article>
+      </Sheet>
+    </>
   );
 }

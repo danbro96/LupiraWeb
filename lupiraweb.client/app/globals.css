@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #0f172a;
-  --color-surface: #162036;
-  --color-surface-raised: #1e293b;
-  --color-line: #334155;
-  --color-line-strong: #475569;
-  --color-fg: #f1f5f9;
-  --color-fg-muted: #cbd5e1;
-  --color-fg-subtle: #94a3b8;
-  --color-accent: #2dd4bf;
-  --color-link: #5eead4;
-  --color-on-accent: #0f172a;
-  --color-signature: #e76f51;
-  --color-success: #4ade80;
-  --color-danger: #f87171;
-  --color-data-1: #12323d;
-  --color-data-2: #134e4a;
-  --color-data-3: #0f766e;
-  --color-data-4: #14b8a6;
-  --color-data-5: #5eead4;
+  --color-canvas: #c3cfe2;
+  --color-surface: #ffffff;
+  --color-surface-raised: #eaf0f8;
+  --color-line: #d3dbe8;
+  --color-line-strong: #94a5bf;
+  --color-fg: #12203a;
+  --color-fg-muted: #25324d;
+  --color-fg-subtle: #3f4f69;
+  --color-accent: #0f766e;
+  --color-link: #0b5f57;
+  --color-on-accent: #ffffff;
+  --color-signature: #b9472c;
+  --color-success: #15803d;
+  --color-danger: #b91c1c;
+  --color-data-1: #e3f4f1;
+  --color-data-2: #bfe9e2;
+  --color-data-3: #7fd3c6;
+  --color-data-4: #0f766e;
+  --color-data-5: #0b4f4a;
+  --shadow-card: 0 1px 2px rgb(18 32 58 / 0.05);
+  --shadow-float: 0 2px 4px rgb(18 32 58 / 0.06), 0 30px 70px -20px rgb(18 32 58 / 0.35);
 }
 
 @theme inline {
@@ -33,6 +35,7 @@
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   :focus-visible {

@@ -26,7 +26,7 @@ export default function FacetGroup({ legend, options, onToggle }: FacetGroupProp
               className="h-4 w-4 accent-accent"
             />
             <span className="flex-1">{o.label}</span>{" "}
-            <span className="font-mono text-xs text-fg-subtle">{o.count}</span>
+            <span className="tabular-nums text-xs text-fg-subtle">{o.count}</span>
           </label>
         );
       })}

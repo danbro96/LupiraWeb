@@ -11,7 +11,6 @@ const pages = [
   "/demos",
   "/demos/chat",
   "/kokos",
-  "/cookies",
 ];
 
 for (const path of pages) {

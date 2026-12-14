@@ -22,8 +22,8 @@ describe("Link", () => {
   });
 
   it("renders quiet links in the subtle text color", () => {
-    render(<Link href="/cookies" tone="quiet">Cookies</Link>);
-    const anchor = screen.getByRole("link", { name: "Cookies" });
+    render(<Link href="/about" tone="quiet">About</Link>);
+    const anchor = screen.getByRole("link", { name: "About" });
     expect(anchor).toHaveClass("text-fg-subtle");
     expect(anchor).not.toHaveClass("underline");
   });

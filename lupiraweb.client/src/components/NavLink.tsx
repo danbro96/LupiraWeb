@@ -17,8 +17,8 @@ export default function NavLink({
     <NextLink
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`border-b-2 py-1 transition-colors ${
-        active ? "border-accent text-fg" : "border-transparent text-fg-subtle hover:text-fg"
+      className={`rounded-lg px-3.5 py-1.5 transition-colors ${
+        active ? "bg-fg text-surface" : "text-fg-muted hover:bg-surface/60 hover:text-fg"
       }`}
     >
       {children}

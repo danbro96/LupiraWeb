@@ -1,13 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
-import { getEngagements, getMyInfo, getSkills, listWork } from "@/src/api/lupiraWebServerApi";
+import { getEngagements, getMyInfo, listSkills, listWork } from "@/src/api/lupiraWebServerApi";
 import LandingPage from "./page";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({
   getMyInfo: vi.fn(),
   listWork: vi.fn(),
-  getSkills: vi.fn(),
+  listSkills: vi.fn(),
   getEngagements: vi.fn(),
+}));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 const ada = { status: 200 as const, data: { id: "1", fullName: "Ada Lovelace", email: "a@example.com" }, headers: new Headers() };
@@ -16,7 +21,7 @@ describe("LandingPage", () => {
   beforeEach(() => {
     vi.mocked(getMyInfo).mockReset();
     vi.mocked(listWork).mockReset().mockResolvedValue({ status: 200, data: [], headers: new Headers() });
-    vi.mocked(getSkills).mockReset().mockResolvedValue({ status: 200, data: [], headers: new Headers() });
+    vi.mocked(listSkills).mockReset().mockResolvedValue({ status: 200, data: [], headers: new Headers() });
     vi.mocked(getEngagements).mockReset().mockResolvedValue({ status: 200, data: [], headers: new Headers() });
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -50,23 +55,37 @@ describe("LandingPage", () => {
     expect(console.error).toHaveBeenCalled();
   });
 
-  it("indexes all published work", async () => {
+  it("shows the three newest projects and links to all of them", async () => {
     vi.mocked(getMyInfo).mockRejectedValue(new Error("down"));
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: ["a", "b", "c", "d"].map((slug) => ({ slug, title: `Work ${slug}`, kind: "Professional" as const, status: "Shipped" as const, skills: [] })),
+      data: [
+        ["a", "2021-01-01"],
+        ["b", "2026-01-01"],
+        ["c", "2024-01-01"],
+        ["d", "2025-01-01"],
+      ].map(([slug, start]) => ({ slug, title: `Work ${slug}`, start, kind: "Professional" as const, status: "Shipped" as const, skills: [] })),
     });
 
     render(await LandingPage());
 
-    const index = screen.getByRole("region", { name: "Work" });
-    expect(within(index).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual([
-      "/work/a",
+    const section = screen.getByRole("region", { name: "Work" });
+    expect(within(section).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual([
+      "/work",
       "/work/b",
-      "/work/c",
       "/work/d",
+      "/work/c",
     ]);
+    expect(within(section).getByRole("link", { name: "All 4 projects →" })).toHaveAttribute("href", "/work");
+  });
+
+  it("offers a search over work, skills and experience", async () => {
+    vi.mocked(getMyInfo).mockRejectedValue(new Error("down"));
+
+    render(await LandingPage());
+
+    expect(screen.getByRole("combobox", { name: "Search work, skills and experience" })).toBeInTheDocument();
   });
 
   it("sums up work, skills and the first year", async () => {
@@ -76,13 +95,13 @@ describe("LandingPage", () => {
       headers: new Headers(),
       data: ["a", "b", "c", "d"].map((slug) => ({ slug, title: `Work ${slug}`, kind: "Professional" as const, status: "Shipped" as const, skills: [] })),
     });
-    vi.mocked(getSkills).mockResolvedValue({
+    vi.mocked(listSkills).mockResolvedValue({
       status: 200,
       headers: new Headers(),
       data: [
-        { id: "1", name: "Software", slug: "software", category: "Domain", maturity: "Expert" },
-        { id: "2", name: "C#", slug: "csharp", category: "Language", maturity: "Expert", parentSkillId: "1" },
-        { id: "3", name: "Welding", slug: "welding", category: "Other", maturity: "Fluent" },
+        { name: "Software", slug: "software", category: "Domain", maturity: "Expert", aliases: [], projectCount: 0 },
+        { name: "C#", slug: "csharp", parentSlug: "software", category: "Language", maturity: "Expert", aliases: [], projectCount: 1 },
+        { name: "Welding", slug: "welding", category: "Other", maturity: "Fluent", aliases: [], projectCount: 0 },
       ],
     });
     vi.mocked(getEngagements).mockResolvedValue({
@@ -102,7 +121,7 @@ describe("LandingPage", () => {
 
   it("leaves out figures it could not load", async () => {
     vi.mocked(getMyInfo).mockResolvedValue(ada);
-    vi.mocked(getSkills).mockRejectedValue(new Error("down"));
+    vi.mocked(listSkills).mockRejectedValue(new Error("down"));
 
     render(await LandingPage());
 

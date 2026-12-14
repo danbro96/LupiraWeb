@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Skill } from "@/src/api/models";
-import { skillCount, strongestByArea } from "./skills";
+import { strongestByArea } from "./skills";
 
 const skill = (id: string, name: string, over: Partial<Skill> = {}): Skill => ({
   id,
@@ -41,19 +41,5 @@ describe("strongestByArea", () => {
     expect(groups.map((g) => [g.root?.name ?? null, g.skills.map((s) => s.name)])).toEqual([
       [null, ["Kicad", "Welding"]],
     ]);
-  });
-});
-
-describe("skillCount", () => {
-  it("counts every skill except the top-level areas that group others", () => {
-    expect(
-      skillCount([
-        skill("1", "Software"),
-        skill("2", "Csharp", { parentSkillId: "1" }),
-        skill("3", "Dotnet", { parentSkillId: "2" }),
-        skill("4", "Welding"),
-        skill("5", "Kicad", { parentSkillId: "unpublished" }),
-      ])
-    ).toBe(4);
   });
 });

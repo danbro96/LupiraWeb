@@ -36,6 +36,11 @@ describe("theme tokens", () => {
     ["fg", "data-3"],
     ["on-accent", "data-4"],
     ["on-accent", "data-5"],
+    ["surface", "fg"],
+    ["surface", "fg-muted"],
+    ["fg-subtle", "surface-raised"],
+    ["link", "surface-raised"],
+    ["fg-subtle", "data-1"],
   ])("%s on %s meets WCAG AA for text", (fg, bg) => {
     expect(tokens[fg], fg).toBeDefined();
     expect(tokens[bg], bg).toBeDefined();

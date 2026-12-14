@@ -11,7 +11,7 @@ export default function MaturityFilter({ selected, onChange }: MaturityFilterPro
   const labelId = useId();
   return (
     <div role="group" aria-labelledby={labelId} className="flex flex-wrap items-center gap-2">
-      <span id={labelId} className="mr-1 font-mono text-xs text-fg-subtle">
+      <span id={labelId} className="mr-1 tabular-nums text-xs text-fg-subtle">
         Maturity
       </span>
       {Object.values(Maturity).map((m) => {

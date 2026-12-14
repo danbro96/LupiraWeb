@@ -5,7 +5,7 @@ export type SkillBadgeProps = {
   href?: string;
 };
 
-const classes = "rounded-md border border-line px-2 py-0.5 font-mono text-xs text-fg-muted";
+const classes = "rounded-md border border-line px-2 py-0.5 tabular-nums text-xs text-fg-muted";
 
 export default function SkillBadge({
   label,

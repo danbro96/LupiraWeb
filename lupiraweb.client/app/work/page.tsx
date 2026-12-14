@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import PageHeader from "@/src/components/PageHeader";
+import Sheet from "@/src/components/Sheet";
 import WorkExplorer from "@/src/components/WorkExplorer";
 import { listWork } from "@/src/api/lupiraWebServerApi";
 import type { WorkItemDto } from "@/src/api/models";
@@ -24,18 +25,20 @@ export default async function WorkPage({ searchParams }: Props) {
   }
 
   return (
-    <section className="space-y-8">
-      <PageHeader title="Work" />
+    <>
+      <PageHeader title="Work" meta={items.length > 0 && <span className="tabular-nums">{items.length} projects</span>} />
 
-      {items.length === 0 ? (
-        <p className="text-fg-subtle">Nothing published yet.</p>
-      ) : (
-        <WorkExplorer
-          items={items}
-          initial={parseWorkFilters(await searchParams)}
-          today={Temporal.Now.plainDateISO().toString()}
-        />
-      )}
-    </section>
+      <Sheet>
+        {items.length === 0 ? (
+          <p className="text-fg-subtle">Nothing published yet.</p>
+        ) : (
+          <WorkExplorer
+            items={items}
+            initial={parseWorkFilters(await searchParams)}
+            today={Temporal.Now.plainDateISO().toString()}
+          />
+        )}
+      </Sheet>
+    </>
   );
 }

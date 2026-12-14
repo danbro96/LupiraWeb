@@ -24,7 +24,7 @@ export default function SkillTile({ name, maturity, href, count }: SkillTileProp
       {count !== undefined && (
         <>
           {" "}
-          <span className="ml-1 font-mono text-[11px]">
+          <span className="ml-1 tabular-nums text-[11px]">
             {count} <span className="sr-only">{count === 1 ? "project" : "projects"}</span>
           </span>
         </>

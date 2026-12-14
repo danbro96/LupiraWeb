@@ -45,7 +45,7 @@ export default function RootLayout({
       <body>
         <div className="min-h-screen flex flex-col">
           <Topbar />
-          <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-10">
+          <main className="flex flex-1 flex-col w-full max-w-5xl mx-auto px-6 py-10">
             {children}
           </main>
           <Footer />

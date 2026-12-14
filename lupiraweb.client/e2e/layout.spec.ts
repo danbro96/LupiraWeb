@@ -50,15 +50,3 @@ test("the nav marks the section of the current page", async ({ page }) => {
   await expect(nav.getByRole("link", { name: "Skills" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
 });
-
-test("the work preview stays inside the content column", async ({ page }) => {
-  await page.goto("/");
-  const row = page.getByRole("region", { name: "Work" }).getByRole("link", { name: /Stub work/ });
-  const rowBox = (await row.boundingBox())!;
-  await page.mouse.move(rowBox.x + rowBox.width - 4, rowBox.y + rowBox.height / 2);
-
-  const preview = page.locator('img[alt="Stub thumbnail"]');
-  await expect(preview).toBeVisible();
-  const previewBox = (await preview.boundingBox())!;
-  expect(previewBox.x + previewBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
-});

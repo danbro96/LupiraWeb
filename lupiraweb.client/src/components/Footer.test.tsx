@@ -29,7 +29,8 @@ describe("Footer", () => {
 
     render(await Footer());
 
-    expect(screen.getByRole("link", { name: "No cookies. No tracking." })).toBeInTheDocument();
+    expect(screen.getByText("No cookies. No tracking.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "No cookies. No tracking." })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /@/ })).not.toBeInTheDocument();
   });
 });

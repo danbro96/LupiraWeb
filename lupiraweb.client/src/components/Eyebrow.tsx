@@ -12,7 +12,7 @@ export default function Eyebrow({
   children,
 }: EyebrowProps): React.ReactElement {
   return (
-    <Tag id={id} className={`font-mono text-xs uppercase tracking-[0.12em] text-link ${className}`}>
+    <Tag id={id} className={`text-sm font-semibold text-fg-subtle ${className}`}>
       {children}
     </Tag>
   );

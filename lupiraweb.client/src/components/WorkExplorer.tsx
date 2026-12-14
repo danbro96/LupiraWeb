@@ -19,10 +19,10 @@ import { replaceQuery } from "@/src/url";
 import FacetGroup from "./FacetGroup";
 import FilterChips from "./FilterChips";
 import WorkCard from "./WorkCard";
-import { buttonClass, fieldLabel } from "./ui";
+import { buttonClass, card, fieldLabel } from "./ui";
 
 const control =
-  "h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-fg focus:border-accent focus:outline-none";
+  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-fg focus:border-accent focus:outline-none";
 
 const facets: [FacetGroupKey, string][] = [
   ["kinds", "Kind"],
@@ -63,7 +63,7 @@ export default function WorkExplorer({ items, initial, today }: WorkExplorerProp
   const chips = activeFilters(filters, items);
 
   return (
-    <div className="space-y-6 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:items-start md:gap-10 md:space-y-0">
+    <div className="space-y-6 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:items-start md:gap-6 md:space-y-0">
       <div>
         <button
           type="button"
@@ -77,7 +77,7 @@ export default function WorkExplorer({ items, initial, today }: WorkExplorerProp
         <aside
           id={sidebarId}
           aria-label="Filters"
-          className={`${open ? "flex" : "hidden"} mt-4 flex-col gap-6 md:mt-0 md:flex`}
+          className={`${open ? "flex" : "hidden"} ${card} mt-4 flex-col gap-6 p-5 md:sticky md:top-6 md:mt-0 md:flex`}
         >
           <div className="space-y-1.5">
             <label htmlFor={`${id}-q`} className={`${fieldLabel} block`}>
@@ -123,7 +123,7 @@ export default function WorkExplorer({ items, initial, today }: WorkExplorerProp
 
       <section aria-label="Results" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p aria-live="polite" className="font-mono text-sm text-fg-subtle">
+          <p aria-live="polite" className="tabular-nums text-sm text-fg-subtle">
             {visible.length} of {items.length} projects
           </p>
           <div className="flex items-center gap-3 text-sm text-fg-subtle">
@@ -146,7 +146,7 @@ export default function WorkExplorer({ items, initial, today }: WorkExplorerProp
         <FilterChips filters={chips} onChange={update} onClear={clear} />
 
         {visible.length > 0 ? (
-          <ul aria-label="Projects" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+          <ul aria-label="Projects" className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-4">
             {visible.map((work) => (
               <li key={work.slug}>
                 <WorkCard work={work} highlightSkill={filters.skill || undefined} />

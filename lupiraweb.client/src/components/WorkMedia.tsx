@@ -16,7 +16,7 @@ export default function WorkMedia({
         src={media.url}
         controls
         aria-label={media.altText}
-        className={`w-full rounded-lg ${className}`}
+        className={`w-full ${className}`}
       />
     );
   }
@@ -28,7 +28,7 @@ export default function WorkMedia({
       height={media.height ?? 675}
       // Presigned URLs rotate, so the optimizer's URL-keyed cache would only churn.
       unoptimized
-      className={`w-full rounded-lg object-cover ${className}`}
+      className={`w-full object-cover ${className}`}
     />
   );
 }

@@ -18,12 +18,12 @@ export default function ImageCard({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="block w-full overflow-hidden rounded-lg"
+        className="block h-full w-full overflow-hidden rounded-2xl"
       >
         <img
           src={src}
           alt={alt}
-          className="w-full h-40 object-cover transition-opacity hover:opacity-80"
+          className="h-full w-full object-cover transition-opacity hover:opacity-80"
         />
       </button>
       {isOpen && (

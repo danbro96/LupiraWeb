@@ -14,4 +14,4 @@ LupiraWeb is now a read-only BFF + frontend. The career domain (event-sourced Em
 
 - Multi-user support. The site is single-author.
 - CMS-style rich text. Plain markdown on experiences is enough.
-- Analytics / tracking of visitors. See [app/cookies/page.tsx](lupiraweb.client/app/cookies/page.tsx).
+- Analytics / tracking of visitors.

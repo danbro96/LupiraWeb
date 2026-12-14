@@ -57,7 +57,7 @@ export default function CareerTimeline({ engagements, today }: CareerTimelinePro
         </ol>
         <div aria-hidden="true" className="grid gap-x-5 sm:grid-cols-[15rem_1fr]">
           <span className="hidden sm:block" />
-          <div className="relative h-6 font-mono text-[11px] text-fg-subtle">
+          <div className="relative h-6 tabular-nums text-[11px] text-fg-subtle">
             {ticks.map((t, i) => (
               <span key={t.year} className={`absolute top-1.5 ${tickAlign(t.left, i === 0)}`} style={{ left: `${t.left}%` }}>
                 {t.year}
@@ -66,7 +66,7 @@ export default function CareerTimeline({ engagements, today }: CareerTimelinePro
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap gap-5 font-mono text-[11px] text-fg-subtle">
+      <div className="flex flex-wrap gap-5 tabular-nums text-[11px] text-fg-subtle">
         {legend.map(([tone, label]) => (
           <span key={tone} className="inline-flex items-center gap-1.5">
             <span className={`h-2 w-3.5 rounded-sm ${bars[tone]}`} />

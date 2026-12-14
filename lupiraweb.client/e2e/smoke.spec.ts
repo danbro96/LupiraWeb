@@ -10,7 +10,6 @@ const routes: { path: string; title: RegExp }[] = [
   { path: "/work/stub-work", title: /^Stub work - Lupira$/ },
   { path: "/demos", title: /^Demos - Lupira$/ },
   { path: "/kokos", title: /^Kokos - Lupira$/ },
-  { path: "/cookies", title: /^Cookies - Lupira$/ },
 ];
 
 for (const { path, title } of routes) {

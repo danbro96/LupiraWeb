@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { notFound } from "next/navigation";
 import { getWork } from "@/src/api/lupiraWebServerApi";
 import { ApiError } from "@/src/api/fetcher";
@@ -49,6 +49,32 @@ describe("WorkDetailPage", () => {
     expect(screen.getByRole("link", { name: "Source" })).toHaveAttribute("href", "https://github.com/x/y");
     expect(screen.getByText("Testing time cut to hours")).toBeInTheDocument();
     expect(screen.getByText("PLC")).toBeInTheDocument();
+  });
+
+  it("leads with the first media and shows the rest in a gallery", async () => {
+    vi.mocked(getWork).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: {
+        slug: "printer",
+        title: "Printer",
+        kind: "Professional",
+        status: "Shipped",
+        skills: [],
+        media: [
+          { url: "https://s3.test/hero.jpg", mimeType: "image/jpeg", altText: "The stack", role: "Hero" },
+          { url: "https://s3.test/cell.jpg", mimeType: "image/jpeg", altText: "Inside a cell", role: "Gallery" },
+        ],
+        links: [],
+      },
+    });
+
+    render(await WorkDetailPage(params("printer")));
+
+    const gallery = screen.getByRole("region", { name: "Gallery" });
+    expect(within(gallery).getByRole("img", { name: "Inside a cell" })).toBeInTheDocument();
+    expect(within(gallery).queryByRole("img", { name: "The stack" })).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "The stack" })).toBeInTheDocument();
   });
 
   it("is a 404 when the slug is unknown", async () => {

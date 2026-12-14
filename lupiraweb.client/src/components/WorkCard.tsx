@@ -8,7 +8,7 @@ import WorkMedia from "./WorkMedia";
 import { cardLink } from "./ui";
 
 const MAX_SKILLS = 4;
-const skillChip = "rounded-md border px-2 py-0.5 font-mono text-xs";
+const skillChip = "rounded-md border px-2 py-0.5 tabular-nums text-xs";
 
 export type WorkCardProps = {
   work: WorkItemDto;
@@ -26,7 +26,7 @@ export default function WorkCard({ work, highlightSkill }: WorkCardProps): React
       aria-labelledby={titleId}
       className={`${cardLink} block h-full overflow-hidden`}
     >
-      {work.thumbnail ? <WorkMedia media={work.thumbnail} className="aspect-video rounded-none" /> : <WorkCover />}
+      {work.thumbnail ? <WorkMedia media={work.thumbnail} className="aspect-video" /> : <WorkCover />}
       <div className="space-y-2 p-5">
         <Chip tone={active ? "success" : "neutral"} dot={active}>
           {work.status}
@@ -34,7 +34,7 @@ export default function WorkCard({ work, highlightSkill }: WorkCardProps): React
         <h2 id={titleId} className="font-semibold text-fg">
           {work.title}
         </h2>
-        <p className="font-mono text-xs text-fg-subtle">{formatPeriod(work.start, work.end)}</p>
+        <p className="tabular-nums text-xs text-fg-subtle">{formatPeriod(work.start, work.end)}</p>
         {work.description && <p className="line-clamp-2 text-sm leading-relaxed text-fg-muted">{work.description}</p>}
         {skills.length > 0 && (
           <ul aria-label="Skills" className="flex flex-wrap gap-1.5 pt-1">
@@ -47,7 +47,7 @@ export default function WorkCard({ work, highlightSkill }: WorkCardProps): React
                 )}
               </li>
             ))}
-            {hidden > 0 && <li className="px-1 py-0.5 font-mono text-xs text-fg-subtle">+{hidden}</li>}
+            {hidden > 0 && <li className="px-1 py-0.5 tabular-nums text-xs text-fg-subtle">+{hidden}</li>}
           </ul>
         )}
       </div>

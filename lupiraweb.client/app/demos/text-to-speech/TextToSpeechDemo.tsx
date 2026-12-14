@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import Button from "@/src/components/Button";
 import PageHeader from "@/src/components/PageHeader";
-import SectionCard from "@/src/components/SectionCard";
-import { field } from "@/src/components/ui";
+import DemoSection from "@/src/components/DemoSection";
+import Sheet from "@/src/components/Sheet";
+import { card, field } from "@/src/components/ui";
 import { demoTextToSpeechGetVoices } from "@/src/api/lupiraWebServerApi";
 import type { Voice } from "@/src/api/models";
 import { synthesizeSpeech } from "@/src/api/demos";
@@ -60,72 +61,76 @@ export default function TextToSpeechDemo() {
   }
 
   return (
-    <article className="max-w-3xl space-y-8">
+    <>
       <PageHeader
         title="Text-to-Speech"
         back={{ href: "/demos", label: "← Demos" }}
         intro="Pick a voice, type some text, and play the synthesized audio."
       />
 
-      <SectionCard title="Synthesize">
-        <div className="space-y-4">
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={4}
-            maxLength={4000}
-            className={field}
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="mb-1 block text-sm text-fg-subtle">Voice</span>
-              <select
-                value={voiceId}
-                onChange={(e) => setVoiceId(e.target.value)}
-                className={`${field} p-2`}
-              >
-                {voices.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} — {v.language} ({v.gender})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="mb-1 block text-sm text-fg-subtle">
-                Speed: {speed.toFixed(2)}×
-              </span>
-              <input
-                type="range"
-                min={0.5}
-                max={2.0}
-                step={0.05}
-                value={speed}
-                onChange={(e) => setSpeed(Number(e.target.value))}
-                className="w-full accent-accent"
+      <Sheet>
+        <div className={`${card} max-w-3xl overflow-hidden`}>
+          <DemoSection title="Synthesize">
+            <div className="space-y-4">
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={4}
+                maxLength={4000}
+                className={field}
               />
-            </label>
-          </div>
 
-          <Button onClick={handleSynthesize} disabled={loading || !text.trim()}>
-            {loading ? "Synthesizing…" : "Synthesize"}
-          </Button>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1 block text-sm text-fg-subtle">Voice</span>
+                  <select
+                    value={voiceId}
+                    onChange={(e) => setVoiceId(e.target.value)}
+                    className={`${field} p-2`}
+                  >
+                    {voices.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name} — {v.language} ({v.gender})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block">
+                  <span className="mb-1 block text-sm text-fg-subtle">
+                    Speed: {speed.toFixed(2)}×
+                  </span>
+                  <input
+                    type="range"
+                    min={0.5}
+                    max={2.0}
+                    step={0.05}
+                    value={speed}
+                    onChange={(e) => setSpeed(Number(e.target.value))}
+                    className="w-full accent-accent"
+                  />
+                </label>
+              </div>
+
+              <Button onClick={handleSynthesize} disabled={loading || !text.trim()}>
+                {loading ? "Synthesizing…" : "Synthesize"}
+              </Button>
+            </div>
+          </DemoSection>
+
+          {error && (
+            <DemoSection title="Error" output>
+              <p className="text-danger">{error}</p>
+            </DemoSection>
+          )}
+
+          {audioUrl && (
+            <DemoSection title="Output" output>
+              <audio src={audioUrl} controls className="w-full" />
+            </DemoSection>
+          )}
         </div>
-      </SectionCard>
-
-      {error && (
-        <SectionCard title="Error">
-          <p className="text-danger">{error}</p>
-        </SectionCard>
-      )}
-
-      {audioUrl && (
-        <SectionCard title="Output">
-          <audio src={audioUrl} controls className="w-full" />
-        </SectionCard>
-      )}
-    </article>
+      </Sheet>
+    </>
   );
 }

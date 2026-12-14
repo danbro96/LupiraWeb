@@ -1,11 +1,20 @@
-import Link from "@/src/components/Link";
+import NextLink from "next/link";
+import PageHeader from "@/src/components/PageHeader";
+import Sheet from "@/src/components/Sheet";
+import { buttonClass, card } from "@/src/components/ui";
 
 export default function NotFound() {
   return (
-    <section className="flex flex-col items-center justify-center min-h-[50vh] text-center space-y-4">
-      <h1 className="font-mono text-5xl font-semibold text-fg">404</h1>
-      <p className="text-fg-subtle">Page not found</p>
-      <Link href="/">Go back home</Link>
-    </section>
+    <>
+      <PageHeader title="404" />
+      <Sheet>
+        <section className={`${card} mx-auto flex w-full max-w-md flex-col items-center gap-4 p-10 text-center`}>
+          <p className="text-lg text-fg-muted">Page not found</p>
+          <NextLink href="/" className={buttonClass("primary")}>
+            Go back home
+          </NextLink>
+        </section>
+      </Sheet>
+    </>
   );
 }

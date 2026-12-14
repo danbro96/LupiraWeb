@@ -31,7 +31,7 @@ export type ActiveFilter = { key: string; label: string; next: WorkFilters };
 
 export const emptyFilters: WorkFilters = { q: "", kinds: [], statuses: [], orgs: [], skill: "", sort: "newest" };
 
-const kindLabels: Record<ProjectKind, string> = {
+export const kindLabels: Record<ProjectKind, string> = {
   Professional: "Professional",
   Personal: "Personal",
   OpenSource: "Open source",

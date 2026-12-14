@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import PageHeader from "@/src/components/PageHeader";
+import Sheet from "@/src/components/Sheet";
 import SkillExplorer from "@/src/components/SkillExplorer";
 import { listSkills } from "@/src/api/lupiraWebServerApi";
 import { loadOr } from "@/src/load";
-import { parseSkillFilters } from "@/src/skillFilters";
+import { isSkillTile, parseSkillFilters } from "@/src/skillFilters";
 import type { SearchParams } from "@/src/url";
 
 export const metadata: Metadata = {
@@ -15,15 +16,19 @@ type Props = { searchParams: Promise<SearchParams> };
 export default async function SkillsPage({ searchParams }: Props) {
   const skills = await loadOr("Skills", async () => (await listSkills()).data, []);
 
-  return (
-    <section className="space-y-8">
-      <PageHeader title="Skills" />
+  const tiles = skills.filter((s) => isSkillTile(s, skills)).length;
 
-      {skills.length === 0 ? (
-        <p className="text-fg-subtle">Nothing published yet.</p>
-      ) : (
-        <SkillExplorer items={skills} initial={parseSkillFilters(await searchParams)} />
-      )}
-    </section>
+  return (
+    <>
+      <PageHeader title="Skills" meta={tiles > 0 && <span className="tabular-nums">{tiles} skills</span>} />
+
+      <Sheet>
+        {skills.length === 0 ? (
+          <p className="text-fg-subtle">Nothing published yet.</p>
+        ) : (
+          <SkillExplorer items={skills} initial={parseSkillFilters(await searchParams)} />
+        )}
+      </Sheet>
+    </>
   );
 }

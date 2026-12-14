@@ -14,7 +14,6 @@ const paths = [
   "/demos/text-to-speech",
   "/demos/vision",
   "/kokos",
-  "/cookies",
 ];
 
 async function workPaths(): Promise<string[]> {

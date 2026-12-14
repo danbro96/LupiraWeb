@@ -19,7 +19,7 @@ import MaturityFilter from "./MaturityFilter";
 import SkillTile from "./SkillTile";
 import { buttonClass, card } from "./ui";
 
-const control = "h-10 rounded-md border border-line bg-canvas px-3 text-sm text-fg focus:border-accent focus:outline-none";
+const control = "h-10 rounded-xl border border-line bg-surface px-3 text-sm text-fg focus:border-accent focus:outline-none";
 
 export type SkillExplorerProps = {
   items: SkillItemDto[];
@@ -42,7 +42,7 @@ export default function SkillExplorer({ items, initial }: SkillExplorerProps): R
 
   return (
     <div className="space-y-6">
-      <div className={`${card} space-y-3 p-4`}>
+      <div className={`${card} space-y-4 p-5`}>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <label htmlFor={`${id}-q`} className="sr-only">
             Search skills
@@ -59,7 +59,7 @@ export default function SkillExplorer({ items, initial }: SkillExplorerProps): R
             <span id={`${id}-group`} className="text-sm text-fg-subtle">
               Group by
             </span>
-            <div className="flex overflow-hidden rounded-md border border-line">
+            <div className="flex overflow-hidden rounded-xl border border-line bg-surface">
               {Object.entries(skillGroupings).map(([value, label]) => {
                 const pressed = filters.group === value;
                 return (
@@ -96,7 +96,7 @@ export default function SkillExplorer({ items, initial }: SkillExplorerProps): R
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <MaturityFilter selected={filters.levels} onChange={(levels) => update({ ...filters, levels })} />
-          <p aria-live="polite" className="font-mono text-sm text-fg-subtle">
+          <p aria-live="polite" className="tabular-nums text-sm text-fg-subtle">
             {shown === total ? `${total} skills` : `${shown} of ${total} skills`}
           </p>
         </div>
@@ -110,34 +110,36 @@ export default function SkillExplorer({ items, initial }: SkillExplorerProps): R
           </button>
         </div>
       ) : (
-        groups.map((g) => (
-          <section key={g.key} aria-labelledby={`${id}-${g.key}`} className={`${card} space-y-4 p-6`}>
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h2 id={`${id}-${g.key}`} className="text-lg font-medium text-fg">
-                {g.href ? (
-                  <Link href={g.href} tone="plain">
-                    {g.name}
-                  </Link>
-                ) : (
-                  g.name
-                )}
-              </h2>
-              <span className="font-mono text-xs text-fg-subtle">{g.meta}</span>
-            </div>
-            <ul className="flex flex-wrap gap-2">
-              {g.skills.map((s) => (
-                <li key={s.slug}>
-                  <SkillTile
-                    name={s.name}
-                    maturity={s.maturity}
-                    href={`/skills/${s.slug}`}
-                    count={filters.sort === "used" && s.projectCount > 0 ? s.projectCount : undefined}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+          {groups.map((g) => (
+            <section key={g.key} aria-labelledby={`${id}-${g.key}`} className={`${card} space-y-4 p-6`}>
+              <div className="flex flex-wrap items-baseline gap-3">
+                <h2 id={`${id}-${g.key}`} className="text-lg font-semibold text-fg">
+                  {g.href ? (
+                    <Link href={g.href} tone="plain">
+                      {g.name}
+                    </Link>
+                  ) : (
+                    g.name
+                  )}
+                </h2>
+                <span className="tabular-nums text-xs text-fg-subtle">{g.meta}</span>
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                {g.skills.map((s) => (
+                  <li key={s.slug}>
+                    <SkillTile
+                      name={s.name}
+                      maturity={s.maturity}
+                      href={`/skills/${s.slug}`}
+                      count={filters.sort === "used" && s.projectCount > 0 ? s.projectCount : undefined}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );

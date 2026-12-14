@@ -1,16 +1,18 @@
 import Image from "next/image";
 import NextLink from "next/link";
 import { unstable_rethrow } from "next/navigation";
+import CommandWindow from "@/src/components/CommandWindow";
 import ContactCard from "@/src/components/ContactCard";
-import Eyebrow from "@/src/components/Eyebrow";
-import WorkIndex from "@/src/components/WorkIndex";
-import { buttonClass, card } from "@/src/components/ui";
-import { getEngagements, getSkills, listWork } from "@/src/api/lupiraWebServerApi";
-import type { Engagement, Skill, WorkItemDto } from "@/src/api/models";
+import Sheet from "@/src/components/Sheet";
+import WorkCard from "@/src/components/WorkCard";
+import { card } from "@/src/components/ui";
+import { getEngagements, listSkills, listWork } from "@/src/api/lupiraWebServerApi";
+import type { Engagement, WorkItemDto } from "@/src/api/models";
+import { commandIndex } from "@/src/commandSearch";
 import { formatYear } from "@/src/dates";
 import { loadOr } from "@/src/load";
 import { loadProfile } from "@/src/profile";
-import { skillCount } from "@/src/skills";
+import { isSkillTile } from "@/src/skillFilters";
 
 async function publishedWork(): Promise<WorkItemDto[]> {
   try {
@@ -22,15 +24,21 @@ async function publishedWork(): Promise<WorkItemDto[]> {
   }
 }
 
-function stats(work: WorkItemDto[], skills: Skill[], engagements: Engagement[]): [string, string][] {
+function stats(workCount: number, skillCount: number, engagements: Engagement[]): [string, string][] {
   const firstStart = engagements.map((e) => e.start).sort()[0];
   const all: [string, string | null][] = [
-    ["Projects", work.length > 0 ? String(work.length) : null],
-    ["Skills", skills.length > 0 ? String(skillCount(skills)) : null],
+    ["Projects", workCount > 0 ? String(workCount) : null],
+    ["Skills", skillCount > 0 ? String(skillCount) : null],
     ["Building since", firstStart ? formatYear(firstStart) : null],
   ];
   return all.filter((s): s is [string, string] => s[1] !== null);
 }
+
+const workDate = (work: WorkItemDto) => work.start ?? work.end ?? "";
+
+const figurePlaces = ["lg:left-0 lg:top-10", "lg:right-0 lg:top-10", "lg:right-0 lg:top-52"];
+
+const sectionHeading = "text-3xl font-bold tracking-[-0.03em] text-fg";
 
 const kokos = [1, 2, 3, 4].map((n) => `/kokos/kokos_${n}.jpg`);
 
@@ -38,41 +46,27 @@ export default async function LandingPage() {
   const [me, work, skills, engagements] = await Promise.all([
     loadProfile(),
     publishedWork(),
-    loadOr("Landing skills", async () => (await getSkills()).data, []),
+    loadOr("Landing skills", async () => (await listSkills()).data, []),
     loadOr("Landing engagements", async () => (await getEngagements()).data, []),
   ]);
-  const figures = stats(work, skills, engagements);
+  const skillCount = skills.filter((s) => isSkillTile(s, skills)).length;
+  const figures = stats(work.length, skillCount, engagements);
+  const newest = [...work].sort((a, b) => workDate(b).localeCompare(workDate(a))).slice(0, 3);
 
   return (
-    <div className="space-y-14">
-      <section className="grid items-center gap-8 sm:grid-cols-[1fr_14rem] sm:gap-10">
-        <div className="space-y-4">
-          <h1 className="text-4xl font-bold tracking-tight text-fg sm:text-5xl">
-            {me?.fullName ? (
-              <>
-                Hi, I&apos;m{" "}
-                <span className="underline decoration-signature decoration-4 underline-offset-8">
-                  {me.fullName}
-                </span>
-              </>
-            ) : (
-              "Welcome"
-            )}
-          </h1>
+    <>
+      <section className="mx-auto w-full max-w-[55rem] space-y-5 pt-4 text-center">
+        <h1 className="text-5xl font-bold tracking-[-0.05em] text-fg sm:text-7xl">
+          {me?.fullName ? `Hi, I'm ${me.fullName}` : "Welcome"}
+        </h1>
+        {(me?.tagline || me?.bio) && (
+          <p className="mx-auto max-w-xl text-lg leading-relaxed text-fg-muted">
+            {me.tagline && <strong className="font-semibold text-fg">{me.tagline}</strong>} {me.bio}
+          </p>
+        )}
+      </section>
 
-          {me?.tagline && <p className="text-lg text-fg-muted">{me.tagline}</p>}
-
-          {me?.bio && <p className="max-w-2xl leading-relaxed text-fg-subtle">{me.bio}</p>}
-
-          <div className="flex flex-wrap gap-3 pt-2">
-            <a href="/api/resume/pdf" download className={buttonClass("primary")}>
-              Download resumé (PDF)
-            </a>
-            <NextLink href="/work" className={buttonClass("secondary")}>
-              View work
-            </NextLink>
-          </div>
-        </div>
+      <div className="relative mt-10 flex flex-col items-center gap-5 lg:block lg:py-4">
         {me?.fullName && (
           <Image
             src="/portrait.png"
@@ -80,52 +74,72 @@ export default async function LandingPage() {
             width={448}
             height={448}
             priority
-            className="order-first size-32 rounded-full ring-1 ring-line sm:order-last sm:size-56"
+            className="size-20 rounded-full border-4 border-surface object-cover shadow-float lg:absolute lg:top-64 lg:left-8 lg:size-24"
           />
         )}
-      </section>
+        {figures.length > 0 && (
+          <dl className="grid w-full max-w-[42.5rem] grid-cols-3 gap-3 lg:pointer-events-none lg:absolute lg:inset-0 lg:max-w-none">
+            {figures.map(([label, value], i) => (
+              <div
+                key={label}
+                className={`rounded-2xl bg-surface px-4 py-3 text-left shadow-float lg:pointer-events-auto lg:absolute lg:px-5 lg:py-3.5 ${figurePlaces[i]}`}
+              >
+                <dt className="text-xs text-fg-subtle">{label}</dt>
+                <dd className="text-2xl font-bold tracking-tight tabular-nums text-fg lg:text-3xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <div className="relative z-10 mx-auto w-full max-w-[42.5rem]">
+          <CommandWindow index={commandIndex(work, skills, engagements)} workCount={work.length} skillCount={skillCount} />
+        </div>
+      </div>
 
-      {figures.length > 0 && (
-        <dl className="grid grid-cols-3 gap-4">
-          {figures.map(([label, value]) => (
-            <div key={label} className={`${card} flex flex-col-reverse justify-end gap-1 p-4 sm:p-5`}>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-fg-subtle">{label}</dt>
-              <dd className="font-mono text-3xl font-medium text-link sm:text-4xl">{value}</dd>
+      <Sheet>
+        {newest.length > 0 && (
+          <section aria-labelledby="work" className="space-y-5">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="work" className={sectionHeading}>
+                Work
+              </h2>
+              <NextLink href="/work" className="text-sm font-semibold text-link hover:underline">
+                All {work.length} projects →
+              </NextLink>
             </div>
-          ))}
-        </dl>
-      )}
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {newest.map((w) => (
+                <li key={w.slug}>
+                  <WorkCard work={w} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      {work.length > 0 && (
-        <section aria-labelledby="work" className="space-y-4">
-          <Eyebrow as="h2" id="work">
-            Work
-          </Eyebrow>
-          <WorkIndex items={work} />
+        <section aria-labelledby="kokos" className="space-y-5">
+          <h2 id="kokos" className={sectionHeading}>
+            Kokos
+          </h2>
+          <NextLink href="/kokos" aria-labelledby="kokos" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {kokos.map((src) => (
+              <span key={src} className="relative block aspect-[4/3] overflow-hidden rounded-2xl">
+                <Image src={src} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover transition-opacity hover:opacity-80" />
+              </span>
+            ))}
+          </NextLink>
         </section>
-      )}
 
-      <section aria-labelledby="kokos" className="space-y-4">
-        <Eyebrow as="h2" id="kokos">
-          Kokos
-        </Eyebrow>
-        <NextLink href="/kokos" aria-labelledby="kokos" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {kokos.map((src) => (
-            <span key={src} className="relative block aspect-[4/3] overflow-hidden rounded-lg">
-              <Image src={src} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover transition-opacity hover:opacity-80" />
-            </span>
-          ))}
-        </NextLink>
-      </section>
-
-      {me && (
-        <section aria-labelledby="contact" className="space-y-3">
-          <Eyebrow as="h2" id="contact">
-            Contact me
-          </Eyebrow>
-          <ContactCard me={me} />
-        </section>
-      )}
-    </div>
+        {me && (
+          <section aria-labelledby="contact" className="space-y-5">
+            <h2 id="contact" className={sectionHeading}>
+              Contact me
+            </h2>
+            <div className={`${card} p-6`}>
+              <ContactCard me={me} />
+            </div>
+          </section>
+        )}
+      </Sheet>
+    </>
   );
 }

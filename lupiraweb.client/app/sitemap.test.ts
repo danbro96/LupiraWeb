@@ -15,7 +15,6 @@ const staticPages = [
   "https://www.lupira.com/demos/text-to-speech",
   "https://www.lupira.com/demos/vision",
   "https://www.lupira.com/kokos",
-  "https://www.lupira.com/cookies",
 ];
 
 describe("sitemap", () => {

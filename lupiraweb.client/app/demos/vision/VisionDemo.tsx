@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "@/src/components/Button";
 import PageHeader from "@/src/components/PageHeader";
-import SectionCard from "@/src/components/SectionCard";
+import DemoSection from "@/src/components/DemoSection";
+import Sheet from "@/src/components/Sheet";
+import { card } from "@/src/components/ui";
 import {
   demoVisionCaption,
   demoVisionDetect,
@@ -70,135 +72,139 @@ export default function VisionDemo() {
   }
 
   return (
-    <article className="max-w-3xl space-y-8">
+    <>
       <PageHeader
         title="Vision"
         back={{ href: "/demos", label: "← Demos" }}
         intro="Upload an image and run a caption, OCR, or object-detection task."
       />
 
-      <SectionCard title="Image">
-        <div className="space-y-4">
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="block w-full text-sm text-fg-subtle file:mr-4 file:rounded-lg file:border-0 file:bg-accent file:px-4 file:py-2 file:font-semibold file:text-on-accent file:hover:bg-link"
-          />
-
-          {previewUrl && (
-            <div className="relative inline-block">
-              <img
-                ref={imgRef}
-                src={previewUrl}
-                alt="Preview"
-                onLoad={(e) =>
-                  setImgDims({
-                    w: e.currentTarget.naturalWidth,
-                    h: e.currentTarget.naturalHeight,
-                  })
-                }
-                className="max-h-96 rounded border border-line"
+      <Sheet>
+        <div className={`${card} max-w-3xl overflow-hidden`}>
+          <DemoSection title="Image">
+            <div className="space-y-4">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="block w-full text-sm text-fg-subtle file:mr-4 file:rounded-lg file:border-0 file:bg-accent file:px-4 file:py-2 file:font-semibold file:text-on-accent file:hover:bg-link"
               />
-              {result?.kind === "detect" && imgDims && (
-                <svg
-                  className="pointer-events-none absolute inset-0 h-full w-full"
-                  viewBox={`0 0 ${imgDims.w} ${imgDims.h}`}
-                  preserveAspectRatio="none"
-                >
-                  {result.items.map((d, i) => {
-                    const { x1, y1, x2, y2 } = d;
-                    return (
-                      <g key={i}>
-                        <rect
-                          x={x1}
-                          y={y1}
-                          width={x2 - x1}
-                          height={y2 - y1}
-                          fill="none"
-                          className="stroke-link"
-                          strokeWidth={Math.max(2, imgDims.w / 300)}
-                        />
-                        <text
-                          x={x1}
-                          y={Math.max(y1 - 4, 12)}
-                          className="fill-link"
-                          fontSize={Math.max(12, imgDims.w / 50)}
-                        >
-                          {d.label}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
+
+              {previewUrl && (
+                <div className="relative inline-block">
+                  <img
+                    ref={imgRef}
+                    src={previewUrl}
+                    alt="Preview"
+                    onLoad={(e) =>
+                      setImgDims({
+                        w: e.currentTarget.naturalWidth,
+                        h: e.currentTarget.naturalHeight,
+                      })
+                    }
+                    className="max-h-96 rounded border border-line"
+                  />
+                  {result?.kind === "detect" && imgDims && (
+                    <svg
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                      viewBox={`0 0 ${imgDims.w} ${imgDims.h}`}
+                      preserveAspectRatio="none"
+                    >
+                      {result.items.map((d, i) => {
+                        const { x1, y1, x2, y2 } = d;
+                        return (
+                          <g key={i}>
+                            <rect
+                              x={x1}
+                              y={y1}
+                              width={x2 - x1}
+                              height={y2 - y1}
+                              fill="none"
+                              className="stroke-link"
+                              strokeWidth={Math.max(2, imgDims.w / 300)}
+                            />
+                            <text
+                              x={x1}
+                              y={Math.max(y1 - 4, 12)}
+                              className="fill-link"
+                              fontSize={Math.max(12, imgDims.w / 50)}
+                            >
+                              {d.label}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </svg>
+                  )}
+                </div>
               )}
             </div>
+          </DemoSection>
+
+          <DemoSection title="Task">
+            <div className="space-y-4">
+              <div className="flex gap-2">
+                {(["caption", "ocr", "detect"] as Task[]).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTask(t)}
+                    aria-pressed={task === t}
+                    className={`rounded-lg px-3 py-1 text-sm transition-colors ${
+                      task === t
+                        ? "bg-accent font-semibold text-on-accent"
+                        : "bg-surface-raised text-fg-muted hover:text-fg"
+                    }`}
+                  >
+                    {t === "caption" ? "Caption" : t === "ocr" ? "OCR" : "Detect"}
+                  </button>
+                ))}
+              </div>
+
+              <Button onClick={handleSubmit} disabled={!file || loading}>
+                {loading ? "Running…" : "Run"}
+              </Button>
+            </div>
+          </DemoSection>
+
+          {error && (
+            <DemoSection title="Error" output>
+              <p className="text-danger">{error}</p>
+            </DemoSection>
+          )}
+
+          {result?.kind === "caption" && (
+            <DemoSection title="Caption" output>
+              <p className="text-fg">{result.caption}</p>
+            </DemoSection>
+          )}
+
+          {result?.kind === "ocr" && (
+            <DemoSection title="Extracted Text" output>
+              <pre className="whitespace-pre-wrap font-sans text-fg">
+                {result.text || "(no text found)"}
+              </pre>
+            </DemoSection>
+          )}
+
+          {result?.kind === "detect" && (
+            <DemoSection title="Detections" output>
+              {result.items.length === 0 ? (
+                <p className="text-fg-subtle">(none)</p>
+              ) : (
+                <ul className="list-disc list-inside text-fg">
+                  {result.items.map((d, i) => (
+                    <li key={i}>
+                      {d.label} — ({Math.round(d.x1)}, {Math.round(d.y1)})
+                      → ({Math.round(d.x2)}, {Math.round(d.y2)})
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </DemoSection>
           )}
         </div>
-      </SectionCard>
-
-      <SectionCard title="Task">
-        <div className="space-y-4">
-          <div className="flex gap-2">
-            {(["caption", "ocr", "detect"] as Task[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTask(t)}
-                aria-pressed={task === t}
-                className={`rounded-lg px-3 py-1 text-sm transition-colors ${
-                  task === t
-                    ? "bg-accent font-semibold text-on-accent"
-                    : "bg-surface-raised text-fg-muted hover:text-fg"
-                }`}
-              >
-                {t === "caption" ? "Caption" : t === "ocr" ? "OCR" : "Detect"}
-              </button>
-            ))}
-          </div>
-
-          <Button onClick={handleSubmit} disabled={!file || loading}>
-            {loading ? "Running…" : "Run"}
-          </Button>
-        </div>
-      </SectionCard>
-
-      {error && (
-        <SectionCard title="Error">
-          <p className="text-danger">{error}</p>
-        </SectionCard>
-      )}
-
-      {result?.kind === "caption" && (
-        <SectionCard title="Caption">
-          <p className="text-fg">{result.caption}</p>
-        </SectionCard>
-      )}
-
-      {result?.kind === "ocr" && (
-        <SectionCard title="Extracted Text">
-          <pre className="whitespace-pre-wrap font-sans text-fg">
-            {result.text || "(no text found)"}
-          </pre>
-        </SectionCard>
-      )}
-
-      {result?.kind === "detect" && (
-        <SectionCard title="Detections">
-          {result.items.length === 0 ? (
-            <p className="text-fg-subtle">(none)</p>
-          ) : (
-            <ul className="list-disc list-inside text-fg">
-              {result.items.map((d, i) => (
-                <li key={i}>
-                  {d.label} — ({Math.round(d.x1)}, {Math.round(d.y1)})
-                  → ({Math.round(d.x2)}, {Math.round(d.y2)})
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
-      )}
-    </article>
+      </Sheet>
+    </>
   );
 }
