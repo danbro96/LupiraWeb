@@ -55,7 +55,7 @@ describe("LandingPage", () => {
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: ["a", "b", "c", "d"].map((slug) => ({ slug, title: `Work ${slug}`, kind: "Professional" as const, status: "Shipped" as const })),
+      data: ["a", "b", "c", "d"].map((slug) => ({ slug, title: `Work ${slug}`, kind: "Professional" as const, status: "Shipped" as const, skills: [] })),
     });
 
     render(await LandingPage());
@@ -74,7 +74,7 @@ describe("LandingPage", () => {
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: ["a", "b", "c", "d"].map((slug) => ({ slug, title: `Work ${slug}`, kind: "Professional" as const, status: "Shipped" as const })),
+      data: ["a", "b", "c", "d"].map((slug) => ({ slug, title: `Work ${slug}`, kind: "Professional" as const, status: "Shipped" as const, skills: [] })),
     });
     vi.mocked(getSkills).mockResolvedValue({
       status: 200,

@@ -1658,7 +1658,8 @@
           "slug",
           "title",
           "kind",
-          "status"
+          "status",
+          "skills"
         ],
         "type": "object",
         "properties": {
@@ -1699,6 +1700,12 @@
               "null",
               "string"
             ]
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillRefDto"
+            }
           },
           "thumbnail": {
             "oneOf": [

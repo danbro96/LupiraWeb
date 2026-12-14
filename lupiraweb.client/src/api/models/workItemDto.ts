@@ -6,6 +6,7 @@
  */
 import type { ProjectKind } from './projectKind';
 import type { ProjectStatus } from './projectStatus';
+import type { SkillRefDto } from './skillRefDto';
 import type { WorkMediaDto } from './workMediaDto';
 
 export interface WorkItemDto {
@@ -21,6 +22,7 @@ export interface WorkItemDto {
   end?: string | null;
   /** @nullable */
   organizationName?: string | null;
+  skills: SkillRefDto[];
   thumbnail?: null | WorkMediaDto;
   clip?: null | WorkMediaDto;
 }

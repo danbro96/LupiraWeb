@@ -11,6 +11,7 @@ const item = (over: Partial<WorkItemDto>): WorkItemDto => ({
   status: "Shipped",
   start: "2019-05-01",
   end: "2021-06-30",
+  skills: [],
   ...over,
 });
 

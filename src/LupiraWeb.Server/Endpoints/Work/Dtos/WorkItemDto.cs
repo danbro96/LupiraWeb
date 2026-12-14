@@ -1,4 +1,5 @@
 using LupiraWeb.Server.Contracts;
+using LupiraWeb.Server.Endpoints.Skills.Dtos;
 
 namespace LupiraWeb.Server.Endpoints.Work.Dtos;
 
@@ -12,6 +13,7 @@ public sealed class WorkItemDto
     public DateOnly? Start { get; set; }
     public DateOnly? End { get; set; }
     public string? OrganizationName { get; set; }
+    public required IReadOnlyList<SkillRefDto> Skills { get; set; }
     public WorkMediaDto? Thumbnail { get; set; }
 
     /// <summary>Short looping video for previews; a video linked with the Thumbnail role.</summary>

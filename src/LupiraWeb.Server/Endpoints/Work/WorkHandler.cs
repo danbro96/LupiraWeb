@@ -1,5 +1,7 @@
 using LupiraWeb.Server.Contracts;
 using LupiraWeb.Server.Data.Repositories;
+using LupiraWeb.Server.Endpoints.Skills;
+using LupiraWeb.Server.Endpoints.Skills.Dtos;
 using LupiraWeb.Server.Endpoints.Work.Dtos;
 using LupiraWeb.Server.Integration.CareerApi;
 using LupiraWeb.Server.Integration.CareerApi.Dtos;
@@ -18,6 +20,8 @@ public class WorkHandler(
         var projectList = await projects.ListAsync(ct);
         var organizations = await OrganizationNamesAsync(ct);
         var media = await client.GetMediaAsync(ct);
+        var skillRefs = (await skills.ListAsync(ct))
+            .ToDictionary(s => s.Id, s => new SkillRefDto { Name = s.Name, Slug = SkillSlug.From(s.Name) });
 
         return TypedResults.Ok<IReadOnlyList<WorkItemDto>>(projectList.Select(p =>
         {
@@ -32,6 +36,7 @@ public class WorkHandler(
                 Start = p.Start,
                 End = p.End,
                 OrganizationName = OrganizationOf(p, organizations),
+                Skills = p.SkillIds.Where(skillRefs.ContainsKey).Select(id => skillRefs[id]).ToList(),
                 Thumbnail = projectMedia
                     .Where(m => m.MimeType.StartsWith("image/", StringComparison.Ordinal))
                     .OrderBy(m => m.Role switch { MediaRole.Thumbnail => 0, MediaRole.Hero => 1, _ => 2 })

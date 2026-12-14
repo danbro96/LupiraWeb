@@ -33,6 +33,16 @@ public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFi
     }
 
     [Fact]
+    public async Task List_carries_each_projects_skills_with_slugs()
+    {
+        var items = await factory.CreateClient().GetFromJsonAsync<List<WorkItemDto>>("/api/work", TestJson.Options);
+
+        var skill = Assert.Single(Assert.Single(items!).Skills);
+        Assert.Equal("C#", skill.Name);
+        Assert.Equal("csharp", skill.Slug);
+    }
+
+    [Fact]
     public async Task Get_by_slug_returns_narrative_media_links_and_skills()
     {
         var work = await factory.CreateClient().GetFromJsonAsync<WorkDetailDto>($"/api/work/{CareerApiStubHandler.ProjectSlug}", TestJson.Options);

@@ -16,6 +16,7 @@ const item = (over: Partial<WorkItemDto>): WorkItemDto => ({
   title: "Test bench",
   kind: "Professional",
   status: "Shipped",
+  skills: [],
   ...over,
 });
 

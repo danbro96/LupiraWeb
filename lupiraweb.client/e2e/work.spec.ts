@@ -1,0 +1,19 @@
+import { test, expect, type Page } from "@playwright/test";
+
+const projects = (page: Page) => page.getByRole("list", { name: "Projects" });
+
+test("a status filter narrows the work list and the URL", async ({ page }) => {
+  await page.goto("/work");
+  await expect(projects(page).getByRole("heading")).toHaveText(["Stub tool", "Stub work"]);
+
+  await page.getByRole("checkbox", { name: /^Active/ }).check();
+
+  await expect(projects(page).getByRole("heading")).toHaveText(["Stub tool"]);
+  await expect(page).toHaveURL(/\/work\?status=Active$/);
+});
+
+test("a shared filter URL loads filtered", async ({ page }) => {
+  await page.goto("/work?status=Active");
+  await expect(projects(page).getByRole("heading")).toHaveText(["Stub tool"]);
+  await expect(page.getByRole("checkbox", { name: /^Active/ })).toBeChecked();
+});

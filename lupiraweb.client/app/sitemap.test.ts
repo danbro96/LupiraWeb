@@ -29,7 +29,7 @@ describe("sitemap", () => {
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: [{ slug: "test-bench", title: "Test bench", kind: "Professional", status: "Shipped" }],
+      data: [{ slug: "test-bench", title: "Test bench", kind: "Professional", status: "Shipped", skills: [] }],
     });
 
     vi.mocked(getSkills).mockResolvedValue({

@@ -14,3 +14,5 @@ export const buttonClass = (variant: ButtonVariant = "primary") =>
 
 export const field =
   "w-full rounded-md border border-line bg-canvas p-3 text-fg focus:border-accent focus:outline-none";
+
+export const fieldLabel = "font-mono text-xs uppercase tracking-[0.12em] text-fg-subtle";

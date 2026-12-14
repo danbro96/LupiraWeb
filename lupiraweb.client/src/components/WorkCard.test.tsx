@@ -3,6 +3,11 @@ import { render, screen } from "@testing-library/react";
 import type { WorkItemDto } from "@/src/api/models";
 import WorkCard from "./WorkCard";
 
+const skills = ["C#", "KiCad", "React", "SQL", "Docker", "Beckhoff PLC"].map((name) => ({
+  name,
+  slug: name.toLowerCase().replace(/\W+/g, "-"),
+}));
+
 const item = (over: Partial<WorkItemDto>): WorkItemDto => ({
   slug: "test-bench",
   title: "Test bench",
@@ -10,6 +15,7 @@ const item = (over: Partial<WorkItemDto>): WorkItemDto => ({
   status: "Shipped",
   start: "2019-05-01",
   end: "2021-06-30",
+  skills: [],
   ...over,
 });
 
@@ -41,5 +47,22 @@ describe("WorkCard", () => {
     );
     expect(screen.getByRole("img", { name: "The test bench" })).toBeInTheDocument();
     expect(container.querySelector("svg")).not.toBeInTheDocument();
+  });
+
+  it("lists up to four skills and counts the rest", () => {
+    render(<WorkCard work={item({ skills })} />);
+    const list = screen.getByRole("list", { name: "Skills" });
+    expect(list).toHaveTextContent(/^C#KiCadReactSQL\+2$/);
+  });
+
+  it("moves the highlighted skill first and marks it", () => {
+    const { container } = render(<WorkCard work={item({ skills })} highlightSkill="beckhoff-plc" />);
+    expect(screen.getByRole("list", { name: "Skills" })).toHaveTextContent(/^Beckhoff PLCC#KiCadReact\+2$/);
+    expect(container.querySelector("mark")).toHaveTextContent("Beckhoff PLC");
+  });
+
+  it("leaves the skill list out when the work has none", () => {
+    render(<WorkCard work={item({})} />);
+    expect(screen.queryByRole("list", { name: "Skills" })).not.toBeInTheDocument();
   });
 });
