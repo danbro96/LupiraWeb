@@ -1,4 +1,5 @@
 import { ProjectKind, ProjectStatus, type WorkItemDto } from "@/src/api/models";
+import { firstParam, listParam, oneOf, toQuery, type SearchParams } from "@/src/url";
 
 export const FREE_TIME = "Free time";
 
@@ -37,40 +38,26 @@ const kindLabels: Record<ProjectKind, string> = {
   Academic: "Academic",
 };
 
-type SearchParams = Record<string, string | string[] | undefined>;
-
-const first = (value: string | string[] | undefined): string => (Array.isArray(value) ? value[0] : value) ?? "";
-
-const listOf = (value: string | string[] | undefined): string[] => first(value).split(",").filter(Boolean);
-
-const oneOf = <T extends string>(allowed: readonly T[], values: string[]): T[] =>
-  values.filter((v): v is T => (allowed as readonly string[]).includes(v));
-
 export function parseWorkFilters(params: SearchParams): WorkFilters {
-  const sort = first(params.sort);
   return {
-    q: first(params.q),
-    kinds: oneOf(Object.values(ProjectKind), listOf(params.kind)),
-    statuses: oneOf(Object.values(ProjectStatus), listOf(params.status)),
-    orgs: listOf(params.org),
-    skill: first(params.skill),
-    sort: sort in workSorts ? (sort as WorkSort) : emptyFilters.sort,
+    q: firstParam(params.q),
+    kinds: oneOf(Object.values(ProjectKind), listParam(params.kind)),
+    statuses: oneOf(Object.values(ProjectStatus), listParam(params.status)),
+    orgs: listParam(params.org),
+    skill: firstParam(params.skill),
+    sort: oneOf(Object.keys(workSorts) as WorkSort[], [firstParam(params.sort)])[0] ?? emptyFilters.sort,
   };
 }
 
 export function serializeWorkFilters(f: WorkFilters): string {
-  const pairs: [string, string[]][] = [
+  return toQuery([
     ["q", f.q.trim() ? [f.q.trim()] : []],
     ["kind", f.kinds],
     ["status", f.statuses],
     ["org", f.orgs],
     ["skill", f.skill ? [f.skill] : []],
     ["sort", f.sort === emptyFilters.sort ? [] : [f.sort]],
-  ];
-  return pairs
-    .filter(([, values]) => values.length > 0)
-    .map(([key, values]) => `${key}=${values.map(encodeURIComponent).join(",")}`)
-    .join("&");
+  ]);
 }
 
 export const organizationOf = (item: WorkItemDto): string => item.organizationName ?? FREE_TIME;

@@ -81,4 +81,54 @@ public class SkillsHandlerTests
 
         Assert.Empty(skill.Engagements);
     }
+
+    private static readonly CareerSkillDto Frontend = new(
+        Guid.NewGuid(), "Frontend", SkillCategory.Domain, [], null, false, new DateOnly(2020, 1, 1), Maturity.Fluent);
+
+    private static async Task<IReadOnlyList<SkillItemDto>> ListAsync(IReadOnlyList<CareerSkillDto> skills, params CareerProjectDto[] projects)
+    {
+        var client = Substitute.For<ICareerApiClient>();
+        client.GetSkillsAsync(Arg.Any<CancellationToken>()).Returns(skills);
+        client.GetProjectsAsync(null, Arg.Any<CancellationToken>()).Returns(projects);
+
+        var result = await new SkillsHandler(client).ListAsync(CancellationToken.None);
+
+        return result.Value!;
+    }
+
+    [Fact]
+    public async Task List_counts_the_published_projects_using_each_skill()
+    {
+        var skills = await ListAsync([React, Frontend], Portal(null), Portal(StrivoId));
+
+        Assert.Equal(2, skills.Single(s => s.Name == "React").ProjectCount);
+        Assert.Equal(0, skills.Single(s => s.Name == "Frontend").ProjectCount);
+    }
+
+    [Fact]
+    public async Task List_names_the_parent_by_slug()
+    {
+        var hooks = new CareerSkillDto(
+            Guid.NewGuid(), "React Hooks", SkillCategory.Framework, ["Hooks"], ReactId, false, null, Maturity.Working);
+
+        var skills = await ListAsync([React, hooks]);
+
+        var item = skills.Single(s => s.Name == "React Hooks");
+        Assert.Equal("react-hooks", item.Slug);
+        Assert.Equal("react", item.ParentSlug);
+        Assert.Equal(["Hooks"], item.Aliases);
+        Assert.Null(item.Since);
+        Assert.Null(skills.Single(s => s.Name == "React").ParentSlug);
+        Assert.Equal(new DateOnly(2022, 4, 25), skills.Single(s => s.Name == "React").Since);
+    }
+
+    [Fact]
+    public async Task List_leaves_out_retired_skills()
+    {
+        var retired = Frontend with { Retired = true };
+
+        var skills = await ListAsync([React, retired]);
+
+        Assert.Equal(["React"], skills.Select(s => s.Name));
+    }
 }

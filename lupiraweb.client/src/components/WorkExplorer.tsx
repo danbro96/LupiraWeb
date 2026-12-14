@@ -15,6 +15,7 @@ import {
   type WorkFilters,
   type WorkSort,
 } from "@/src/workFilters";
+import { replaceQuery } from "@/src/url";
 import FacetGroup from "./FacetGroup";
 import FilterChips from "./FilterChips";
 import WorkCard from "./WorkCard";
@@ -41,11 +42,9 @@ export default function WorkExplorer({ items, initial, today }: WorkExplorerProp
   const id = useId();
   const sidebarId = `${id}-filters`;
 
-  // replaceState, not router.replace: filtering is in-memory, so no server round trip or history entry.
   const update = (next: WorkFilters) => {
     setFilters(next);
-    const query = serializeWorkFilters(next);
-    window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
+    replaceQuery(serializeWorkFilters(next));
   };
   const clear = () => update({ ...emptyFilters, sort: filters.sort });
   const toggle = (group: FacetGroupKey, value: string) => {

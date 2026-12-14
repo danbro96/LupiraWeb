@@ -15,6 +15,11 @@ const stubSkill = {
   maturity: "Fluent",
 };
 
+const skillDetail = (skill) => ({ ...skill, children: [], trajectory: [], projects: [], engagements: [] });
+
+const stubArea = { name: "Stub area", slug: "stub-area", category: "Domain", maturity: "Expert" };
+const stubTool = { name: "Stub tool", slug: "stub-tool", category: "Tool", maturity: "Working" };
+
 const stubProject = {
   id: "00000000-0000-0000-0000-000000000004",
   kind: "Professional",
@@ -66,6 +71,13 @@ const routes = {
     projects: [{ title: "Stub work", slug: "stub-work" }],
     engagements: [{ institution: "Stub Org", title: "Stub role", kind: "Employment" }],
   }),
+  "/api/skills": json([
+    { ...stubArea, aliases: [], since: "2010-01-01", projectCount: 0 },
+    { ...stubSkill, parentSlug: "stub-area", aliases: ["Stub alias"], since: "2020-01-01", projectCount: 1 },
+    { ...stubTool, parentSlug: "stub-area", aliases: [], since: "2022-01-01", projectCount: 0 },
+  ]),
+  "/api/skills/stub-area": json(skillDetail(stubArea)),
+  "/api/skills/stub-tool": json(skillDetail(stubTool)),
   "/readyz": { type: "text/plain", body: "Healthy" },
   "/api/resume/pdf": { type: "application/pdf", body: "%PDF-1.4 stub" },
   "/api/demos": json(

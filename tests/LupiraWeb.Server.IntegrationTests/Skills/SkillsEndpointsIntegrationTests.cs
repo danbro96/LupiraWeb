@@ -17,6 +17,18 @@ public class SkillsEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
     }
 
     [Fact]
+    public async Task ListSkills_returns_slugs_parents_and_project_counts()
+    {
+        var skills = await _factory.CreateClient().GetFromJsonAsync<List<SkillItemDto>>("/api/skills", TestJson.Options);
+
+        var csharp = skills!.Single(s => s.Slug == "csharp");
+        Assert.Equal("software-development", csharp.ParentSlug);
+        Assert.Equal(1, csharp.ProjectCount);
+        Assert.Equal(new DateOnly(2023, 1, 1), csharp.Since);
+        Assert.Null(skills.Single(s => s.Slug == "software-development").ParentSlug);
+    }
+
+    [Fact]
     public async Task GetSkill_by_slug_returns_history_and_where_it_was_used()
     {
         var client = _factory.CreateClient();

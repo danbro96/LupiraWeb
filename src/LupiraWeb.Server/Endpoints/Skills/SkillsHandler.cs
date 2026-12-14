@@ -6,6 +6,30 @@ namespace LupiraWeb.Server.Endpoints.Skills;
 
 public class SkillsHandler(ICareerApiClient client)
 {
+    public async Task<Ok<IReadOnlyList<SkillItemDto>>> ListAsync(CancellationToken ct)
+    {
+        var skillsTask = client.GetSkillsAsync(ct);
+        var projectsTask = client.GetProjectsAsync(null, ct);
+        await Task.WhenAll(skillsTask, projectsTask);
+
+        var live = skillsTask.Result.Where(s => !s.Retired).ToList();
+        var names = live.ToDictionary(s => s.Id, s => s.Name);
+        return TypedResults.Ok<IReadOnlyList<SkillItemDto>>(live
+            .OrderBy(s => s.Name)
+            .Select(s => new SkillItemDto
+            {
+                Name = s.Name,
+                Slug = SkillSlug.From(s.Name),
+                ParentSlug = s.ParentSkillId is Guid parentId && names.TryGetValue(parentId, out var parent) ? SkillSlug.From(parent) : null,
+                Category = s.Category,
+                Maturity = s.CurrentMaturity,
+                Aliases = s.Aliases,
+                Since = s.FirstLearnedOn,
+                ProjectCount = projectsTask.Result.Count(p => p.SkillIds.Contains(s.Id)),
+            })
+            .ToList());
+    }
+
     public async Task<Results<Ok<SkillDetailDto>, NotFound>> GetAsync(string slug, CancellationToken ct)
     {
         var skills = await client.GetSkillsAsync(ct);

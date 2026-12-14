@@ -4,13 +4,14 @@ import PageHeader from "@/src/components/PageHeader";
 import WorkExplorer from "@/src/components/WorkExplorer";
 import { listWork } from "@/src/api/lupiraWebServerApi";
 import type { WorkItemDto } from "@/src/api/models";
+import type { SearchParams } from "@/src/url";
 import { parseWorkFilters } from "@/src/workFilters";
 
 export const metadata: Metadata = {
   title: "Work",
 };
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = { searchParams: Promise<SearchParams> };
 
 export default async function WorkPage({ searchParams }: Props) {
   let items: WorkItemDto[] = [];

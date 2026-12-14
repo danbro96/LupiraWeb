@@ -23,6 +23,7 @@ import type {
   Project,
   Skill,
   SkillDetailDto,
+  SkillItemDto,
   SynthesizeRequest,
   Voice,
   WorkDetailDto,
@@ -338,6 +339,39 @@ export const getGetSkillsUrl = () => {
 export const getSkills = async ( options?: Parameters<typeof customFetch>[1]): Promise<getSkillsResponse> => {
 
   return customFetch<getSkillsResponse>(getGetSkillsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type listSkillsResponse200 = {
+  data: SkillItemDto[]
+  status: 200
+}
+
+export type listSkillsResponseSuccess = (listSkillsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type listSkillsResponse = (listSkillsResponseSuccess)
+
+export const getListSkillsUrl = () => {
+
+
+
+
+  return `/api/skills`
+}
+
+export const listSkills = async ( options?: Parameters<typeof customFetch>[1]): Promise<listSkillsResponse> => {
+
+  return customFetch<listSkillsResponse>(getListSkillsUrl(),
   {
     ...options,
     method: 'GET'

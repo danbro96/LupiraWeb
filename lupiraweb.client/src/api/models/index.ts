@@ -41,6 +41,7 @@ export * from './skill';
 export * from './skillCategory';
 export * from './skillDetailDto';
 export * from './skillEngagementDto';
+export * from './skillItemDto';
 export * from './skillProjectDto';
 export * from './skillRefDto';
 export * from './synthesizeRequest';

@@ -47,6 +47,7 @@ describe("parseWorkFilters", () => {
       sort: "longest",
     });
     expect(parseWorkFilters({ sort: "sideways" }).sort).toBe("newest");
+    expect(parseWorkFilters({ sort: "toString" }).sort).toBe("newest");
   });
 
   it("falls back to no filters, newest first", () => {

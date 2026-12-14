@@ -24,4 +24,16 @@ describe("SkillTile", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.getByText("Expert")).toHaveClass("bg-data-4");
   });
+
+  it("adds how many projects used the skill", () => {
+    render(<SkillTile name="C#" maturity="Fluent" href="/skills/csharp" count={8} />);
+
+    expect(screen.getByRole("link", { name: "C# 8 projects" })).toBeInTheDocument();
+  });
+
+  it("names a single project in the singular", () => {
+    render(<SkillTile name="C#" maturity="Fluent" href="/skills/csharp" count={1} />);
+
+    expect(screen.getByRole("link", { name: "C# 1 project" })).toBeInTheDocument();
+  });
 });
