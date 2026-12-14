@@ -13,6 +13,7 @@ public sealed class WorkItemDto
     public DateOnly? Start { get; set; }
     public DateOnly? End { get; set; }
     public string? OrganizationName { get; set; }
+    public required Prominence Prominence { get; set; }
     public required IReadOnlyList<SkillRefDto> Skills { get; set; }
     public WorkMediaDto? Thumbnail { get; set; }
 

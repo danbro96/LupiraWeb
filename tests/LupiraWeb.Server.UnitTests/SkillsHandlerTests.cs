@@ -45,17 +45,21 @@ public class SkillsHandlerTests
         ProjectStatus.Shipped,
         [ReactId]);
 
-    private static async Task<SkillDetailDto> GetReactAsync(CareerEngagementDto engagement, CareerProjectDto project)
+    private static async Task<SkillDetailDto> GetReactAsync(
+        IReadOnlyList<CareerSkillDto> skills, IReadOnlyList<CareerEngagementDto> engagements, IReadOnlyList<CareerProjectDto> projects)
     {
         var client = Substitute.For<ICareerApiClient>();
-        client.GetSkillsAsync(Arg.Any<CancellationToken>()).Returns([React]);
-        client.GetProjectsAsync(null, Arg.Any<CancellationToken>()).Returns([project]);
-        client.GetEngagementsAsync(Arg.Any<CancellationToken>()).Returns([engagement]);
+        client.GetSkillsAsync(Arg.Any<CancellationToken>()).Returns(skills);
+        client.GetProjectsAsync(null, Arg.Any<CancellationToken>()).Returns(projects);
+        client.GetEngagementsAsync(Arg.Any<CancellationToken>()).Returns(engagements);
 
         var result = await new SkillsHandler(client).GetAsync("react", CancellationToken.None);
 
         return Assert.IsType<Ok<SkillDetailDto>>(result.Result).Value!;
     }
+
+    private static Task<SkillDetailDto> GetReactAsync(CareerEngagementDto engagement, CareerProjectDto project) =>
+        GetReactAsync([React], [engagement], [project]);
 
     [Fact]
     public async Task Get_lists_an_engagement_whose_project_uses_the_skill()
@@ -80,6 +84,37 @@ public class SkillsHandlerTests
         var skill = await GetReactAsync(Strivo(), Portal(null));
 
         Assert.Empty(skill.Engagements);
+    }
+
+    [Fact]
+    public async Task Get_serves_an_unlisted_skill()
+    {
+        var skill = await GetReactAsync([React with { Prominence = Prominence.Unlisted }], [], []);
+
+        Assert.Equal("React", skill.Name);
+    }
+
+    [Fact]
+    public async Task Get_leaves_unlisted_projects_and_engagements_out_of_where_it_was_used()
+    {
+        var hidden = Strivo(ReactId) with { Id = Guid.NewGuid(), Prominence = Prominence.Unlisted };
+        var listed = Portal(null) with { Slug = "listed" };
+
+        var skill = await GetReactAsync([React], [hidden, Strivo()], [Portal(StrivoId) with { Prominence = Prominence.Unlisted }, listed]);
+
+        Assert.Equal(["listed"], skill.Projects.Select(p => p.Slug));
+        Assert.Empty(skill.Engagements);
+    }
+
+    [Fact]
+    public async Task Get_lists_the_skills_often_used_with_it()
+    {
+        var sql = new CareerSkillDto(Guid.NewGuid(), "SQL", SkillCategory.Language, [], null, false, null, Maturity.Fluent);
+        var portal = Portal(null) with { SkillIds = [ReactId, sql.Id] };
+
+        var skill = await GetReactAsync([React, sql], [], [portal, portal with { Id = Guid.NewGuid() }]);
+
+        Assert.Equal(["sql"], skill.UsedWith.Select(s => s.Slug));
     }
 
     private static readonly CareerSkillDto Frontend = new(
@@ -130,5 +165,23 @@ public class SkillsHandlerTests
         var skills = await ListAsync([React, retired]);
 
         Assert.Equal(["React"], skills.Select(s => s.Name));
+    }
+
+    [Fact]
+    public async Task List_leaves_out_unlisted_skills_and_carries_prominence()
+    {
+        var skills = await ListAsync([React with { Prominence = Prominence.Featured }, Frontend with { Prominence = Prominence.Unlisted }]);
+
+        var item = Assert.Single(skills);
+        Assert.Equal("React", item.Name);
+        Assert.Equal(Prominence.Featured, item.Prominence);
+    }
+
+    [Fact]
+    public async Task List_counts_only_listed_projects()
+    {
+        var skills = await ListAsync([React], Portal(null), Portal(null) with { Prominence = Prominence.Unlisted });
+
+        Assert.Equal(1, Assert.Single(skills).ProjectCount);
     }
 }

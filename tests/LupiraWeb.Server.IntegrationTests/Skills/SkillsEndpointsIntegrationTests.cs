@@ -23,7 +23,7 @@ public class SkillsEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
 
         var csharp = skills!.Single(s => s.Slug == "csharp");
         Assert.Equal("software-development", csharp.ParentSlug);
-        Assert.Equal(1, csharp.ProjectCount);
+        Assert.Equal(2, csharp.ProjectCount);
         Assert.Equal(new DateOnly(2023, 1, 1), csharp.Since);
         Assert.Null(skills.Single(s => s.Slug == "software-development").ParentSlug);
     }
@@ -45,11 +45,35 @@ public class SkillsEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
         Assert.Empty(skill.Children);
         var point = Assert.Single(skill.Trajectory);
         Assert.Equal("Learned", point.Reason);
-        var project = Assert.Single(skill.Projects);
-        Assert.Equal(CareerApiStubHandler.ProjectSlug, project.Slug);
+        Assert.Equal([CareerApiStubHandler.ProjectSlug, CareerApiStubHandler.StealthProjectSlug], skill.Projects.Select(p => p.Slug));
         var engagement = Assert.Single(skill.Engagements);
         Assert.Equal("Strivo", engagement.Institution);
         Assert.Equal("Consultant", engagement.Title);
+    }
+
+    [Fact]
+    public async Task ListSkills_leaves_out_unlisted_skills_and_carries_prominence()
+    {
+        var skills = await _factory.CreateClient().GetFromJsonAsync<List<SkillItemDto>>("/api/skills", TestJson.Options);
+
+        Assert.DoesNotContain(skills!, s => s.Slug == "secret-sauce");
+        Assert.All(skills!, s => Assert.Equal(Prominence.Standard, s.Prominence));
+    }
+
+    [Fact]
+    public async Task GetSkill_serves_an_unlisted_skill()
+    {
+        var response = await _factory.CreateClient().GetAsync("/api/skills/secret-sauce");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetSkill_lists_the_skills_often_used_with_it()
+    {
+        var skill = await _factory.CreateClient().GetFromJsonAsync<SkillDetailDto>("/api/skills/csharp", TestJson.Options);
+
+        Assert.Equal(["sql"], skill!.UsedWith.Select(s => s.Slug));
     }
 
     [Fact]

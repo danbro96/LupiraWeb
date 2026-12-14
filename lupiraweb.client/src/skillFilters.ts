@@ -1,5 +1,5 @@
 import { Maturity, type SkillCategory, type SkillItemDto } from "@/src/api/models";
-import { byStrength } from "@/src/skills";
+import { byStrength, featuredThenStrongest } from "@/src/skills";
 import { firstParam, listParam, oneOf, toQuery, type SearchParams } from "@/src/url";
 
 export const skillGroupings = { area: "Area", maturity: "Maturity", kind: "Kind" } as const;
@@ -70,7 +70,7 @@ export function matchesSkill(item: SkillItemDto, f: SkillFilters): boolean {
 
 export function sortSkills(items: SkillItemDto[], sort: SkillSort): SkillItemDto[] {
   const compare: Record<SkillSort, (a: SkillItemDto, b: SkillItemDto) => number> = {
-    strong: byStrength,
+    strong: featuredThenStrongest,
     used: (a, b) => b.projectCount - a.projectCount || byStrength(a, b),
     new: (a, b) => (b.since ?? "").localeCompare(a.since ?? "") || a.name.localeCompare(b.name),
     az: (a, b) => a.name.localeCompare(b.name),

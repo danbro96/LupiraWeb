@@ -1,3 +1,4 @@
+using LupiraWeb.Server.Contracts;
 using LupiraWeb.Server.Data.Repositories;
 using LupiraWeb.Server.Endpoints.Resume.Dtos;
 using LupiraWeb.Server.Integration.CareerApi.Dtos;
@@ -23,8 +24,10 @@ internal class ResumeHandler(
     {
         var engagements = await engagementRepository.ListAsync(ct);
         var ctx = await BuildContextAsync(ct);
-        return TypedResults.Ok<IReadOnlyList<Engagement>>(
-            engagements.Select(e => ToEngagementDto(e, ctx)).ToList());
+        return TypedResults.Ok<IReadOnlyList<Engagement>>(engagements
+            .Where(e => e.Prominence != Prominence.Unlisted)
+            .Select(e => ToEngagementDto(e, ctx))
+            .ToList());
     }
 
     public async Task<Results<Ok<Engagement>, NotFound>> GetEngagementAsync(Guid id, CancellationToken ct)
@@ -41,8 +44,10 @@ internal class ResumeHandler(
     {
         var projects = await projectRepository.ListAsync(ct);
         var ctx = await BuildContextAsync(ct);
-        return TypedResults.Ok<IReadOnlyList<Project>>(
-            projects.Select(p => ToProjectDto(p, ctx)).ToList());
+        return TypedResults.Ok<IReadOnlyList<Project>>(projects
+            .Where(p => p.Prominence != Prominence.Unlisted)
+            .Select(p => ToProjectDto(p, ctx))
+            .ToList());
     }
 
     public async Task<Results<Ok<Project>, NotFound>> GetProjectAsync(Guid id, CancellationToken ct)
@@ -58,8 +63,10 @@ internal class ResumeHandler(
     public async Task<Ok<IReadOnlyList<Skill>>> GetSkillsAsync(CancellationToken ct)
     {
         var skills = await skillRepository.ListAsync(ct);
-        return TypedResults.Ok<IReadOnlyList<Skill>>(
-            skills.Select(Skill.From).ToList());
+        return TypedResults.Ok<IReadOnlyList<Skill>>(skills
+            .Where(s => s.Prominence != Prominence.Unlisted)
+            .Select(Skill.From)
+            .ToList());
     }
 
     private async Task<ResumeContext> BuildContextAsync(CancellationToken ct)
@@ -76,7 +83,7 @@ internal class ResumeHandler(
             .Where(ctx.SkillsById.ContainsKey)
             .Select(id => Skill.From(ctx.SkillsById[id]));
         var projects = ctx.Projects
-            .Where(p => p.EngagementId == e.Id)
+            .Where(p => p.EngagementId == e.Id && p.Prominence != Prominence.Unlisted)
             .Select(p => ToProjectDto(p, ctx));
         return Engagement.From(e, skills, projects);
     }

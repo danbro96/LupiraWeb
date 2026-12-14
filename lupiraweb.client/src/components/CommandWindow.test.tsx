@@ -9,12 +9,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const index = commandIndex(
   [
-    { slug: "app", title: "Mobile app", start: "2026-06-09", kind: "Professional", status: "Shipped", skills: [] },
-    { slug: "scanner", title: "Card scanner", start: "2026-05-03", kind: "OpenSource", status: "Active", skills: [] },
-    { slug: "portal", title: "Customer portal", start: "2025-08-13", kind: "Professional", status: "Shipped", skills: [] },
-    { slug: "alarm", title: "Office alarm", start: "2025-06-28", kind: "Personal", status: "Shipped", skills: [] },
+    { slug: "app", title: "Mobile app", start: "2026-06-09", kind: "Professional", status: "Shipped", prominence: "Standard", skills: [] },
+    { slug: "scanner", title: "Card scanner", start: "2026-05-03", kind: "OpenSource", status: "Active", prominence: "Standard", skills: [] },
+    { slug: "portal", title: "Customer portal", start: "2025-08-13", kind: "Professional", status: "Shipped", prominence: "Standard", skills: [] },
+    { slug: "alarm", title: "Office alarm", start: "2025-06-28", kind: "Personal", status: "Shipped", prominence: "Standard", skills: [] },
   ],
-  [{ slug: "azure", name: "Azure", category: "Platform", maturity: "Fluent", aliases: [], projectCount: 1 }],
+  [{ slug: "azure", name: "Azure", category: "Platform", maturity: "Fluent", aliases: [], projectCount: 1, prominence: "Standard" }],
   []
 );
 

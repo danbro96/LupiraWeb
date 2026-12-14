@@ -30,6 +30,7 @@ const skill = (name: string, maturity: Skill["maturity"], parentSkillId?: string
   category: "Language",
   maturity,
   parentSkillId,
+  prominence: "Standard",
 });
 
 describe("AboutPage", () => {

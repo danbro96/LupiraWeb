@@ -167,6 +167,59 @@ public class ResumeTexWriterTests
     }
 
     [Fact]
+    public void Featured_skills_lead_their_group()
+    {
+        var tex = Write(skills:
+        [
+            Skill("Python", Maturity.Expert, category: SkillCategory.Language),
+            Skill("Rust", category: SkillCategory.Language) with { Prominence = Prominence.Featured },
+        ]);
+
+        Assert.True(tex.IndexOf(@"\skill{Rust}", StringComparison.Ordinal) < tex.IndexOf(@"\skill{Python}", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Unlisted_skills_are_left_out()
+    {
+        var tex = Write(skills: [Skill("Python"), Skill("Cobol") with { Prominence = Prominence.Unlisted }]);
+
+        Assert.Contains(@"\skill{Python}", tex);
+        Assert.DoesNotContain("Cobol", tex);
+    }
+
+    [Fact]
+    public void Unlisted_engagements_are_left_out_with_their_projects()
+    {
+        var hidden = Engagement(EngagementKind.Employment, "Stealth AB", "Engineer", new DateOnly(2020, 1, 1)) with
+        {
+            Prominence = Prominence.Unlisted,
+        };
+
+        var tex = Write([hidden], [Project("Tool", "Built the stealth tool.", hidden.Id)]);
+
+        Assert.DoesNotContain("Stealth AB", tex);
+        Assert.DoesNotContain("stealth tool", tex);
+        Assert.DoesNotContain("Work history", tex);
+    }
+
+    [Fact]
+    public void Unlisted_projects_are_left_out()
+    {
+        var job = Engagement(EngagementKind.Employment, "Strivo AB", "System Developer", new DateOnly(2024, 9, 2));
+
+        var tex = Write([job],
+        [
+            Project("Portal", "Built the portal.", job.Id),
+            Project("Hidden", "Built the hidden thing.", job.Id) with { Prominence = Prominence.Unlisted },
+            Project("Sketch", "A sketch.", start: new DateOnly(2025, 1, 1)) with { Prominence = Prominence.Unlisted },
+        ]);
+
+        Assert.Contains(@"\item Built the portal.", tex);
+        Assert.DoesNotContain("hidden thing", tex);
+        Assert.DoesNotContain("Sketch", tex);
+    }
+
+    [Fact]
     public void Sidebar_sections_start_on_a_new_paragraph()
     {
         var tex = Write(skills: [Skill("Python")]).ReplaceLineEndings("\n");

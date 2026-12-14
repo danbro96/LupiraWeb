@@ -44,6 +44,31 @@ public class ResumeEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
     }
 
     [Fact]
+    public async Task GetEngagements_leaves_out_unlisted_engagements()
+    {
+        var list = await _factory.CreateClient().GetFromJsonAsync<List<Engagement>>("/api/resume/engagements", TestJson.Options);
+
+        Assert.Equal(["Strivo"], list!.Select(e => e.Institution));
+    }
+
+    [Fact]
+    public async Task GetProjects_leaves_out_unlisted_projects()
+    {
+        var list = (await _factory.CreateClient().GetFromJsonAsync<List<Project>>("/api/resume/projects", TestJson.Options))!;
+
+        Assert.Equal([CareerApiStubHandler.ProjectSlug, CareerApiStubHandler.StealthProjectSlug], list.Select(p => p.Slug));
+        Assert.Equal("Stealth AB", list[1].EngagementInstitution);
+    }
+
+    [Fact]
+    public async Task GetSkills_leaves_out_unlisted_skills()
+    {
+        var list = await _factory.CreateClient().GetFromJsonAsync<List<Skill>>("/api/resume/skills", TestJson.Options);
+
+        Assert.DoesNotContain(list!, s => s.Slug == "secret-sauce");
+    }
+
+    [Fact]
     public async Task GetEngagement_by_id_returns_200_for_seeded_id()
     {
         var client = _factory.CreateClient();

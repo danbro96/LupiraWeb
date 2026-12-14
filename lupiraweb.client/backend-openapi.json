@@ -1355,13 +1355,21 @@
           "Archived"
         ]
       },
+      "Prominence": {
+        "enum": [
+          "Standard",
+          "Featured",
+          "Unlisted"
+        ]
+      },
       "Skill": {
         "required": [
           "id",
           "name",
           "slug",
           "category",
-          "maturity"
+          "maturity",
+          "prominence"
         ],
         "type": "object",
         "properties": {
@@ -1387,6 +1395,9 @@
           },
           "maturity": {
             "$ref": "#/components/schemas/Maturity"
+          },
+          "prominence": {
+            "$ref": "#/components/schemas/Prominence"
           }
         }
       },
@@ -1410,7 +1421,8 @@
           "children",
           "trajectory",
           "projects",
-          "engagements"
+          "engagements",
+          "usedWith"
         ],
         "type": "object",
         "properties": {
@@ -1459,6 +1471,12 @@
             "items": {
               "$ref": "#/components/schemas/SkillEngagementDto"
             }
+          },
+          "usedWith": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillRefDto"
+            }
           }
         }
       },
@@ -1490,7 +1508,8 @@
           "category",
           "maturity",
           "aliases",
-          "projectCount"
+          "projectCount",
+          "prominence"
         ],
         "type": "object",
         "properties": {
@@ -1528,6 +1547,9 @@
           "projectCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "prominence": {
+            "$ref": "#/components/schemas/Prominence"
           }
         }
       },
@@ -1730,6 +1752,7 @@
           "title",
           "kind",
           "status",
+          "prominence",
           "skills"
         ],
         "type": "object",
@@ -1771,6 +1794,9 @@
               "null",
               "string"
             ]
+          },
+          "prominence": {
+            "$ref": "#/components/schemas/Prominence"
           },
           "skills": {
             "type": "array",

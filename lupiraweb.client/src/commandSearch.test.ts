@@ -8,6 +8,7 @@ const work = (slug: string, title: string, start: string, extra: Partial<WorkIte
   start,
   kind: "Professional",
   status: "Shipped",
+  prominence: "Standard",
   skills: [],
   ...extra,
 });
@@ -19,6 +20,7 @@ const skill = (slug: string, name: string, extra: Partial<SkillItemDto> = {}): S
   maturity: "Working",
   aliases: [],
   projectCount: 0,
+  prominence: "Standard",
   ...extra,
 });
 

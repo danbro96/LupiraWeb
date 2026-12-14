@@ -20,8 +20,15 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
     public static readonly Guid OwnerPrincipalId = Guid.Parse("90000000-0000-0000-0000-000000000001");
     public static readonly Guid OrganizationId = Guid.Parse("80000000-0000-0000-0000-000000000001");
     public static readonly Guid ParentSkillId = Guid.Parse("30000000-0000-0000-0000-000000000002");
+    public static readonly Guid SqlSkillId = Guid.Parse("30000000-0000-0000-0000-000000000003");
+    public static readonly Guid UnlistedSkillId = Guid.Parse("30000000-0000-0000-0000-000000000004");
+    public static readonly Guid UnlistedEngagementId = Guid.Parse("10000000-0000-0000-0000-000000000002");
+    public static readonly Guid StealthProjectId = Guid.Parse("20000000-0000-0000-0000-000000000002");
+    public static readonly Guid UnlistedProjectId = Guid.Parse("20000000-0000-0000-0000-000000000003");
     public static readonly Guid HeroImageId = Guid.Parse("50000000-0000-0000-0000-000000000001");
     public const string ProjectSlug = "lupiraweb";
+    public const string StealthProjectSlug = "stealth-tool";
+    public const string UnlistedProjectSlug = "unlisted-sketch";
     public const string HeroImageUrl = "https://s3.test/lupira-career/media/x/hero.png?X-Amz-Signature=abc";
     public const string ThumbnailClipUrl = "https://s3.test/lupira-career/media/y/loop.mp4?X-Amz-Signature=def";
 
@@ -37,12 +44,12 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
     {
         ["livez"] => Empty(),
         ["public", _, "profile"] => Json(Profile),
-        ["public", _, "engagements"] => Json(new[] { Engagement }),
-        ["public", _, "engagements", var id] => MatchOr404(id, ResumeTestFactory.SeededEngagementId, Engagement),
-        ["public", _, "projects"] => Json(new[] { Project }),
-        ["public", _, "projects", var id] => MatchOr404(id, ResumeTestFactory.SeededProjectId, Project),
-        ["public", _, "projects", "by-slug", var slug] => slug == ProjectSlug ? Json(Project) : new HttpResponseMessage(HttpStatusCode.NotFound),
-        ["public", _, "skills"] => Json(new[] { Skill, ParentSkill }),
+        ["public", _, "engagements"] => Json(Engagements),
+        ["public", _, "engagements", var id] => FindOr404(Engagements, e => e.Id.ToString() == id),
+        ["public", _, "projects"] => Json(Projects),
+        ["public", _, "projects", var id] => FindOr404(Projects, p => p.Id.ToString() == id),
+        ["public", _, "projects", "by-slug", var slug] => FindOr404(Projects, p => p.Slug == slug),
+        ["public", _, "skills"] => Json(new[] { Skill, ParentSkill, Sql, UnlistedSkill }),
         ["public", _, "skills", var id, "maturity"] => MatchOr404(id, ResumeTestFactory.SeededSkillId, Maturity),
         ["public", _, "experience"] => Json(Experience),
         ["public", _, "media"] => Json(new[] { HeroImage, ThumbnailClip }),
@@ -55,6 +62,9 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         Guid.TryParse(routeId, out var id) && id == seededId
             ? Json(value)
             : new HttpResponseMessage(HttpStatusCode.NotFound);
+
+    private static HttpResponseMessage FindOr404<T>(IEnumerable<T> values, Func<T, bool> match) =>
+        values.FirstOrDefault(match) is { } value ? Json(value) : new HttpResponseMessage(HttpStatusCode.NotFound);
 
     private static HttpResponseMessage Empty() => new(HttpStatusCode.OK);
 
@@ -78,6 +88,24 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         [new CareerTitleEpochDto(ResumeTestFactory.SeededTitleId, "Consultant", Start, null)],
         [ResumeTestFactory.SeededSkillId]);
 
+    private static CareerEngagementDto UnlistedEngagement => new(
+        UnlistedEngagementId,
+        EngagementKind.Employment,
+        Guid.Parse("80000000-0000-0000-0000-000000000002"),
+        "Stealth AB",
+        new DateOnly(2021, 1, 1),
+        new DateOnly(2022, 12, 31),
+        null,
+        null,
+        "Engineer",
+        [],
+        [ResumeTestFactory.SeededSkillId],
+        Prominence.Unlisted);
+
+    private static CareerEngagementDto[] Engagements => [Engagement, UnlistedEngagement];
+
+    private static CareerProjectDto[] Projects => [Project, StealthProject, UnlistedProject];
+
     private static CareerProjectDto Project => new(
         ResumeTestFactory.SeededProjectId,
         ProjectKind.Professional,
@@ -91,7 +119,39 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         null,
         null,
         ProjectStatus.Active,
-        [ResumeTestFactory.SeededSkillId]);
+        [ResumeTestFactory.SeededSkillId, SqlSkillId]);
+
+    private static CareerProjectDto StealthProject => new(
+        StealthProjectId,
+        ProjectKind.Professional,
+        "Stealth tool",
+        StealthProjectSlug,
+        null,
+        null,
+        null,
+        UnlistedEngagementId,
+        new DateOnly(2021, 6, 1),
+        null,
+        null,
+        ProjectStatus.Shipped,
+        [ResumeTestFactory.SeededSkillId, SqlSkillId],
+        Prominence.Featured);
+
+    private static CareerProjectDto UnlistedProject => new(
+        UnlistedProjectId,
+        ProjectKind.Personal,
+        "Unlisted sketch",
+        UnlistedProjectSlug,
+        null,
+        null,
+        null,
+        null,
+        new DateOnly(2022, 1, 1),
+        null,
+        null,
+        ProjectStatus.Shelved,
+        [ResumeTestFactory.SeededSkillId, UnlistedSkillId],
+        Prominence.Unlisted);
 
     private static CareerMediaDto HeroImage => new(
         HeroImageId,
@@ -149,6 +209,27 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         Start,
         LupiraWeb.Server.Contracts.Maturity.Fluent);
 
+    private static CareerSkillDto Sql => new(
+        SqlSkillId,
+        "SQL",
+        SkillCategory.Language,
+        [],
+        null,
+        false,
+        Start,
+        LupiraWeb.Server.Contracts.Maturity.Fluent);
+
+    private static CareerSkillDto UnlistedSkill => new(
+        UnlistedSkillId,
+        "Secret sauce",
+        SkillCategory.Other,
+        [],
+        null,
+        false,
+        Start,
+        LupiraWeb.Server.Contracts.Maturity.Working,
+        Prominence.Unlisted);
+
     private static CareerSkillMaturityDto Maturity => new(
         ResumeTestFactory.SeededSkillId,
         OwnerPrincipalId,
@@ -160,6 +241,12 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         new(ExperienceKind.Engagement, ResumeTestFactory.SeededEngagementId, "Strivo", Start, null,
             OrganizationId, "Strivo", null, [ResumeTestFactory.SeededSkillId]),
         new(ExperienceKind.Project, ResumeTestFactory.SeededProjectId, "LupiraWeb", Start, null,
+            null, null, null, [ResumeTestFactory.SeededSkillId]),
+        new(ExperienceKind.Engagement, UnlistedEngagementId, "Stealth AB", new DateOnly(2021, 1, 1), new DateOnly(2022, 12, 31),
+            Guid.Parse("80000000-0000-0000-0000-000000000002"), "Stealth AB", null, [ResumeTestFactory.SeededSkillId]),
+        new(ExperienceKind.Project, StealthProjectId, "Stealth tool", new DateOnly(2021, 6, 1), null,
+            null, null, null, [ResumeTestFactory.SeededSkillId]),
+        new(ExperienceKind.Project, UnlistedProjectId, "Unlisted sketch", new DateOnly(2022, 1, 1), null,
             null, null, null, [ResumeTestFactory.SeededSkillId]),
     ];
 }

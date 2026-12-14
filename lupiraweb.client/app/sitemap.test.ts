@@ -28,13 +28,13 @@ describe("sitemap", () => {
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: [{ slug: "test-bench", title: "Test bench", kind: "Professional", status: "Shipped", skills: [] }],
+      data: [{ slug: "test-bench", title: "Test bench", kind: "Professional", status: "Shipped", prominence: "Standard", skills: [] }],
     });
 
     vi.mocked(getSkills).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: [{ id: "1", name: "C#", slug: "csharp", category: "Language", maturity: "Expert" }],
+      data: [{ id: "1", name: "C#", slug: "csharp", category: "Language", maturity: "Expert", prominence: "Standard" }],
     });
 
     expect((await sitemap()).map((e) => e.url)).toEqual([

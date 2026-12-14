@@ -10,6 +10,10 @@ internal static class ResumeTexWriter
 {
     public static string Write(ResumeSource s)
     {
+        var engagements = s.Engagements.Where(e => e.Prominence != Prominence.Unlisted).ToList();
+        var projects = s.Projects.Where(p => p.Prominence != Prominence.Unlisted).ToList();
+        var skills = s.Skills.Where(k => k.Prominence != Prominence.Unlisted).ToList();
+
         var tex = new StringBuilder();
         tex.AppendLine(@"\input{preamble}");
         tex.AppendLine(@"\begin{document}");
@@ -20,20 +24,20 @@ internal static class ResumeTexWriter
 
         tex.AppendLine(@"\highlightbar{");
         WriteContact(tex, s);
-        WriteSkills(tex, s.Skills);
+        WriteSkills(tex, skills);
         tex.AppendLine();
         tex.AppendLine(@"\section{References}");
         tex.AppendLine(@"\simpleskill{Available upon request}");
         tex.AppendLine("}");
 
         tex.AppendLine(@"\mainbar{");
-        var byKind = s.Engagements.OrderByDescending(e => e.Start).ToLookup(e => e.Kind);
-        WriteJobs(tex, @"\faGears", "Work history", byKind[EngagementKind.Employment], s.Projects);
+        var byKind = engagements.OrderByDescending(e => e.Start).ToLookup(e => e.Kind);
+        WriteJobs(tex, @"\faGears", "Work history", byKind[EngagementKind.Employment], projects);
         WriteJobs(tex, @"\faCode", "Projects",
             byKind[EngagementKind.Hobby].Concat(byKind[EngagementKind.OpenSource]).OrderByDescending(e => e.Start),
-            s.Projects, s.Projects.Where(p => p.EngagementId is null).OrderByDescending(p => p.Start).ToList());
-        WriteJobs(tex, @"\faHeart", "Volunteering", byKind[EngagementKind.Volunteer], s.Projects);
-        WriteJobs(tex, @"\faMortarBoard", "Education", byKind[EngagementKind.Study], s.Projects);
+            projects, projects.Where(p => p.EngagementId is null).OrderByDescending(p => p.Start).ToList());
+        WriteJobs(tex, @"\faHeart", "Volunteering", byKind[EngagementKind.Volunteer], projects);
+        WriteJobs(tex, @"\faMortarBoard", "Education", byKind[EngagementKind.Study], projects);
         tex.AppendLine("}");
 
         tex.AppendLine(@"\makebody");
@@ -78,7 +82,10 @@ internal static class ResumeTexWriter
         {
             tex.AppendLine(@"\vspace{0.5em}");
             tex.AppendLine($@"\skillsection{{{Text(label)}}}");
-            foreach (var skill in rows.OrderByDescending(k => k.CurrentMaturity).ThenBy(k => k.Name, StringComparer.CurrentCultureIgnoreCase))
+            foreach (var skill in rows
+                .OrderByDescending(k => k.Prominence == Prominence.Featured)
+                .ThenByDescending(k => k.CurrentMaturity)
+                .ThenBy(k => k.Name, StringComparer.CurrentCultureIgnoreCase))
             {
                 tex.AppendLine($@"\skill{{{Text(skill.Name)}}}{{{Dots(skill.CurrentMaturity)}}}");
                 var details = children[skill.Id].Select(d => d.Name).Order(StringComparer.CurrentCultureIgnoreCase).ToList();

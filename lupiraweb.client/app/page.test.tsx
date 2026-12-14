@@ -65,7 +65,7 @@ describe("LandingPage", () => {
         ["b", "2026-01-01"],
         ["c", "2024-01-01"],
         ["d", "2025-01-01"],
-      ].map(([slug, start]) => ({ slug, title: `Work ${slug}`, start, kind: "Professional" as const, status: "Shipped" as const, skills: [] })),
+      ].map(([slug, start]) => ({ slug, title: `Work ${slug}`, start, kind: "Professional" as const, status: "Shipped" as const, prominence: "Standard" as const, skills: [] })),
     });
 
     render(await LandingPage());
@@ -78,6 +78,32 @@ describe("LandingPage", () => {
       "/work/c",
     ]);
     expect(within(section).getByRole("link", { name: "All 4 projects →" })).toHaveAttribute("href", "/work");
+  });
+
+  it("leads with featured projects, then fills up with the newest", async () => {
+    vi.mocked(getMyInfo).mockRejectedValue(new Error("down"));
+    vi.mocked(listWork).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: (
+        [
+          ["a", "2021-01-01", "Featured"],
+          ["b", "2026-01-01", "Standard"],
+          ["c", "2024-01-01", "Standard"],
+          ["d", "2025-01-01", "Featured"],
+        ] as const
+      ).map(([slug, start, prominence]) => ({ slug, title: `Work ${slug}`, start, kind: "Professional" as const, status: "Shipped" as const, prominence, skills: [] })),
+    });
+
+    render(await LandingPage());
+
+    const section = screen.getByRole("region", { name: "Work" });
+    expect(within(section).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual([
+      "/work",
+      "/work/d",
+      "/work/a",
+      "/work/b",
+    ]);
   });
 
   it("offers a search over work, skills and experience", async () => {
@@ -93,15 +119,15 @@ describe("LandingPage", () => {
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: ["a", "b", "c", "d"].map((slug) => ({ slug, title: `Work ${slug}`, kind: "Professional" as const, status: "Shipped" as const, skills: [] })),
+      data: ["a", "b", "c", "d"].map((slug) => ({ slug, title: `Work ${slug}`, kind: "Professional" as const, status: "Shipped" as const, prominence: "Standard" as const, skills: [] })),
     });
     vi.mocked(listSkills).mockResolvedValue({
       status: 200,
       headers: new Headers(),
       data: [
-        { name: "Software", slug: "software", category: "Domain", maturity: "Expert", aliases: [], projectCount: 0 },
-        { name: "C#", slug: "csharp", parentSlug: "software", category: "Language", maturity: "Expert", aliases: [], projectCount: 1 },
-        { name: "Welding", slug: "welding", category: "Other", maturity: "Fluent", aliases: [], projectCount: 0 },
+        { name: "Software", slug: "software", category: "Domain", maturity: "Expert", aliases: [], projectCount: 0, prominence: "Standard" },
+        { name: "C#", slug: "csharp", parentSlug: "software", category: "Language", maturity: "Expert", aliases: [], projectCount: 1, prominence: "Standard" },
+        { name: "Welding", slug: "welding", category: "Other", maturity: "Fluent", aliases: [], projectCount: 0, prominence: "Standard" },
       ],
     });
     vi.mocked(getEngagements).mockResolvedValue({

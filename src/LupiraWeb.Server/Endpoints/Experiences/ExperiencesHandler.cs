@@ -18,7 +18,15 @@ public class ExperiencesHandler(ICareerApiClient client)
         // TODO(escalation): CareerApi's /api/experience has no server-side filters, so we fetch the full
         // timeline and filter in-memory. Its rows also omit a project's parent engagement, so engagementId
         // can only match engagement rows (project rows carry no EngagementId upstream).
-        var rows = (IEnumerable<CareerExperienceItemDto>) await client.GetExperienceAsync(ct);
+        var experienceTask = client.GetExperienceAsync(ct);
+        var engagementsTask = client.GetEngagementsAsync(ct);
+        var projectsTask = client.GetProjectsAsync(null, ct);
+        await Task.WhenAll(experienceTask, engagementsTask, projectsTask);
+
+        var unlisted = engagementsTask.Result.Where(e => e.Prominence == Prominence.Unlisted).Select(e => e.Id)
+            .Concat(projectsTask.Result.Where(p => p.Prominence == Prominence.Unlisted).Select(p => p.Id))
+            .ToHashSet();
+        var rows = experienceTask.Result.Where(r => !unlisted.Contains(r.Id));
 
         if (from is DateOnly fromDate)
             rows = rows.Where(r => r.OccurredOn >= fromDate);

@@ -1,9 +1,10 @@
-import { ProjectKind, ProjectStatus, type WorkItemDto } from "@/src/api/models";
+import { ProjectKind, ProjectStatus, Prominence, type WorkItemDto } from "@/src/api/models";
 import { firstParam, listParam, oneOf, toQuery, type SearchParams } from "@/src/url";
 
 export const FREE_TIME = "Free time";
 
 export const workSorts = {
+  featured: "Featured first",
   newest: "Newest",
   active: "Recently active",
   longest: "Longest",
@@ -29,7 +30,7 @@ export type SkillOption = { slug: string; name: string; count: number };
 
 export type ActiveFilter = { key: string; label: string; next: WorkFilters };
 
-export const emptyFilters: WorkFilters = { q: "", kinds: [], statuses: [], orgs: [], skill: "", sort: "newest" };
+export const emptyFilters: WorkFilters = { q: "", kinds: [], statuses: [], orgs: [], skill: "", sort: "featured" };
 
 export const kindLabels: Record<ProjectKind, string> = {
   Professional: "Professional",
@@ -120,12 +121,19 @@ export function skillOptions(items: WorkItemDto[]): SkillOption[] {
   return [...bySlug.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
+const byStart = (a: WorkItemDto, b: WorkItemDto) => (b.start ?? "").localeCompare(a.start ?? "");
+
+const isFeatured = (item: WorkItemDto) => item.prominence === Prominence.Featured;
+
+export const featuredFirst = (a: WorkItemDto, b: WorkItemDto): number =>
+  Number(isFeatured(b)) - Number(isFeatured(a)) || byStart(a, b);
+
 export function sortWork(items: WorkItemDto[], sort: WorkSort, today: string): WorkItemDto[] {
   const lastActive = (item: WorkItemDto) => item.end ?? (item.start ? today : "");
   const days = (item: WorkItemDto) =>
     item.start ? Temporal.PlainDate.from(item.start).until(Temporal.PlainDate.from(item.end ?? today)).days : -1;
-  const byStart = (a: WorkItemDto, b: WorkItemDto) => (b.start ?? "").localeCompare(a.start ?? "");
   const compare: Record<WorkSort, (a: WorkItemDto, b: WorkItemDto) => number> = {
+    featured: featuredFirst,
     newest: byStart,
     active: (a, b) => lastActive(b).localeCompare(lastActive(a)) || byStart(a, b),
     longest: (a, b) => days(b) - days(a),

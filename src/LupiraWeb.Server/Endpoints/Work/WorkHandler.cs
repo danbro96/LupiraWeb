@@ -23,7 +23,7 @@ public class WorkHandler(
         var skillRefs = (await skills.ListAsync(ct))
             .ToDictionary(s => s.Id, s => new SkillRefDto { Name = s.Name, Slug = SkillSlug.From(s.Name) });
 
-        return TypedResults.Ok<IReadOnlyList<WorkItemDto>>(projectList.Select(p =>
+        return TypedResults.Ok<IReadOnlyList<WorkItemDto>>(projectList.Where(p => p.Prominence != Prominence.Unlisted).Select(p =>
         {
             var projectMedia = MediaOf(p, media).ToList();
             return new WorkItemDto
@@ -36,6 +36,7 @@ public class WorkHandler(
                 Start = p.Start,
                 End = p.End,
                 OrganizationName = OrganizationOf(p, organizations),
+                Prominence = p.Prominence,
                 Skills = p.SkillIds.Where(skillRefs.ContainsKey).Select(id => skillRefs[id]).ToList(),
                 Thumbnail = projectMedia
                     .Where(m => m.MimeType.StartsWith("image/", StringComparison.Ordinal))

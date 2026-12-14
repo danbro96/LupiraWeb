@@ -11,6 +11,7 @@ const skill = (over: Partial<SkillItemDto> & Pick<SkillItemDto, "name" | "slug">
   maturity: "Working",
   aliases: [],
   projectCount: 0,
+  prominence: "Standard",
   ...over,
 });
 

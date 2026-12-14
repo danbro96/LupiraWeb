@@ -17,6 +17,7 @@ const items: WorkItemDto[] = [
     start: "2019-05-01",
     end: "2021-06-30",
     organizationName: "RapAdd MFG AB",
+    prominence: "Standard",
     skills: [plc, kicad],
   },
   {
@@ -25,6 +26,7 @@ const items: WorkItemDto[] = [
     kind: "Personal",
     status: "Active",
     start: "2025-02-01",
+    prominence: "Standard",
     skills: [kicad],
   },
   {
@@ -34,6 +36,7 @@ const items: WorkItemDto[] = [
     status: "Active",
     start: "2024-03-01",
     organizationName: "Strivo AB",
+    prominence: "Standard",
     skills: [],
   },
 ];

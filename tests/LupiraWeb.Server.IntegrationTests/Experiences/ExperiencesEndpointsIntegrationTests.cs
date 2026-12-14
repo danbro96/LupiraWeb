@@ -33,6 +33,16 @@ public class ExperiencesEndpointsIntegrationTests : IClassFixture<ResumeTestFact
     }
 
     [Fact]
+    public async Task List_leaves_out_unlisted_engagements_and_projects()
+    {
+        var list = await _factory.CreateClient().GetFromJsonAsync<List<ExperienceDto>>("/api/experiences", TestJson.Options);
+
+        Assert.DoesNotContain(list!, r => r.Id == CareerApiStubHandler.UnlistedEngagementId);
+        Assert.DoesNotContain(list!, r => r.Id == CareerApiStubHandler.UnlistedProjectId);
+        Assert.Contains(list!, r => r.Id == CareerApiStubHandler.StealthProjectId);
+    }
+
+    [Fact]
     public async Task List_filters_by_engagement_id()
     {
         var client = _factory.CreateClient();

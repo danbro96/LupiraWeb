@@ -75,6 +75,13 @@ public enum MediaRole
     Thumbnail,
 }
 
+public enum Prominence
+{
+    Standard,
+    Featured,
+    Unlisted,
+}
+
 public enum ExperienceKind
 {
     Engagement,

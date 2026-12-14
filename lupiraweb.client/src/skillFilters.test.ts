@@ -16,6 +16,7 @@ const skill = (over: Partial<SkillItemDto> & Pick<SkillItemDto, "name" | "slug">
   maturity: "Working",
   aliases: [],
   projectCount: 0,
+  prominence: "Standard",
   ...over,
 });
 
@@ -81,6 +82,11 @@ describe("sortSkills", () => {
 
   it("puts the strongest first", () => {
     expect(names(sortSkills(tiles, "strong"))).toEqual(["FMEA", ".NET", "3D printing", "C#", "Figma", "KiCad"]);
+  });
+
+  it("puts featured skills before the strongest", () => {
+    const featured = tiles.map((s) => (s.slug === "kicad" ? { ...s, prominence: "Featured" as const } : s));
+    expect(names(sortSkills(featured, "strong"))).toEqual(["KiCad", "FMEA", ".NET", "3D printing", "C#", "Figma"]);
   });
 
   it("puts the most used first", () => {

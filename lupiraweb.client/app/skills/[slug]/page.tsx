@@ -79,7 +79,7 @@ export default async function SkillPage({ params }: Props) {
             </SectionCard>
           )}
 
-          {(used || skill.children.length > 0) && (
+          {(used || skill.usedWith.length > 0 || skill.children.length > 0) && (
             <div className={`space-y-6 ${hasTrajectory ? "lg:col-span-5" : "lg:col-span-12"}`}>
               {used && (
                 <SectionCard title="Used in">
@@ -101,6 +101,16 @@ export default async function SkillPage({ params }: Props) {
                       </li>
                     ))}
                   </ul>
+                </SectionCard>
+              )}
+
+              {skill.usedWith.length > 0 && (
+                <SectionCard title="Often used with">
+                  <div className="flex flex-wrap gap-1.5">
+                    {skill.usedWith.map((other) => (
+                      <SkillBadge key={other.slug} label={other.name} href={`/skills/${other.slug}`} />
+                    ))}
+                  </div>
                 </SectionCard>
               )}
 

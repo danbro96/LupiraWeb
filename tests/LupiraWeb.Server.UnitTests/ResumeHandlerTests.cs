@@ -29,12 +29,35 @@ public class ResumeHandlerTests
         return repo;
     }
 
-    private static ISkillRepository StubSkillRepo()
+    private static IProjectRepository StubProjectRepo(IReadOnlyList<CareerProjectDto> list)
     {
-        var repo = Substitute.For<ISkillRepository>();
-        repo.ListAsync(Arg.Any<CancellationToken>()).Returns(Array.Empty<CareerSkillDto>());
+        var repo = Substitute.For<IProjectRepository>();
+        repo.ListAsync(Arg.Any<CancellationToken>()).Returns(list);
         return repo;
     }
+
+    private static ISkillRepository StubSkillRepo(params CareerSkillDto[] list)
+    {
+        var repo = Substitute.For<ISkillRepository>();
+        repo.ListAsync(Arg.Any<CancellationToken>()).Returns(list);
+        return repo;
+    }
+
+    private static CareerProjectDto Project(string title, Guid? engagementId, Prominence prominence = Prominence.Standard, params Guid[] skillIds) => new(
+        Guid.NewGuid(),
+        ProjectKind.Professional,
+        title,
+        title.ToLowerInvariant(),
+        null,
+        null,
+        null,
+        engagementId,
+        new DateOnly(2024, 1, 1),
+        null,
+        null,
+        ProjectStatus.Active,
+        skillIds,
+        prominence);
 
     private static CareerEngagementDto Engagement(Guid id) => new(
         id,
@@ -148,5 +171,100 @@ public class ResumeHandlerTests
 
         Assert.Equal(2, result.Value!.Count);
         Assert.Contains(result.Value!, s => s.Name == "C#");
+    }
+
+    [Fact]
+    public async Task GetEngagementsAsync_leaves_out_unlisted_engagements()
+    {
+        var hidden = Engagement(Guid.NewGuid()) with { OrganizationName = "Stealth AB", Prominence = Prominence.Unlisted };
+        var handler = CreateHandler(engagementRepository: StubEngagementRepo([Engagement(Guid.NewGuid()), hidden]));
+
+        var result = await handler.GetEngagementsAsync(CancellationToken.None);
+
+        Assert.Equal(["Strivo"], result.Value!.Select(e => e.Institution));
+    }
+
+    [Fact]
+    public async Task GetEngagementsAsync_leaves_unlisted_projects_out_of_each_engagement()
+    {
+        var id = Guid.NewGuid();
+        var handler = CreateHandler(
+            engagementRepository: StubEngagementRepo([Engagement(id)]),
+            projectRepository: StubProjectRepo([Project("Portal", id), Project("Secret", id, Prominence.Unlisted)]));
+
+        var result = await handler.GetEngagementsAsync(CancellationToken.None);
+
+        Assert.Equal(["Portal"], Assert.Single(result.Value!).Projects.Select(p => p.Title));
+    }
+
+    [Fact]
+    public async Task GetEngagementAsync_serves_an_unlisted_engagement()
+    {
+        var id = Guid.NewGuid();
+        var hidden = Engagement(id) with { Prominence = Prominence.Unlisted };
+        var repo = StubEngagementRepo([hidden]);
+        repo.GetAsync(id, Arg.Any<CancellationToken>()).Returns(hidden);
+        var handler = CreateHandler(engagementRepository: repo);
+
+        var result = await handler.GetEngagementAsync(id, CancellationToken.None);
+
+        Assert.IsType<Ok<Dtos.Engagement>>(result.Result);
+    }
+
+    [Fact]
+    public async Task GetProjectsAsync_leaves_out_unlisted_projects_and_names_an_unlisted_engagement()
+    {
+        var hiddenId = Guid.NewGuid();
+        var hidden = Engagement(hiddenId) with { OrganizationName = "Stealth AB", Prominence = Prominence.Unlisted };
+        var handler = CreateHandler(
+            engagementRepository: StubEngagementRepo([hidden]),
+            projectRepository: StubProjectRepo([Project("Tool", hiddenId), Project("Sketch", null, Prominence.Unlisted)]));
+
+        var result = await handler.GetProjectsAsync(CancellationToken.None);
+
+        var project = Assert.Single(result.Value!);
+        Assert.Equal("Tool", project.Title);
+        Assert.Equal("Stealth AB", project.EngagementInstitution);
+    }
+
+    [Fact]
+    public async Task GetProjectAsync_serves_an_unlisted_project()
+    {
+        var sketch = Project("Sketch", null, Prominence.Unlisted);
+        var repo = StubProjectRepo([sketch]);
+        repo.GetAsync(sketch.Id, Arg.Any<CancellationToken>()).Returns(sketch);
+        var handler = CreateHandler(engagementRepository: StubEngagementRepo([]), projectRepository: repo);
+
+        var result = await handler.GetProjectAsync(sketch.Id, CancellationToken.None);
+
+        Assert.IsType<Ok<Dtos.Project>>(result.Result);
+    }
+
+    [Fact]
+    public async Task GetSkillsAsync_leaves_out_unlisted_skills_and_carries_prominence()
+    {
+        var handler = CreateHandler(skillRepository: StubSkillRepo(
+            new(Guid.NewGuid(), "C#", SkillCategory.Language, [], null, false, null, Maturity.Fluent, Prominence.Featured),
+            new(Guid.NewGuid(), "Cobol", SkillCategory.Language, [], null, false, null, Maturity.Aware, Prominence.Unlisted)));
+
+        var result = await handler.GetSkillsAsync(CancellationToken.None);
+
+        var skill = Assert.Single(result.Value!);
+        Assert.Equal("C#", skill.Name);
+        Assert.Equal(Prominence.Featured, skill.Prominence);
+    }
+
+    [Fact]
+    public async Task A_projects_skills_keep_unlisted_skills()
+    {
+        var cobol = new CareerSkillDto(Guid.NewGuid(), "Cobol", SkillCategory.Language, [], null, false, null, Maturity.Aware, Prominence.Unlisted);
+        var handler = CreateHandler(
+            engagementRepository: StubEngagementRepo([]),
+            projectRepository: StubProjectRepo([Project("Mainframe", null, Prominence.Standard, cobol.Id)]),
+            skillRepository: StubSkillRepo(cobol));
+
+        var result = await handler.GetProjectsAsync(CancellationToken.None);
+
+        Assert.Equal(["Cobol"], Assert.Single(result.Value!).Skills.Select(s => s.Name));
     }
 }

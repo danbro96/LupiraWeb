@@ -32,7 +32,8 @@ public sealed record CareerEngagementDto(
     string? Summary,
     string? CurrentTitle,
     IReadOnlyList<CareerTitleEpochDto> Titles,
-    IReadOnlyList<Guid> SkillIds);
+    IReadOnlyList<Guid> SkillIds,
+    Prominence Prominence = Prominence.Standard);
 
 public sealed record CareerProjectDto(
     Guid Id,
@@ -47,7 +48,8 @@ public sealed record CareerProjectDto(
     DateOnly? End,
     string? Outcome,
     ProjectStatus Status,
-    IReadOnlyList<Guid> SkillIds);
+    IReadOnlyList<Guid> SkillIds,
+    Prominence Prominence = Prominence.Standard);
 
 public sealed record CareerSkillDto(
     Guid Id,
@@ -57,7 +59,8 @@ public sealed record CareerSkillDto(
     Guid? ParentSkillId,
     bool Retired,
     DateOnly? FirstLearnedOn,
-    Maturity CurrentMaturity);
+    Maturity CurrentMaturity,
+    Prominence Prominence = Prominence.Standard);
 
 public sealed record CareerExperienceItemDto(
     ExperienceKind Kind,

@@ -13,6 +13,7 @@ import { formatYear } from "@/src/dates";
 import { loadOr } from "@/src/load";
 import { loadProfile } from "@/src/profile";
 import { isSkillTile } from "@/src/skillFilters";
+import { featuredFirst } from "@/src/workFilters";
 
 async function publishedWork(): Promise<WorkItemDto[]> {
   try {
@@ -34,8 +35,6 @@ function stats(workCount: number, skillCount: number, engagements: Engagement[])
   return all.filter((s): s is [string, string] => s[1] !== null);
 }
 
-const workDate = (work: WorkItemDto) => work.start ?? work.end ?? "";
-
 const figurePlaces = ["lg:left-0 lg:top-10", "lg:right-0 lg:top-10", "lg:right-0 lg:top-52"];
 
 const sectionHeading = "text-3xl font-bold tracking-[-0.03em] text-fg";
@@ -51,7 +50,7 @@ export default async function LandingPage() {
   ]);
   const skillCount = skills.filter((s) => isSkillTile(s, skills)).length;
   const figures = stats(work.length, skillCount, engagements);
-  const newest = [...work].sort((a, b) => workDate(b).localeCompare(workDate(a))).slice(0, 3);
+  const cards = [...work].sort(featuredFirst).slice(0, 3);
 
   return (
     <>
@@ -96,7 +95,7 @@ export default async function LandingPage() {
       </div>
 
       <Sheet>
-        {newest.length > 0 && (
+        {cards.length > 0 && (
           <section aria-labelledby="work" className="space-y-5">
             <div className="flex items-baseline justify-between gap-4">
               <h2 id="work" className={sectionHeading}>
@@ -107,7 +106,7 @@ export default async function LandingPage() {
               </NextLink>
             </div>
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {newest.map((w) => (
+              {cards.map((w) => (
                 <li key={w.slug}>
                   <WorkCard work={w} />
                 </li>

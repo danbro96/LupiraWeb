@@ -4,6 +4,7 @@ import {
   activeFilters,
   emptyFilters,
   facetOptions,
+  featuredFirst,
   matchesWork,
   parseWorkFilters,
   serializeWorkFilters,
@@ -17,6 +18,7 @@ const item = (over: Partial<WorkItemDto>): WorkItemDto => ({
   title: "X",
   kind: "Professional",
   status: "Shipped",
+  prominence: "Standard",
   skills: [],
   ...over,
 });
@@ -46,18 +48,23 @@ describe("parseWorkFilters", () => {
       skill: "kicad",
       sort: "longest",
     });
-    expect(parseWorkFilters({ sort: "sideways" }).sort).toBe("newest");
-    expect(parseWorkFilters({ sort: "toString" }).sort).toBe("newest");
+    expect(parseWorkFilters({ sort: "sideways" }).sort).toBe("featured");
+    expect(parseWorkFilters({ sort: "toString" }).sort).toBe("featured");
   });
 
-  it("falls back to no filters, newest first", () => {
+  it("falls back to no filters, featured first", () => {
     expect(parseWorkFilters({})).toEqual(emptyFilters);
+    expect(emptyFilters.sort).toBe("featured");
   });
 });
 
 describe("serializeWorkFilters", () => {
   it("leaves defaults out of the query", () => {
     expect(serializeWorkFilters(emptyFilters)).toBe("");
+  });
+
+  it("keeps newest first in the query", () => {
+    expect(serializeWorkFilters(filters({ sort: "newest" }))).toBe("sort=newest");
   });
 
   it("round-trips through parse", () => {
@@ -152,6 +159,11 @@ describe("sortWork", () => {
     expect(order("newest")).toEqual(["ongoing", "recent", "old-long"]);
   });
 
+  it("puts featured work first, then newest", () => {
+    const featured = [...items, item({ slug: "featured-old", title: "Delta", start: "2010-01-01", prominence: "Featured" })];
+    expect(sortWork(featured, "featured", today).map((i) => i.slug)).toEqual(["featured-old", "ongoing", "recent", "old-long"]);
+  });
+
   it("puts ongoing work first, then the latest end", () => {
     expect(order("active")).toEqual(["ongoing", "recent", "old-long"]);
   });
@@ -167,6 +179,18 @@ describe("sortWork", () => {
   it("leaves the input untouched", () => {
     sortWork(items, "az", today);
     expect(items.map((i) => i.slug)).toEqual(["old-long", "ongoing", "recent"]);
+  });
+});
+
+describe("featuredFirst", () => {
+  it("orders featured work newest first, then the rest newest first", () => {
+    const items = [
+      item({ slug: "a", start: "2021-01-01", prominence: "Featured" }),
+      item({ slug: "b", start: "2026-01-01" }),
+      item({ slug: "c", start: "2024-01-01", prominence: "Featured" }),
+      item({ slug: "d", start: "2025-01-01" }),
+    ];
+    expect([...items].sort(featuredFirst).map((i) => i.slug)).toEqual(["c", "a", "b", "d"]);
   });
 });
 

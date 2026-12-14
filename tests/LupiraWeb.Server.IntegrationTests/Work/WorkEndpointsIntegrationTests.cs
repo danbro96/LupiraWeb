@@ -9,13 +9,14 @@ namespace LupiraWeb.Server.Tests.Work;
 
 public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFixture<ResumeTestFactory>
 {
+    private async Task<WorkItemDto> ListedAsync(string slug) =>
+        (await factory.CreateClient().GetFromJsonAsync<List<WorkItemDto>>("/api/work", TestJson.Options))!.Single(i => i.Slug == slug);
+
     [Fact]
     public async Task List_returns_published_projects_as_work_items()
     {
-        var items = await factory.CreateClient().GetFromJsonAsync<List<WorkItemDto>>("/api/work", TestJson.Options);
+        var item = await ListedAsync(CareerApiStubHandler.ProjectSlug);
 
-        var item = Assert.Single(items!);
-        Assert.Equal(CareerApiStubHandler.ProjectSlug, item.Slug);
         Assert.Equal("LupiraWeb", item.Title);
         Assert.Equal("Strivo", item.OrganizationName);
         Assert.Equal(CareerApiStubHandler.HeroImageUrl, item.Thumbnail!.Url);
@@ -24,9 +25,8 @@ public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFi
     [Fact]
     public async Task List_carries_the_video_linked_as_thumbnail_as_the_clip()
     {
-        var items = await factory.CreateClient().GetFromJsonAsync<List<WorkItemDto>>("/api/work", TestJson.Options);
+        var item = await ListedAsync(CareerApiStubHandler.ProjectSlug);
 
-        var item = Assert.Single(items!);
         Assert.Equal(CareerApiStubHandler.ThumbnailClipUrl, item.Clip!.Url);
         Assert.Equal("video/mp4", item.Clip.MimeType);
         Assert.Equal(CareerApiStubHandler.HeroImageUrl, item.Thumbnail!.Url);
@@ -35,11 +35,37 @@ public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFi
     [Fact]
     public async Task List_carries_each_projects_skills_with_slugs()
     {
-        var items = await factory.CreateClient().GetFromJsonAsync<List<WorkItemDto>>("/api/work", TestJson.Options);
+        var item = await ListedAsync(CareerApiStubHandler.ProjectSlug);
 
-        var skill = Assert.Single(Assert.Single(items!).Skills);
-        Assert.Equal("C#", skill.Name);
-        Assert.Equal("csharp", skill.Slug);
+        Assert.Equal(["csharp", "sql"], item.Skills.Select(s => s.Slug));
+        Assert.Equal("C#", item.Skills[0].Name);
+    }
+
+    [Fact]
+    public async Task List_leaves_out_unlisted_projects_and_carries_prominence()
+    {
+        var items = (await factory.CreateClient().GetFromJsonAsync<List<WorkItemDto>>("/api/work", TestJson.Options))!;
+
+        Assert.Equal([CareerApiStubHandler.ProjectSlug, CareerApiStubHandler.StealthProjectSlug], items.Select(i => i.Slug));
+        Assert.Equal(Prominence.Featured, items[1].Prominence);
+    }
+
+    [Fact]
+    public async Task Get_by_slug_serves_an_unlisted_project()
+    {
+        var response = await factory.CreateClient().GetAsync($"/api/work/{CareerApiStubHandler.UnlistedProjectSlug}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_project_under_an_unlisted_engagement_keeps_its_organization()
+    {
+        var item = await ListedAsync(CareerApiStubHandler.StealthProjectSlug);
+        var work = await factory.CreateClient().GetFromJsonAsync<WorkDetailDto>($"/api/work/{CareerApiStubHandler.StealthProjectSlug}", TestJson.Options);
+
+        Assert.Equal("Stealth AB", item.OrganizationName);
+        Assert.Equal("Stealth AB", work!.OrganizationName);
     }
 
     [Fact]
@@ -49,7 +75,7 @@ public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFi
 
         Assert.Equal("## Problem", work!.Narrative);
         Assert.Equal("Strivo", work.OrganizationName);
-        Assert.Equal(["C#"], work.Skills);
+        Assert.Equal(["C#", "SQL"], work.Skills);
         var media = Assert.Single(work.Media);
         Assert.Equal(CareerApiStubHandler.HeroImageUrl, media.Url);
         Assert.Equal(MediaRole.Hero, media.Role);

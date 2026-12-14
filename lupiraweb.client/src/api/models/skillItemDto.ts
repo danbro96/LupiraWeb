@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { Maturity } from './maturity';
+import type { Prominence } from './prominence';
 import type { SkillCategory } from './skillCategory';
 
 export interface SkillItemDto {
@@ -18,4 +19,5 @@ export interface SkillItemDto {
   /** @nullable */
   since?: string | null;
   projectCount: number;
+  prominence: Prominence;
 }

@@ -13,4 +13,5 @@ public sealed class SkillDetailDto
     public required IReadOnlyList<MaturityPointDto> Trajectory { get; set; }
     public required IReadOnlyList<SkillProjectDto> Projects { get; set; }
     public required IReadOnlyList<SkillEngagementDto> Engagements { get; set; }
+    public required IReadOnlyList<SkillRefDto> UsedWith { get; set; }
 }

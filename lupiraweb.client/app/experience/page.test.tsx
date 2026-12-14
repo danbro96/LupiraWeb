@@ -43,7 +43,7 @@ describe("ExperiencePage", () => {
           ],
           start: "2023-02-01",
           projects: [project({ id: "p1", title: "Cloud move", slug: "cloud-move", engagementId: "b" })],
-          skills: [{ id: "s", name: "C#", slug: "csharp", category: "Language", maturity: "Expert" }],
+          skills: [{ id: "s", name: "C#", slug: "csharp", category: "Language", maturity: "Expert", prominence: "Standard" }],
         }),
       ])
     );
@@ -79,7 +79,7 @@ describe("ExperiencePage", () => {
   });
 
   it("shows the first four skills of an entry and counts the rest", async () => {
-    const skills = ["A", "B", "C", "D", "E", "F"].map((name) => ({ id: name, name, slug: name.toLowerCase(), category: "Tool" as const, maturity: "Working" as const }));
+    const skills = ["A", "B", "C", "D", "E", "F"].map((name) => ({ id: name, name, slug: name.toLowerCase(), category: "Tool" as const, maturity: "Working" as const, prominence: "Standard" as const }));
     vi.mocked(getProjects).mockResolvedValue(ok([project({ id: "p2", title: "Home lab", slug: "home-lab", start: "2019-05-01", skills })]));
 
     render(await ExperiencePage());

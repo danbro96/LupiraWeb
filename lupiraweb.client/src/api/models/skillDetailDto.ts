@@ -21,4 +21,5 @@ export interface SkillDetailDto {
   trajectory: MaturityPointDto[];
   projects: SkillProjectDto[];
   engagements: SkillEngagementDto[];
+  usedWith: SkillRefDto[];
 }

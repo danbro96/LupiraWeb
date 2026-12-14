@@ -37,6 +37,7 @@ export * from './ocrResponse';
 export * from './project';
 export * from './projectKind';
 export * from './projectStatus';
+export * from './prominence';
 export * from './skill';
 export * from './skillCategory';
 export * from './skillDetailDto';

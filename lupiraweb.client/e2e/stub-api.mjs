@@ -13,12 +13,13 @@ const stubSkill = {
   slug: "stub-skill",
   category: "Language",
   maturity: "Fluent",
+  prominence: "Standard",
 };
 
-const skillDetail = (skill) => ({ ...skill, children: [], trajectory: [], projects: [], engagements: [] });
+const skillDetail = (skill) => ({ ...skill, children: [], trajectory: [], projects: [], engagements: [], usedWith: [] });
 
-const stubArea = { name: "Stub area", slug: "stub-area", category: "Domain", maturity: "Expert" };
-const stubTool = { name: "Stub tool", slug: "stub-tool", category: "Tool", maturity: "Working" };
+const stubArea = { name: "Stub area", slug: "stub-area", category: "Domain", maturity: "Expert", prominence: "Standard" };
+const stubTool = { name: "Stub tool", slug: "stub-tool", category: "Tool", maturity: "Working", prominence: "Standard" };
 
 const stubProject = {
   id: "00000000-0000-0000-0000-000000000004",
@@ -70,6 +71,7 @@ const routes = {
     trajectory: [{ occurredOn: "2020-01-01", maturity: "Fluent", reason: "Stub reason" }],
     projects: [{ title: "Stub work", slug: "stub-work" }],
     engagements: [{ institution: "Stub Org", title: "Stub role", kind: "Employment" }],
+    usedWith: [{ name: "Stub tool", slug: "stub-tool" }],
   }),
   "/api/skills": json([
     { ...stubArea, aliases: [], since: "2010-01-01", projectCount: 0 },
@@ -91,6 +93,7 @@ const routes = {
       status: "Shipped",
       start: "2020-01-01",
       organizationName: "Stub Org",
+      prominence: "Standard",
       skills: [{ name: "Stub skill", slug: "stub-skill" }],
       thumbnail: {
         url: `data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='16' height='9'/>")}`,
@@ -107,6 +110,7 @@ const routes = {
       kind: "Personal",
       status: "Active",
       start: "2024-01-01",
+      prominence: "Standard",
       skills: [],
     },
   ]),

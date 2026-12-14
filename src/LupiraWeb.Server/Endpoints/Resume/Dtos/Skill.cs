@@ -12,6 +12,7 @@ public sealed class Skill
     public required SkillCategory Category { get; set; }
     public Guid? ParentSkillId { get; set; }
     public required Maturity Maturity { get; set; }
+    public required Prominence Prominence { get; set; }
 
     public static Skill From(CareerSkillDto s) => new()
     {
@@ -21,5 +22,6 @@ public sealed class Skill
         Category = s.Category,
         ParentSkillId = s.ParentSkillId,
         Maturity = s.CurrentMaturity,
+        Prominence = s.Prominence,
     };
 }

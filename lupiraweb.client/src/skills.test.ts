@@ -8,6 +8,7 @@ const skill = (id: string, name: string, over: Partial<Skill> = {}): Skill => ({
   slug: name.toLowerCase(),
   category: "Language",
   maturity: "Working",
+  prominence: "Standard",
   ...over,
 });
 
@@ -28,6 +29,22 @@ describe("strongestByArea", () => {
     expect(groups.map((g) => [g.root?.name, g.skills.map((s) => s.name)])).toEqual([
       ["Ops", ["Git"]],
       ["Software", ["Csharp", "Python"]],
+    ]);
+  });
+
+  it("puts featured skills first within their area, still Fluent or above", () => {
+    const groups = strongestByArea([
+      skill("1", "Software", { maturity: "Expert" }),
+      skill("2", "Python", { parentSkillId: "1", maturity: "Fluent", prominence: "Featured" }),
+      skill("3", "Csharp", { parentSkillId: "1", maturity: "Expert" }),
+      skill("4", "Cobol", { parentSkillId: "1", maturity: "Working", prominence: "Featured" }),
+      skill("5", "Welding", { maturity: "Fluent", prominence: "Featured" }),
+      skill("6", "Juggling", { maturity: "Expert" }),
+    ]);
+
+    expect(groups.map((g) => [g.root?.name ?? null, g.skills.map((s) => s.name)])).toEqual([
+      ["Software", ["Python", "Csharp"]],
+      [null, ["Welding", "Juggling"]],
     ]);
   });
 

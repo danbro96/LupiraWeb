@@ -12,4 +12,5 @@ public sealed class SkillItemDto
     public required IReadOnlyList<string> Aliases { get; set; }
     public DateOnly? Since { get; set; }
     public required int ProjectCount { get; set; }
+    public required Prominence Prominence { get; set; }
 }
