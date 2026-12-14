@@ -37,7 +37,8 @@ public class SkillsHandler(ICareerApiClient client)
                 .Select(p => new SkillProjectDto { Title = p.Title, Slug = p.Slug })
                 .ToList(),
             Engagements = engagementsTask.Result
-                .Where(e => e.SkillIds.Contains(skill.Id))
+                .Where(e => e.SkillIds.Contains(skill.Id)
+                    || projectsTask.Result.Any(p => p.EngagementId == e.Id && p.SkillIds.Contains(skill.Id)))
                 .OrderByDescending(e => e.Start)
                 .Select(e => new SkillEngagementDto { Institution = e.OrganizationName ?? "", Title = e.CurrentTitle, Kind = e.Kind })
                 .ToList(),
