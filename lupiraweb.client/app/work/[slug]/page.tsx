@@ -142,7 +142,7 @@ export default async function WorkDetailPage({ params }: Props) {
             <h2 id="gallery" className="text-lg font-semibold text-fg">
               Gallery
             </h2>
-            <div className="flex flex-wrap gap-3 after:grow-[999] after:content-['']">
+            <div className="flex flex-wrap gap-3 after:grow after:content-['']">
               {gallery.map((media) => (
                 <GalleryItem key={media.url} media={media} />
               ))}
