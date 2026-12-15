@@ -17,3 +17,9 @@ test("a shared filter URL loads filtered", async ({ page }) => {
   await expect(projects(page).getByRole("heading")).toHaveText(["Stub tool"]);
   await expect(page.getByRole("checkbox", { name: /^Active/ })).toBeChecked();
 });
+
+test("a portrait lead leaves the narrative in view", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/work/stub-portrait");
+  await expect(page.getByRole("heading", { name: "Portrait narrative" })).toBeInViewport();
+});

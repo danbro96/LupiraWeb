@@ -106,6 +106,56 @@ describe("WorkDetailPage", () => {
     expect(Number(flexGrow("Unsized"))).toBeCloseTo(4 / 3);
   });
 
+  it("puts a portrait lead beside the narrative", async () => {
+    vi.mocked(getWork).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: {
+        slug: "spinner",
+        title: "Spinner",
+        kind: "Academic",
+        status: "Shipped",
+        narrative: "Milled by hand.",
+        outcome: "Presented in the course.",
+        skills: ["Inventor"],
+        media: [{ url: "https://s3.test/tall.jpg", mimeType: "image/jpeg", altText: "Spinner", role: "Hero", width: 1072, height: 1920 }],
+        links: [],
+      },
+    });
+
+    render(await WorkDetailPage(params("spinner")));
+
+    const row = screen.getByRole("img", { name: "Spinner" }).closest("[data-layout='portrait']") as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(within(row).getByText("Milled by hand.")).toBeInTheDocument();
+    expect(within(row).getByText("Presented in the course.")).toBeInTheDocument();
+    expect(within(row).getByText("Inventor")).toBeInTheDocument();
+  });
+
+  it("keeps a landscape or unsized lead above the narrative", async () => {
+    for (const size of [{ width: 1200, height: 800 }, {}]) {
+      vi.mocked(getWork).mockResolvedValue({
+        status: 200,
+        headers: new Headers(),
+        data: {
+          slug: "bench",
+          title: "Bench",
+          kind: "Professional",
+          status: "Shipped",
+          narrative: "Narrative.",
+          skills: [],
+          media: [{ url: "https://s3.test/wide.jpg", mimeType: "image/jpeg", altText: "Bench", role: "Hero", ...size }],
+          links: [],
+        },
+      });
+
+      const { container, unmount } = render(await WorkDetailPage(params("bench")));
+
+      expect(container.querySelector("[data-layout='portrait']")).toBeNull();
+      unmount();
+    }
+  });
+
   it("is a 404 when the slug is unknown", async () => {
     vi.mocked(getWork).mockRejectedValue(
       new ApiError(404, "404 Not Found for /api/work/missing"),

@@ -135,6 +135,26 @@ const routes = {
     media: [],
     links: [],
   }),
+  "/api/work/stub-portrait": json({
+    slug: "stub-portrait",
+    title: "Stub portrait",
+    kind: "Personal",
+    status: "Shipped",
+    start: "2024-01-01",
+    narrative: "## Portrait narrative\n\nBeside the photo.",
+    skills: [],
+    media: [
+      {
+        url: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='1200'><rect width='600' height='1200' fill='%2394a5bf'/></svg>",
+        mimeType: "image/svg+xml",
+        altText: "Tall photo",
+        role: "Hero",
+        width: 600,
+        height: 1200,
+      },
+    ],
+    links: [],
+  }),
   "/api/work/stub-tool": json({
     slug: "stub-tool",
     title: "Stub tool",
