@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using LupiraWeb.Server.Contracts;
+using LupiraWeb.Server.Integration.CareerApi;
 using LupiraWeb.Server.Integration.CareerApi.Dtos;
 
 namespace LupiraWeb.Server.Typesetting;
@@ -12,7 +13,7 @@ internal static class ResumeTexWriter
     {
         var engagements = s.Engagements.Where(e => e.Prominence != Prominence.Unlisted).ToList();
         var projects = s.Projects.Where(p => p.Prominence != Prominence.Unlisted).ToList();
-        var skills = s.Skills.Where(k => k.Prominence != Prominence.Unlisted).ToList();
+        var skills = s.Skills.Where(k => k.Prominence != Prominence.Unlisted && !SpokenLanguages.Is(k)).ToList();
 
         var tex = new StringBuilder();
         tex.AppendLine(@"\input{preamble}");
@@ -25,6 +26,7 @@ internal static class ResumeTexWriter
         tex.AppendLine(@"\highlightbar{");
         WriteContact(tex, s);
         WriteSkills(tex, skills);
+        WriteLanguages(tex, SpokenLanguages.From(s.Skills));
         tex.AppendLine();
         tex.AppendLine(@"\section{References}");
         tex.AppendLine(@"\simpleskill{Available upon request}");
@@ -57,6 +59,15 @@ internal static class ResumeTexWriter
             tex.AppendLine($@"\github{{@{Text(LastPathSegment(s.Owner.GithubUrl!))}}}{{{Url(s.Owner.GithubUrl!)}}}");
         if (Present(s.Owner.WebsiteUrl))
             tex.AppendLine($@"\homepage{{{Text(new Uri(s.Owner.WebsiteUrl!).Host)}}}{{{Url(s.Owner.WebsiteUrl!)}}}");
+    }
+
+    private static void WriteLanguages(StringBuilder tex, IReadOnlyList<CareerSkillDto> languages)
+    {
+        if (languages.Count == 0) return;
+
+        tex.AppendLine(@"\section{Languages}");
+        var spoken = languages.Select(l => $"{Text(l.Name)} ({SpokenLanguageLevel.Label(l.CurrentMaturity).ToLowerInvariant()})");
+        tex.AppendLine($@"\simpleskill{{{string.Join(", ", spoken)}}}");
     }
 
     // Roots with children are the résumé's skill groups; their grandchildren are listed as detail.
@@ -150,7 +161,7 @@ internal static class ResumeTexWriter
 
     private static string CategoryLabel(SkillCategory c) => c switch
     {
-        SkillCategory.Language => "Languages",
+        SkillCategory.Language => "Programming languages",
         SkillCategory.Framework => "Frameworks",
         SkillCategory.Tool => "Tools",
         SkillCategory.Platform => "Platforms",

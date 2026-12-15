@@ -69,6 +69,19 @@ public class ResumeEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
     }
 
     [Fact]
+    public async Task Spoken_languages_are_profile_facts_not_skills()
+    {
+        var client = _factory.CreateClient();
+
+        var me = await client.GetFromJsonAsync<MyInfo>("/api/resume/me");
+        var skills = await client.GetFromJsonAsync<List<Skill>>("/api/resume/skills", TestJson.Options);
+
+        var language = Assert.Single(me!.Languages);
+        Assert.Equal(("Swedish", "Native"), (language.Name, language.Level));
+        Assert.DoesNotContain(skills!, s => s.Name == "Swedish");
+    }
+
+    [Fact]
     public async Task GetEngagement_by_id_returns_200_for_seeded_id()
     {
         var client = _factory.CreateClient();

@@ -30,6 +30,7 @@ export default async function AboutPage() {
 
   const current = engagements.find((e) => e.kind === "Employment" && !e.end);
   const title = current ? titleLines(current)[0]?.text : undefined;
+  const languages = me?.languages ?? [];
   const freeTime = pickFreeTime(work, FREE_TIME_TILES);
 
   return (
@@ -70,15 +71,29 @@ export default async function AboutPage() {
           )}
         </div>
 
-        <SectionCard title="Hobbies">
-          <ul className="flex flex-wrap gap-2.5">
-            {hobbies.map((hobby) => (
-              <li key={hobby} className="rounded-full bg-surface-raised px-4 py-2 text-fg">
-                {hobby}
-              </li>
-            ))}
-          </ul>
-        </SectionCard>
+        <div className="grid gap-6 md:grid-cols-12">
+          <SectionCard title="Hobbies" className={languages.length > 0 ? "md:col-span-8" : "md:col-span-12"}>
+            <ul className="flex flex-wrap gap-2.5">
+              {hobbies.map((hobby) => (
+                <li key={hobby} className="rounded-full bg-surface-raised px-4 py-2 text-fg">
+                  {hobby}
+                </li>
+              ))}
+            </ul>
+          </SectionCard>
+
+          {languages.length > 0 && (
+            <SectionCard title="Languages" className="md:col-span-4">
+              <ul className="flex flex-wrap gap-2.5">
+                {languages.map((language) => (
+                  <li key={language.name} className="rounded-full bg-surface-raised px-4 py-2 text-fg">
+                    {language.name} <span className="ml-1 text-sm text-fg-subtle">{language.level}</span>
+                  </li>
+                ))}
+              </ul>
+            </SectionCard>
+          )}
+        </div>
 
         {freeTime.length > 0 && (
           <SectionCard

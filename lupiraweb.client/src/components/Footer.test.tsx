@@ -15,7 +15,7 @@ describe("Footer", () => {
     vi.mocked(getMyInfo).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: { id: "1", fullName: "Ada", email: "ada@example.com", phone: "+46 70 000 00 00" },
+      data: { id: "1", fullName: "Ada", email: "ada@example.com", phone: "+46 70 000 00 00", languages: [] },
     });
 
     render(await Footer());

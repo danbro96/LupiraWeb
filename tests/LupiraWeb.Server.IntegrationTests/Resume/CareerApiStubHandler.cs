@@ -49,7 +49,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         ["public", _, "projects"] => Json(Projects),
         ["public", _, "projects", var id] => FindOr404(Projects, p => p.Id.ToString() == id),
         ["public", _, "projects", "by-slug", var slug] => FindOr404(Projects, p => p.Slug == slug),
-        ["public", _, "skills"] => Json(new[] { Skill, ParentSkill, Sql, UnlistedSkill }),
+        ["public", _, "skills"] => Json(new[] { Skill, ParentSkill, Sql, UnlistedSkill, Swedish }),
         ["public", _, "skills", var id, "maturity"] => MatchOr404(id, ResumeTestFactory.SeededSkillId, Maturity),
         ["public", _, "experience"] => Json(Experience),
         ["public", _, "media"] => Json(new[] { HeroImage, ThumbnailClip }),
@@ -218,6 +218,16 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         false,
         Start,
         LupiraWeb.Server.Contracts.Maturity.Fluent);
+
+    private static CareerSkillDto Swedish => new(
+        Guid.Parse("30000000-0000-0000-0000-0000000000a1"),
+        "Swedish",
+        SkillCategory.SpokenLanguage,
+        [],
+        null,
+        false,
+        Start,
+        LupiraWeb.Server.Contracts.Maturity.Teaching);
 
     private static CareerSkillDto UnlistedSkill => new(
         UnlistedSkillId,

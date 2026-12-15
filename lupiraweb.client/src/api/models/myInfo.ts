@@ -4,6 +4,7 @@
  * LupiraWeb.Server | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { SpokenLanguageDto } from './spokenLanguageDto';
 
 export interface MyInfo {
   id: string;
@@ -24,4 +25,5 @@ export interface MyInfo {
   linkedInUrl?: string | null;
   /** @nullable */
   websiteUrl?: string | null;
+  languages: SpokenLanguageDto[];
 }

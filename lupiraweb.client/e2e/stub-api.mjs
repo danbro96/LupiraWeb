@@ -39,6 +39,7 @@ const routes = {
     phone: "+46 70 000 00 00",
     tagline: "Stub tagline",
     bio: "Stub bio.",
+    languages: [{ name: "Stub language", level: "Native" }],
   }),
   "/api/resume/engagements": json([
     {

@@ -13,7 +13,7 @@ public class SkillsHandler(ICareerApiClient client)
         var projectsTask = client.GetProjectsAsync(null, ct);
         await Task.WhenAll(skillsTask, projectsTask);
 
-        var live = skillsTask.Result.Where(s => !s.Retired).ToList();
+        var live = skillsTask.Result.Where(s => !s.Retired && !SpokenLanguages.Is(s)).ToList();
         var names = live.ToDictionary(s => s.Id, s => s.Name);
         var listedProjects = projectsTask.Result.Where(p => p.Prominence != Prominence.Unlisted).ToList();
         return TypedResults.Ok<IReadOnlyList<SkillItemDto>>(live
@@ -38,7 +38,7 @@ public class SkillsHandler(ICareerApiClient client)
     {
         var skills = await client.GetSkillsAsync(ct);
         var skill = skills.FirstOrDefault(s => SkillSlug.From(s.Name) == slug);
-        if (skill is null)
+        if (skill is null || SpokenLanguages.Is(skill))
             return TypedResults.NotFound();
 
         var maturityTask = client.GetSkillMaturityAsync(skill.Id, ct);

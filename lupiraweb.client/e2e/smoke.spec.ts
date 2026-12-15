@@ -40,6 +40,7 @@ test("unknown skill slug serves the not-found page", async ({ page }) => {
 test("about page shows the hobbies, the current role and the Kokos memorial", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("region", { name: "Hobbies" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Languages" })).toContainText("Stub language Native");
   await expect(page.getByText("Stub role at Stub Org")).toBeVisible();
   await page.getByRole("link", { name: /Photos/ }).click();
   await expect(page).toHaveURL(/\/kokos$/);

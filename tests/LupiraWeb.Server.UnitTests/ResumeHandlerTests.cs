@@ -255,6 +255,36 @@ public class ResumeHandlerTests
     }
 
     [Fact]
+    public async Task GetSkillsAsync_leaves_out_spoken_languages()
+    {
+        var handler = CreateHandler(skillRepository: StubSkillRepo(
+            new(Guid.NewGuid(), "C#", SkillCategory.Language, [], null, false, null, Maturity.Fluent),
+            new(Guid.NewGuid(), "Swedish", SkillCategory.SpokenLanguage, [], null, false, null, Maturity.Teaching)));
+
+        var result = await handler.GetSkillsAsync(CancellationToken.None);
+
+        Assert.Equal(["C#"], result.Value!.Select(s => s.Name));
+    }
+
+    [Fact]
+    public async Task GetMeAsync_carries_the_spoken_languages_with_their_level()
+    {
+        var group = Guid.NewGuid();
+        var myInfoRepository = Substitute.For<IMyInfoRepository>();
+        myInfoRepository.GetAsync(Arg.Any<CancellationToken>()).Returns(new OwnerInfo(
+            Guid.NewGuid(), "Daniel Broström", null, null, null, null, null, null, null, null));
+        var handler = CreateHandler(myInfoRepository: myInfoRepository, skillRepository: StubSkillRepo(
+            new(group, "Spoken Languages", SkillCategory.SpokenLanguage, [], null, false, new DateOnly(1996, 5, 1), Maturity.Teaching),
+            new(Guid.NewGuid(), "English", SkillCategory.SpokenLanguage, [], group, false, new DateOnly(2003, 8, 1), Maturity.Fluent),
+            new(Guid.NewGuid(), "Swedish", SkillCategory.SpokenLanguage, [], group, false, new DateOnly(1996, 5, 1), Maturity.Teaching)));
+
+        var result = await handler.GetMeAsync(CancellationToken.None);
+
+        var languages = Assert.IsType<Ok<Dtos.MyInfo>>(result.Result).Value!.Languages;
+        Assert.Equal([("Swedish", "Native"), ("English", "Fluent")], languages.Select(l => (l.Name, l.Level)));
+    }
+
+    [Fact]
     public async Task A_projects_skills_keep_unlisted_skills()
     {
         var cobol = new CareerSkillDto(Guid.NewGuid(), "Cobol", SkillCategory.Language, [], null, false, null, Maturity.Aware, Prominence.Unlisted);

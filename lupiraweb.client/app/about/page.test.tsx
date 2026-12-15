@@ -49,6 +49,10 @@ describe("AboutPage", () => {
         bio: "Writes programs.",
         location: "Stockholm, Sweden",
         githubUrl: "https://github.com/ada",
+        languages: [
+          { name: "Swedish", level: "Native" },
+          { name: "English", level: "Fluent" },
+        ],
       })
     );
     vi.mocked(getEngagements).mockReset().mockResolvedValue(
@@ -112,6 +116,24 @@ describe("AboutPage", () => {
       "/work/lab",
     ]);
     expect(within(built).queryByText("Day job")).not.toBeInTheDocument();
+  });
+
+  it("lists the spoken languages with their level", async () => {
+    render(await AboutPage());
+
+    const languages = screen.getByRole("region", { name: "Languages" });
+    expect(within(languages).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "Swedish Native",
+      "English Fluent",
+    ]);
+  });
+
+  it("leaves the languages card out when there are none", async () => {
+    vi.mocked(getMyInfo).mockResolvedValue(ok({ id: "1", fullName: "Ada Lovelace", languages: [] }));
+
+    render(await AboutPage());
+
+    expect(screen.queryByRole("region", { name: "Languages" })).not.toBeInTheDocument();
   });
 
   it("keeps a small memorial for Kokos linking to the gallery", async () => {

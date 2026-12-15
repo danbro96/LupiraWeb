@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import Chip from "@/src/components/Chip";
 import Link from "@/src/components/Link";
-import Monogram from "@/src/components/Monogram";
+import OrgGlyph from "@/src/components/OrgGlyph";
 import PageHeader from "@/src/components/PageHeader";
 import Sheet from "@/src/components/Sheet";
 import SkillBadge from "@/src/components/SkillBadge";
@@ -54,7 +54,7 @@ function EngagementEntry({ engagement: e }: { engagement: Engagement }) {
   return (
     <article aria-labelledby={headingId} className={`${card} space-y-3 p-5`}>
       <div className="flex flex-wrap items-center gap-3">
-        <Monogram name={e.institution} />
+        <OrgGlyph />
         <h3 id={headingId} className="text-xl font-semibold text-fg">
           {e.institution}
         </h3>
@@ -87,7 +87,7 @@ function StudyEntry({ engagement: e }: { engagement: Engagement }) {
   return (
     <article aria-labelledby={headingId} className="space-y-2 rounded-2xl border border-line bg-surface/60 p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Monogram name={e.institution} study small />
+        <OrgGlyph study small />
         <h3 id={headingId} className="font-semibold text-fg">
           {e.institution}
         </h3>

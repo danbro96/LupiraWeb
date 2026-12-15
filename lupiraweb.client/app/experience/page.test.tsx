@@ -91,6 +91,14 @@ describe("ExperiencePage", () => {
     ]);
   });
 
+  it("marks each entry with a briefcase for work or a graduation cap for study, not initials", async () => {
+    render(await ExperiencePage());
+
+    const glyph = (name: string) => screen.getByRole("article", { name }).querySelector("svg[data-glyph]")?.getAttribute("data-glyph");
+    expect([glyph("Strivo AB"), glyph("Firefly AB"), glyph("KTH")]).toEqual(["work", "work", "study"]);
+    expect(within(screen.getByRole("article", { name: "Strivo AB" })).queryByText("S")).not.toBeInTheDocument();
+  });
+
   it("marks a study and shows it without projects or skills chrome", async () => {
     render(await ExperiencePage());
 

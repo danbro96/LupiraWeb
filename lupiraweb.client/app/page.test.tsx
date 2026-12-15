@@ -15,7 +15,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
-const ada = { status: 200 as const, data: { id: "1", fullName: "Ada Lovelace", email: "a@example.com" }, headers: new Headers() };
+const ada = { status: 200 as const, data: { id: "1", fullName: "Ada Lovelace", email: "a@example.com", languages: [] }, headers: new Headers() };
 
 describe("LandingPage", () => {
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe("LandingPage", () => {
   it("greets with the profile name", async () => {
     vi.mocked(getMyInfo).mockResolvedValue({
       status: 200,
-      data: { id: "1", fullName: "Ada Lovelace", email: "a@example.com" },
+      data: { id: "1", fullName: "Ada Lovelace", email: "a@example.com", languages: [] },
       headers: new Headers(),
     });
 

@@ -178,6 +178,28 @@ public class SkillsHandlerTests
     }
 
     [Fact]
+    public async Task List_leaves_out_spoken_languages()
+    {
+        var swedish = new CareerSkillDto(Guid.NewGuid(), "Swedish", SkillCategory.SpokenLanguage, [], null, false, null, Maturity.Teaching);
+
+        var skills = await ListAsync([React, swedish]);
+
+        Assert.Equal(["React"], skills.Select(s => s.Name));
+    }
+
+    [Fact]
+    public async Task Get_has_no_page_for_a_spoken_language()
+    {
+        var client = Substitute.For<ICareerApiClient>();
+        client.GetSkillsAsync(Arg.Any<CancellationToken>()).Returns(
+            [new CareerSkillDto(Guid.NewGuid(), "Swedish", SkillCategory.SpokenLanguage, [], null, false, null, Maturity.Teaching)]);
+
+        var result = await new SkillsHandler(client).GetAsync("swedish", CancellationToken.None);
+
+        Assert.IsType<NotFound>(result.Result);
+    }
+
+    [Fact]
     public async Task List_counts_only_listed_projects()
     {
         var skills = await ListAsync([React], Portal(null), Portal(null) with { Prominence = Prominence.Unlisted });

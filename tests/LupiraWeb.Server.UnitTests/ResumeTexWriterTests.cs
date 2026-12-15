@@ -162,8 +162,25 @@ public class ResumeTexWriterTests
     {
         var tex = Write(skills: [Skill("Python", Maturity.Expert, category: SkillCategory.Language)]);
 
-        Assert.Contains(@"\skillsection{Languages}", tex);
+        Assert.Contains(@"\skillsection{Programming languages}", tex);
         Assert.Contains(@"\skill{Python}{4}", tex);
+    }
+
+    [Fact]
+    public void Spoken_languages_are_a_section_of_their_own_with_the_level_in_words()
+    {
+        var group = Guid.NewGuid();
+        var tex = Write(skills:
+        [
+            Skill("Spoken Languages", Maturity.Teaching, id: group, category: SkillCategory.SpokenLanguage),
+            Skill("English", Maturity.Fluent, group, category: SkillCategory.SpokenLanguage) with { FirstLearnedOn = new DateOnly(2003, 8, 1) },
+            Skill("Swedish", Maturity.Teaching, group, category: SkillCategory.SpokenLanguage) with { FirstLearnedOn = new DateOnly(1996, 5, 1) },
+        ]);
+
+        Assert.Contains(@"\section{Languages}", tex);
+        Assert.Contains(@"\simpleskill{Swedish (native), English (fluent)}", tex);
+        Assert.DoesNotContain(@"\skill{Swedish}", tex);
+        Assert.DoesNotContain(@"\skillsection{Spoken Languages}", tex);
     }
 
     [Fact]

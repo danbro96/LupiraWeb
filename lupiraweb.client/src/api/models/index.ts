@@ -45,6 +45,7 @@ export * from './skillEngagementDto';
 export * from './skillItemDto';
 export * from './skillProjectDto';
 export * from './skillRefDto';
+export * from './spokenLanguageDto';
 export * from './synthesizeRequest';
 export * from './titleEpochDto';
 export * from './voice';

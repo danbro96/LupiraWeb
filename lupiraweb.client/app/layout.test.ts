@@ -14,7 +14,7 @@ describe("site metadata", () => {
     vi.mocked(getMyInfo).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: { id: "1", fullName: "Ada Lovelace" },
+      data: { id: "1", fullName: "Ada Lovelace", languages: [] },
     });
 
     const metadata = await generateMetadata();

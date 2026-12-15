@@ -16,4 +16,5 @@ export const SkillCategory = {
   Method: 'Method',
   Domain: 'Domain',
   Other: 'Other',
+  SpokenLanguage: 'SpokenLanguage',
 } as const;

@@ -33,6 +33,7 @@ const kindLabels: Record<SkillCategory, string> = {
   Method: "Methods",
   Domain: "Domains",
   Other: OTHER,
+  SpokenLanguage: "Spoken languages",
 };
 
 const pick = <T extends string>(options: Record<T, string>, value: string, fallback: T): T =>

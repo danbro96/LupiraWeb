@@ -14,8 +14,9 @@ public sealed class MyInfo
     public string? GithubUrl { get; set; }
     public string? LinkedInUrl { get; set; }
     public string? WebsiteUrl { get; set; }
+    public required IReadOnlyList<SpokenLanguageDto> Languages { get; set; }
 
-    public static MyInfo From(OwnerInfo o) => new()
+    public static MyInfo From(OwnerInfo o, IReadOnlyList<SpokenLanguageDto> languages) => new()
     {
         Id = o.Id,
         FullName = o.FullName,
@@ -27,5 +28,6 @@ public sealed class MyInfo
         GithubUrl = o.GithubUrl,
         LinkedInUrl = o.LinkedInUrl,
         WebsiteUrl = o.WebsiteUrl,
+        Languages = languages,
     };
 }

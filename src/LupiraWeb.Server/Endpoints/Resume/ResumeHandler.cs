@@ -1,6 +1,7 @@
 using LupiraWeb.Server.Contracts;
 using LupiraWeb.Server.Data.Repositories;
 using LupiraWeb.Server.Endpoints.Resume.Dtos;
+using LupiraWeb.Server.Integration.CareerApi;
 using LupiraWeb.Server.Integration.CareerApi.Dtos;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -17,7 +18,11 @@ internal class ResumeHandler(
         var owner = await myInfoRepository.GetAsync(ct);
         if (owner is null)
             return TypedResults.NotFound();
-        return TypedResults.Ok(MyInfo.From(owner));
+
+        var languages = SpokenLanguages.From(await skillRepository.ListAsync(ct))
+            .Select(l => new SpokenLanguageDto { Name = l.Name, Level = SpokenLanguageLevel.Label(l.CurrentMaturity) })
+            .ToList();
+        return TypedResults.Ok(MyInfo.From(owner, languages));
     }
 
     public async Task<Ok<IReadOnlyList<Engagement>>> GetEngagementsAsync(CancellationToken ct)
@@ -64,7 +69,7 @@ internal class ResumeHandler(
     {
         var skills = await skillRepository.ListAsync(ct);
         return TypedResults.Ok<IReadOnlyList<Skill>>(skills
-            .Where(s => s.Prominence != Prominence.Unlisted)
+            .Where(s => s.Prominence != Prominence.Unlisted && !SpokenLanguages.Is(s))
             .Select(Skill.From)
             .ToList());
     }

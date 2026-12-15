@@ -29,6 +29,17 @@ public class SkillsEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
     }
 
     [Fact]
+    public async Task Spoken_languages_have_no_skill_entry_or_page()
+    {
+        var client = _factory.CreateClient();
+
+        var skills = await client.GetFromJsonAsync<List<SkillItemDto>>("/api/skills", TestJson.Options);
+
+        Assert.DoesNotContain(skills!, s => s.Slug == "swedish");
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/skills/swedish")).StatusCode);
+    }
+
+    [Fact]
     public async Task GetSkill_by_slug_returns_history_and_where_it_was_used()
     {
         var client = _factory.CreateClient();
