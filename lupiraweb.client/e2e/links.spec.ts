@@ -7,6 +7,7 @@ const pages = [
   "/skills",
   "/skills/stub-skill",
   "/work",
+  "/work/timeline",
   "/work/stub-work",
   "/demos",
   "/demos/chat",

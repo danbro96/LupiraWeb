@@ -7,6 +7,7 @@ const routes: { path: string; title: RegExp }[] = [
   { path: "/skills", title: /^Skills - Lupira$/ },
   { path: "/skills/stub-skill", title: /^Stub skill - Lupira$/ },
   { path: "/work", title: /^Work - Lupira$/ },
+  { path: "/work/timeline", title: /^Work timeline - Lupira$/ },
   { path: "/work/stub-work", title: /^Stub work - Lupira$/ },
   { path: "/demos", title: /^Demos - Lupira$/ },
   { path: "/kokos", title: /^Kokos - Lupira$/ },
@@ -36,11 +37,27 @@ test("unknown skill slug serves the not-found page", async ({ page }) => {
   expect(response?.status()).toBe(404);
 });
 
-test("about page lists the current role and links skills", async ({ page }) => {
+test("about page shows the hobbies, the current role and the Kokos memorial", async ({ page }) => {
   await page.goto("/about");
-  await expect(page.getByText("Stub role — Stub Org")).toBeVisible();
-  await page.getByRole("link", { name: "Stub skill" }).click();
+  await expect(page.getByRole("region", { name: "Hobbies" })).toBeVisible();
+  await expect(page.getByText("Stub role at Stub Org")).toBeVisible();
+  await page.getByRole("link", { name: /Photos/ }).click();
+  await expect(page).toHaveURL(/\/kokos$/);
+});
+
+test("experience page lists the current role and links skills", async ({ page }) => {
+  await page.goto("/experience");
+  const org = page.getByRole("article", { name: "Stub Org" });
+  await expect(org.getByText("Stub role")).toBeVisible();
+  await org.getByRole("link", { name: "Stub skill" }).click();
   await expect(page.getByText("Stub reason")).toBeVisible();
+});
+
+test("work timeline groups projects by year and links to the case study", async ({ page }) => {
+  await page.goto("/work/timeline");
+  await expect(page.getByRole("heading", { level: 2, name: "2024" })).toBeVisible();
+  await page.getByRole("link", { name: /Stub work/ }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Problem" })).toBeVisible();
 });
 
 test("work page links to the case study", async ({ page }) => {
@@ -62,7 +79,7 @@ test("landing page greets with the profile from the backend", async ({
   await expect(
     page.getByRole("heading", { name: "Hi, I'm Stub Person" })
   ).toBeVisible();
-  await expect(page.getByText("Stub tagline")).toBeVisible();
+  await expect(page.getByText("Stub bio.")).toBeVisible();
   await expect(
     page.getByRole("contentinfo").getByRole("link", { name: "+46 70 000 00 00" })
   ).toHaveAttribute("href", "tel:+46700000000");

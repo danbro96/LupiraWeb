@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import PageHeader from "@/src/components/PageHeader";
 import Sheet from "@/src/components/Sheet";
+import WorkViewSwitch from "@/src/components/WorkViewSwitch";
 import WorkExplorer from "@/src/components/WorkExplorer";
 import { listWork } from "@/src/api/lupiraWebServerApi";
 import type { WorkItemDto } from "@/src/api/models";
@@ -26,7 +27,9 @@ export default async function WorkPage({ searchParams }: Props) {
 
   return (
     <>
-      <PageHeader title="Work" meta={items.length > 0 && <span className="tabular-nums">{items.length} projects</span>} />
+      <PageHeader title="Work" meta={items.length > 0 && <span className="tabular-nums">{items.length} projects</span>}>
+        <WorkViewSwitch view="grid" gridHref="/work" timelineHref="/work/timeline" />
+      </PageHeader>
 
       <Sheet>
         {items.length === 0 ? (

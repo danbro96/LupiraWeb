@@ -41,6 +41,15 @@ describe("WorkPage", () => {
     expect(screen.getByRole("checkbox", { name: /^Active/ })).toBeChecked();
   });
 
+  it("offers the timeline view", async () => {
+    vi.mocked(listWork).mockResolvedValue({ status: 200, headers: new Headers(), data: [item({})] });
+
+    render(await WorkPage({ searchParams: Promise.resolve({}) }));
+
+    expect(screen.getByRole("link", { name: "Timeline" })).toHaveAttribute("href", "/work/timeline");
+    expect(screen.getByRole("link", { name: "Grid" })).toHaveAttribute("aria-current", "page");
+  });
+
   it("shows an empty state when the backend fails", async () => {
     vi.mocked(listWork).mockRejectedValue(new Error("502 Bad Gateway for /api/work"));
 

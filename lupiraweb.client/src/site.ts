@@ -8,6 +8,5 @@ export const siteSections = [
   { href: "/experience", label: "Experience" },
   { href: "/skills", label: "Skills" },
   { href: "/work", label: "Work" },
-  { href: "/kokos", label: "Kokos" },
   { href: "/demos", label: "Demos" },
 ];

@@ -10,6 +10,7 @@ const staticPages = [
   "https://www.lupira.com/experience",
   "https://www.lupira.com/skills",
   "https://www.lupira.com/work",
+  "https://www.lupira.com/work/timeline",
   "https://www.lupira.com/demos",
   "https://www.lupira.com/demos/chat",
   "https://www.lupira.com/demos/text-to-speech",

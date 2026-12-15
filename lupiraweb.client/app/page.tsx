@@ -39,8 +39,6 @@ const figurePlaces = ["lg:left-0 lg:top-10", "lg:right-0 lg:top-10", "lg:right-0
 
 const sectionHeading = "text-3xl font-bold tracking-[-0.03em] text-fg";
 
-const kokos = [1, 2, 3, 4].map((n) => `/kokos/kokos_${n}.jpg`);
-
 export default async function LandingPage() {
   const [me, work, skills, engagements] = await Promise.all([
     loadProfile(),
@@ -58,11 +56,7 @@ export default async function LandingPage() {
         <h1 className="text-5xl font-bold tracking-[-0.05em] text-fg sm:text-7xl">
           {me?.fullName ? `Hi, I'm ${me.fullName}` : "Welcome"}
         </h1>
-        {(me?.tagline || me?.bio) && (
-          <p className="mx-auto max-w-xl text-lg leading-relaxed text-fg-muted">
-            {me.tagline && <strong className="font-semibold text-fg">{me.tagline}</strong>} {me.bio}
-          </p>
-        )}
+        {me?.bio && <p className="mx-auto max-w-xl text-lg leading-relaxed text-fg-muted">{me.bio}</p>}
       </section>
 
       <div className="relative mt-10 flex flex-col items-center gap-5 lg:block lg:py-4">
@@ -114,19 +108,6 @@ export default async function LandingPage() {
             </ul>
           </section>
         )}
-
-        <section aria-labelledby="kokos" className="space-y-5">
-          <h2 id="kokos" className={sectionHeading}>
-            Kokos
-          </h2>
-          <NextLink href="/kokos" aria-labelledby="kokos" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {kokos.map((src) => (
-              <span key={src} className="relative block aspect-[4/3] overflow-hidden rounded-2xl">
-                <Image src={src} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover transition-opacity hover:opacity-80" />
-              </span>
-            ))}
-          </NextLink>
-        </section>
 
         {me && (
           <section aria-labelledby="contact" className="space-y-5">

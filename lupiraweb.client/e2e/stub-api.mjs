@@ -112,6 +112,14 @@ const routes = {
       start: "2024-01-01",
       prominence: "Standard",
       skills: [],
+      thumbnail: {
+        url: `data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='16' height='9'/>")}`,
+        mimeType: "image/svg+xml",
+        altText: "Stub tool thumbnail",
+        width: 1600,
+        height: 900,
+        role: "Thumbnail",
+      },
     },
   ]),
   "/api/work/stub-work": json({

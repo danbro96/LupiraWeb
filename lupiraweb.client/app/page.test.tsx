@@ -154,6 +154,18 @@ describe("LandingPage", () => {
     expect(screen.queryByRole("term")).not.toBeInTheDocument();
   });
 
+  it("introduces with the bio, not the résumé tagline", async () => {
+    vi.mocked(getMyInfo).mockResolvedValue({
+      ...ada,
+      data: { ...ada.data, tagline: "Energetic and curious.", bio: "I love tinkering with code." },
+    });
+
+    render(await LandingPage());
+
+    expect(screen.getByText("I love tinkering with code.")).toBeInTheDocument();
+    expect(screen.queryByText("Energetic and curious.")).not.toBeInTheDocument();
+  });
+
   it("shows the portrait next to the greeting", async () => {
     vi.mocked(getMyInfo).mockResolvedValue(ada);
 
@@ -170,14 +182,11 @@ describe("LandingPage", () => {
     expect(screen.queryByRole("img", { name: "Ada Lovelace" })).not.toBeInTheDocument();
   });
 
-  it("links a strip of Kokos photos to the gallery", async () => {
+  it("has no Kokos section", async () => {
     vi.mocked(getMyInfo).mockRejectedValue(new Error("down"));
 
     render(await LandingPage());
 
-    const kokos = screen.getByRole("region", { name: "Kokos" });
-    const link = within(kokos).getByRole("link", { name: "Kokos" });
-    expect(link).toHaveAttribute("href", "/kokos");
-    expect(link.querySelectorAll("img")).toHaveLength(4);
+    expect(screen.queryByRole("region", { name: "Kokos" })).not.toBeInTheDocument();
   });
 });

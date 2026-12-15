@@ -9,6 +9,7 @@ const paths = [
   "/experience",
   "/skills",
   "/work",
+  "/work/timeline",
   "/demos",
   "/demos/chat",
   "/demos/text-to-speech",
