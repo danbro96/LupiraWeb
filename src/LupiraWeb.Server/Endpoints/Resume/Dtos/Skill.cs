@@ -10,7 +10,7 @@ public sealed class Skill
     public required string Name { get; set; }
     public required string Slug { get; set; }
     public required SkillCategory Category { get; set; }
-    public Guid? ParentSkillId { get; set; }
+    public required Guid? ParentSkillId { get; set; }
     public required Maturity Maturity { get; set; }
     public required Prominence Prominence { get; set; }
 

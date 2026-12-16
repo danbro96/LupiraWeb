@@ -7,17 +7,19 @@
 import type { Maturity } from './maturity';
 import type { Prominence } from './prominence';
 import type { SkillCategory } from './skillCategory';
+import type { SkillUsageDto } from './skillUsageDto';
 
 export interface SkillItemDto {
   name: string;
   slug: string;
   /** @nullable */
-  parentSlug?: string | null;
+  parentSlug: string | null;
   category: SkillCategory;
   maturity: Maturity;
   aliases: string[];
   /** @nullable */
-  since?: string | null;
+  since: string | null;
   projectCount: number;
   prominence: Prominence;
+  usage: SkillUsageDto;
 }

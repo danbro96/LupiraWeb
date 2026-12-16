@@ -4,8 +4,12 @@
  * LupiraWeb.Server | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { Intensity } from './intensity';
 
 export interface SkillProjectDto {
   title: string;
   slug: string;
+  intensity: Intensity;
+  /** @nullable */
+  hours: number | null;
 }

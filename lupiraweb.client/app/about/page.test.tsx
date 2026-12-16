@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { getEngagements, getMyInfo, listWork } from "@/src/api/lupiraWebServerApi";
-import type { Engagement, WorkItemDto } from "@/src/api/models";
+import type { WorkItemDto } from "@/src/api/models";
+import { engagement, myInfo, titleEpoch, workItem, workMedia } from "@/src/testing/dtos";
 import AboutPage from "./page";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({
@@ -12,35 +13,15 @@ vi.mock("@/src/api/lupiraWebServerApi", () => ({
 
 const ok = <T,>(data: T) => ({ status: 200 as const, headers: new Headers(), data });
 
-const engagement = (over: Partial<Engagement>): Engagement => ({
-  id: "e",
-  kind: "Employment",
-  institution: "Org",
-  titles: [],
-  start: "2020-01-01",
-  skills: [],
-  projects: [],
-  ...over,
-});
+const thumb = workMedia({ url: "/t.png", mimeType: "image/png", altText: "Thumbnail", role: "Thumbnail" });
 
-const thumb = { url: "/t.png", mimeType: "image/png", altText: "Thumbnail", role: "Thumbnail" } as const;
-
-const work = (over: Partial<WorkItemDto>): WorkItemDto => ({
-  slug: "w",
-  title: "W",
-  kind: "Personal",
-  status: "Shipped",
-  prominence: "Standard",
-  skills: [],
-  thumbnail: thumb,
-  start: "2020-01-01",
-  ...over,
-});
+const work = (over: Partial<WorkItemDto>): WorkItemDto =>
+  workItem({ slug: "w", title: "W", kind: "Personal", thumbnail: thumb, start: "2020-01-01", ...over });
 
 describe("AboutPage", () => {
   beforeEach(() => {
     vi.mocked(getMyInfo).mockReset().mockResolvedValue(
-      ok({
+      ok(myInfo({
         id: "1",
         fullName: "Ada Lovelace",
         email: "ada@example.com",
@@ -53,7 +34,7 @@ describe("AboutPage", () => {
           { name: "Swedish", level: "Native" },
           { name: "English", level: "Fluent" },
         ],
-      })
+      }))
     );
     vi.mocked(getEngagements).mockReset().mockResolvedValue(
       ok([
@@ -63,8 +44,8 @@ describe("AboutPage", () => {
           institution: "Babbage & Co",
           start: "2023-02-01",
           titles: [
-            { titleId: "1", text: "Trainee", from: "2023-02-01", to: "2023-12-31" },
-            { titleId: "2", text: "Engineer", from: "2024-01-01" },
+            titleEpoch({ titleId: "1", text: "Trainee", from: "2023-02-01", to: "2023-12-31" }),
+            titleEpoch({ titleId: "2", text: "Engineer", from: "2024-01-01" }),
           ],
         }),
       ])
@@ -129,7 +110,7 @@ describe("AboutPage", () => {
   });
 
   it("leaves the languages card out when there are none", async () => {
-    vi.mocked(getMyInfo).mockResolvedValue(ok({ id: "1", fullName: "Ada Lovelace", languages: [] }));
+    vi.mocked(getMyInfo).mockResolvedValue(ok(myInfo({ id: "1", fullName: "Ada Lovelace" })));
 
     render(await AboutPage());
 

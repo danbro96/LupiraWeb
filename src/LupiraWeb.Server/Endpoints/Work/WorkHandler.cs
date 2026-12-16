@@ -37,7 +37,7 @@ public class WorkHandler(
                 End = p.End,
                 OrganizationName = OrganizationOf(p, organizations),
                 Prominence = p.Prominence,
-                Skills = p.SkillIds.Where(skillRefs.ContainsKey).Select(id => skillRefs[id]).ToList(),
+                Skills = MostCentralFirst(p).Where(l => skillRefs.ContainsKey(l.SkillId)).Select(l => skillRefs[l.SkillId]).ToList(),
                 Thumbnail = projectMedia
                     .Where(m => m.MimeType.StartsWith("image/", StringComparison.Ordinal))
                     .OrderBy(m => m.Role switch { MediaRole.Thumbnail => 0, MediaRole.Hero => 1, _ => 2 })
@@ -72,7 +72,11 @@ public class WorkHandler(
             Start = p.Start,
             End = p.End,
             OrganizationName = OrganizationOf(p, organizations),
-            Skills = p.SkillIds.Where(skillNames.ContainsKey).Select(id => skillNames[id]).ToList(),
+            Hours = p.Hours,
+            Skills = MostCentralFirst(p)
+                .Where(l => skillNames.ContainsKey(l.SkillId))
+                .Select(l => new WorkSkillDto { Name = skillNames[l.SkillId], Slug = SkillSlug.From(skillNames[l.SkillId]), Intensity = l.Intensity })
+                .ToList(),
             Media = MediaOf(p, media)
                 .Where(m => m.Role != MediaRole.Thumbnail)
                 .OrderBy(m => m.Role == MediaRole.Hero ? 0 : 1)
@@ -83,6 +87,9 @@ public class WorkHandler(
                 .ToList(),
         });
     }
+
+    private static IEnumerable<CareerSkillLinkDto> MostCentralFirst(CareerProjectDto p) =>
+        p.Skills.OrderByDescending(l => l.Intensity);
 
     private async Task<Dictionary<Guid, string?>> OrganizationNamesAsync(CancellationToken ct) =>
         (await engagements.ListAsync(ct)).ToDictionary(e => e.Id, e => e.OrganizationName);

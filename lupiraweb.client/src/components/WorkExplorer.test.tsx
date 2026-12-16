@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { WorkItemDto } from "@/src/api/models";
+import { workItem } from "@/src/testing/dtos";
 import { emptyFilters, type WorkFilters } from "@/src/workFilters";
 import WorkExplorer from "./WorkExplorer";
 
@@ -9,7 +10,7 @@ const kicad = { name: "KiCad", slug: "kicad" };
 const plc = { name: "Beckhoff PLC", slug: "beckhoff-plc" };
 
 const items: WorkItemDto[] = [
-  {
+  workItem({
     slug: "conveyor",
     title: "Print-extraction conveyor",
     kind: "Professional",
@@ -17,28 +18,24 @@ const items: WorkItemDto[] = [
     start: "2019-05-01",
     end: "2021-06-30",
     organizationName: "RapAdd MFG AB",
-    prominence: "Standard",
     skills: [plc, kicad],
-  },
-  {
+  }),
+  workItem({
     slug: "forge",
     title: "Induction forge",
     kind: "Personal",
     status: "Active",
     start: "2025-02-01",
-    prominence: "Standard",
     skills: [kicad],
-  },
-  {
+  }),
+  workItem({
     slug: "portal",
     title: "Customer portal",
     kind: "Professional",
     status: "Active",
     start: "2024-03-01",
     organizationName: "Strivo AB",
-    prominence: "Standard",
-    skills: [],
-  },
+  }),
 ];
 
 const renderExplorer = (initial: Partial<WorkFilters> = {}) =>

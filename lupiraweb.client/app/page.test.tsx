@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { getEngagements, getMyInfo, listSkills, listWork } from "@/src/api/lupiraWebServerApi";
+import { engagement, myInfo, skillUsage, workItem } from "@/src/testing/dtos";
 import LandingPage from "./page";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({
@@ -15,7 +16,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
-const ada = { status: 200 as const, data: { id: "1", fullName: "Ada Lovelace", email: "a@example.com", languages: [] }, headers: new Headers() };
+const ada = { status: 200 as const, data: myInfo({ id: "1", fullName: "Ada Lovelace", email: "a@example.com" }), headers: new Headers() };
 
 describe("LandingPage", () => {
   beforeEach(() => {
@@ -29,7 +30,7 @@ describe("LandingPage", () => {
   it("greets with the profile name", async () => {
     vi.mocked(getMyInfo).mockResolvedValue({
       status: 200,
-      data: { id: "1", fullName: "Ada Lovelace", email: "a@example.com", languages: [] },
+      data: myInfo({ id: "1", fullName: "Ada Lovelace", email: "a@example.com" }),
       headers: new Headers(),
     });
 
@@ -65,7 +66,7 @@ describe("LandingPage", () => {
         ["b", "2026-01-01"],
         ["c", "2024-01-01"],
         ["d", "2025-01-01"],
-      ].map(([slug, start]) => ({ slug, title: `Work ${slug}`, start, kind: "Professional" as const, status: "Shipped" as const, prominence: "Standard" as const, skills: [] })),
+      ].map(([slug, start]) => workItem({ slug, title: `Work ${slug}`, start })),
     });
 
     render(await LandingPage());
@@ -92,7 +93,7 @@ describe("LandingPage", () => {
           ["c", "2024-01-01", "Standard"],
           ["d", "2025-01-01", "Featured"],
         ] as const
-      ).map(([slug, start, prominence]) => ({ slug, title: `Work ${slug}`, start, kind: "Professional" as const, status: "Shipped" as const, prominence, skills: [] })),
+      ).map(([slug, start, prominence]) => workItem({ slug, title: `Work ${slug}`, start, prominence })),
     });
 
     render(await LandingPage());
@@ -119,23 +120,23 @@ describe("LandingPage", () => {
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: ["a", "b", "c", "d"].map((slug) => ({ slug, title: `Work ${slug}`, kind: "Professional" as const, status: "Shipped" as const, prominence: "Standard" as const, skills: [] })),
+      data: ["a", "b", "c", "d"].map((slug) => workItem({ slug, title: `Work ${slug}` })),
     });
     vi.mocked(listSkills).mockResolvedValue({
       status: 200,
       headers: new Headers(),
       data: [
-        { name: "Software", slug: "software", category: "Domain", maturity: "Expert", aliases: [], projectCount: 0, prominence: "Standard" },
-        { name: "C#", slug: "csharp", parentSlug: "software", category: "Language", maturity: "Expert", aliases: [], projectCount: 1, prominence: "Standard" },
-        { name: "Welding", slug: "welding", category: "Other", maturity: "Fluent", aliases: [], projectCount: 0, prominence: "Standard" },
+        { name: "Software", slug: "software", parentSlug: null, category: "Domain", maturity: "Expert", aliases: [], since: null, projectCount: 0, prominence: "Standard", usage: skillUsage() },
+        { name: "C#", slug: "csharp", parentSlug: "software", category: "Language", maturity: "Expert", aliases: [], since: null, projectCount: 1, prominence: "Standard", usage: skillUsage() },
+        { name: "Welding", slug: "welding", parentSlug: null, category: "Other", maturity: "Fluent", aliases: [], since: null, projectCount: 0, prominence: "Standard", usage: skillUsage() },
       ],
     });
     vi.mocked(getEngagements).mockResolvedValue({
       status: 200,
       headers: new Headers(),
       data: [
-        { id: "b", kind: "Employment", institution: "Strivo", titles: [], start: "2024-09-02", skills: [], projects: [] },
-        { id: "a", kind: "Study", institution: "Nacka", titles: [], start: "2012-08-01", end: "2015-06-03", skills: [], projects: [] },
+        engagement({ id: "b", institution: "Strivo", start: "2024-09-02" }),
+        engagement({ id: "a", kind: "Study", institution: "Nacka", start: "2012-08-01", end: "2015-06-03" }),
       ],
     });
 

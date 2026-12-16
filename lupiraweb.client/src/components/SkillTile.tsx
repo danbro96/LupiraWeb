@@ -14,9 +14,10 @@ export type SkillTileProps = {
   maturity: Maturity;
   href?: string;
   count?: number;
+  hours?: string;
 };
 
-export default function SkillTile({ name, maturity, href, count }: SkillTileProps): React.ReactElement {
+export default function SkillTile({ name, maturity, href, count, hours }: SkillTileProps): React.ReactElement {
   const className = `inline-block rounded-lg px-3 py-1.5 text-sm ${maturityTones[maturity]}`;
   const label = (
     <>
@@ -27,6 +28,12 @@ export default function SkillTile({ name, maturity, href, count }: SkillTileProp
           <span className="ml-1 tabular-nums text-[11px]">
             {count} <span className="sr-only">{count === 1 ? "project" : "projects"}</span>
           </span>
+        </>
+      )}
+      {hours !== undefined && (
+        <>
+          {" "}
+          <span className="ml-1 tabular-nums text-[11px]">{hours}</span>
         </>
       )}
     </>

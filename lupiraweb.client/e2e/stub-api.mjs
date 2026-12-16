@@ -16,7 +16,9 @@ const stubSkill = {
   prominence: "Standard",
 };
 
-const skillDetail = (skill) => ({ ...skill, children: [], trajectory: [], projects: [], engagements: [], usedWith: [] });
+const noUsage = { hoursComplete: false, coreProjects: 0, current: false };
+
+const skillDetail = (skill) => ({ ...skill, children: [], trajectory: [], projects: [], engagements: [], usedWith: [], usage: noUsage });
 
 const stubArea = { name: "Stub area", slug: "stub-area", category: "Domain", maturity: "Expert", prominence: "Standard" };
 const stubTool = { name: "Stub tool", slug: "stub-tool", category: "Tool", maturity: "Working", prominence: "Standard" };
@@ -70,14 +72,15 @@ const routes = {
     ...stubSkill,
     children: [],
     trajectory: [{ occurredOn: "2020-01-01", maturity: "Fluent", reason: "Stub reason" }],
-    projects: [{ title: "Stub work", slug: "stub-work" }],
-    engagements: [{ institution: "Stub Org", title: "Stub role", kind: "Employment" }],
+    projects: [{ title: "Stub work", slug: "stub-work", intensity: "Core", hours: 120 }],
+    engagements: [{ institution: "Stub Org", title: "Stub role", kind: "Employment", intensity: "Regular" }],
     usedWith: [{ name: "Stub tool", slug: "stub-tool" }],
+    usage: { hours: 120, hoursComplete: true, coreProjects: 1, firstUsed: "2020-01-01", lastUsed: "2026-12-16", current: true },
   }),
   "/api/skills": json([
-    { ...stubArea, aliases: [], since: "2010-01-01", projectCount: 0 },
-    { ...stubSkill, parentSlug: "stub-area", aliases: ["Stub alias"], since: "2020-01-01", projectCount: 1 },
-    { ...stubTool, parentSlug: "stub-area", aliases: [], since: "2022-01-01", projectCount: 0 },
+    { ...stubArea, aliases: [], since: "2010-01-01", projectCount: 0, usage: noUsage },
+    { ...stubSkill, parentSlug: "stub-area", aliases: ["Stub alias"], since: "2020-01-01", projectCount: 1, usage: { hours: 120, hoursComplete: true, coreProjects: 1, firstUsed: "2020-01-01", lastUsed: "2026-12-16", current: true } },
+    { ...stubTool, parentSlug: "stub-area", aliases: [], since: "2022-01-01", projectCount: 0, usage: noUsage },
   ]),
   "/api/skills/stub-area": json(skillDetail(stubArea)),
   "/api/skills/stub-tool": json(skillDetail(stubTool)),
@@ -131,7 +134,8 @@ const routes = {
     start: "2020-01-01",
     organizationName: "Stub Org",
     narrative: "## Problem\n\nStub narrative.",
-    skills: ["Stub skill"],
+    hours: 300,
+    skills: [{ name: "Stub skill", slug: "stub-skill", intensity: "Core" }],
     media: [],
     links: [],
   }),

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { getMyInfo } from "@/src/api/lupiraWebServerApi";
+import { myInfo } from "@/src/testing/dtos";
 import Footer from "./Footer";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({ getMyInfo: vi.fn() }));
@@ -15,7 +16,7 @@ describe("Footer", () => {
     vi.mocked(getMyInfo).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: { id: "1", fullName: "Ada", email: "ada@example.com", phone: "+46 70 000 00 00", languages: [] },
+      data: myInfo({ id: "1", fullName: "Ada", email: "ada@example.com", phone: "+46 70 000 00 00" }),
     });
 
     render(await Footer());

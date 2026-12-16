@@ -6,7 +6,7 @@ export const skillGroupings = { area: "Area", maturity: "Maturity", kind: "Kind"
 
 export type SkillGrouping = keyof typeof skillGroupings;
 
-export const skillSorts = { strong: "Strongest first", used: "Most used", new: "Newest", az: "A–Z" } as const;
+export const skillSorts = { strong: "Strongest first", used: "Most used", hours: "Most hours", new: "Newest", az: "A–Z" } as const;
 
 export type SkillSort = keyof typeof skillSorts;
 
@@ -73,6 +73,7 @@ export function sortSkills(items: SkillItemDto[], sort: SkillSort): SkillItemDto
   const compare: Record<SkillSort, (a: SkillItemDto, b: SkillItemDto) => number> = {
     strong: featuredThenStrongest,
     used: (a, b) => b.projectCount - a.projectCount || byStrength(a, b),
+    hours: (a, b) => (b.usage.hours ?? 0) - (a.usage.hours ?? 0) || byStrength(a, b),
     new: (a, b) => (b.since ?? "").localeCompare(a.since ?? "") || a.name.localeCompare(b.name),
     az: (a, b) => a.name.localeCompare(b.name),
   };

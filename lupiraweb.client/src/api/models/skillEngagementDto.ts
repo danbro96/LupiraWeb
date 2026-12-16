@@ -5,10 +5,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { EngagementKind } from './engagementKind';
+import type { Intensity } from './intensity';
 
 export interface SkillEngagementDto {
   institution: string;
   /** @nullable */
-  title?: string | null;
+  title: string | null;
   kind: EngagementKind;
+  intensity: null | Intensity;
 }

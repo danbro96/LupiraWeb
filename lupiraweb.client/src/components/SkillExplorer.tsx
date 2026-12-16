@@ -16,6 +16,7 @@ import {
 import { replaceQuery } from "@/src/url";
 import Link from "./Link";
 import MaturityFilter from "./MaturityFilter";
+import { formatHours } from "@/src/hours";
 import SkillTile from "./SkillTile";
 import { buttonClass, card } from "./ui";
 
@@ -133,6 +134,7 @@ export default function SkillExplorer({ items, initial }: SkillExplorerProps): R
                       maturity={s.maturity}
                       href={`/skills/${s.slug}`}
                       count={filters.sort === "used" && s.projectCount > 0 ? s.projectCount : undefined}
+                      hours={filters.sort === "hours" && s.usage.hours ? formatHours(s.usage.hours) : undefined}
                     />
                   </li>
                 ))}

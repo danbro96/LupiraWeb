@@ -10,5 +10,5 @@ export interface TitleEpochDto {
   text: string;
   from: string;
   /** @nullable */
-  to?: string | null;
+  to: string | null;
 }

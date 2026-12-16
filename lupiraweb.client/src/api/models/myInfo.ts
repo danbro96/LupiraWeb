@@ -10,20 +10,20 @@ export interface MyInfo {
   id: string;
   fullName: string;
   /** @nullable */
-  email?: string | null;
+  email: string | null;
   /** @nullable */
-  phone?: string | null;
+  phone: string | null;
   /** @nullable */
-  tagline?: string | null;
+  tagline: string | null;
   /** @nullable */
-  bio?: string | null;
+  bio: string | null;
   /** @nullable */
-  location?: string | null;
+  location: string | null;
   /** @nullable */
-  githubUrl?: string | null;
+  githubUrl: string | null;
   /** @nullable */
-  linkedInUrl?: string | null;
+  linkedInUrl: string | null;
   /** @nullable */
-  websiteUrl?: string | null;
+  websiteUrl: string | null;
   languages: SpokenLanguageDto[];
 }

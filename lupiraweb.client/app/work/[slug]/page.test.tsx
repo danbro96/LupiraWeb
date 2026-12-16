@@ -3,6 +3,8 @@ import { render, screen, within } from "@testing-library/react";
 import { notFound } from "next/navigation";
 import { getWork } from "@/src/api/lupiraWebServerApi";
 import { ApiError } from "@/src/api/fetcher";
+import type { WorkDetailDto } from "@/src/api/models";
+import { workMedia } from "@/src/testing/dtos";
 import WorkDetailPage from "./page";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({ getWork: vi.fn() }));
@@ -11,6 +13,25 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_NOT_FOUND");
   }),
 }));
+
+const detail = (over: Partial<WorkDetailDto>): WorkDetailDto => ({
+  slug: "w",
+  title: "W",
+  description: null,
+  narrative: null,
+  outcome: null,
+  url: null,
+  kind: "Professional",
+  status: "Shipped",
+  start: null,
+  end: null,
+  organizationName: null,
+  hours: null,
+  skills: [],
+  media: [],
+  links: [],
+  ...over,
+});
 
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) });
 
@@ -23,7 +44,7 @@ describe("WorkDetailPage", () => {
     vi.mocked(getWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: {
+      data: detail({
         slug: "test-bench",
         title: "Test bench",
         kind: "Professional",
@@ -33,10 +54,14 @@ describe("WorkDetailPage", () => {
         end: "2021-06-30",
         narrative: "## Problem\n\nManual testing took **days**.",
         outcome: "Testing time cut to hours",
-        skills: ["C#", "PLC"],
-        media: [{ url: "https://s3.test/hero.png", mimeType: "image/png", altText: "The bench", role: "Hero", width: 1200, height: 800 }],
-        links: [{ kind: "Repo", title: "Source", url: "https://github.com/x/y" }],
-      },
+        hours: 300,
+        skills: [
+          { name: "PLC", slug: "plc", intensity: "Core" },
+          { name: "C#", slug: "csharp", intensity: "Touched" },
+        ],
+        media: [workMedia({ url: "https://s3.test/hero.png", mimeType: "image/png", altText: "The bench", role: "Hero", width: 1200, height: 800 })],
+        links: [{ kind: "Repo", title: "Source", url: "https://github.com/x/y", description: null }],
+      }),
     });
 
     render(await WorkDetailPage(params("test-bench")));
@@ -48,6 +73,12 @@ describe("WorkDetailPage", () => {
     expect(screen.getByRole("img", { name: "The bench" })).toHaveAttribute("src", "https://s3.test/hero.png");
     expect(screen.getByRole("link", { name: "Source" })).toHaveAttribute("href", "https://github.com/x/y");
     expect(screen.getByText("Testing time cut to hours")).toBeInTheDocument();
+    expect(screen.getByText("~300 h")).toBeInTheDocument();
+    const skills = within(screen.getByRole("region", { name: "Skills" })).getAllByRole("link");
+    expect(skills.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("data-intensity")])).toEqual([
+      ["PLC", "/skills/plc", "Core"],
+      ["C#", "/skills/csharp", "Touched"],
+    ]);
     expect(screen.getByText("PLC")).toBeInTheDocument();
   });
 
@@ -55,18 +86,18 @@ describe("WorkDetailPage", () => {
     vi.mocked(getWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: {
+      data: detail({
         slug: "printer",
         title: "Printer",
         kind: "Professional",
         status: "Shipped",
         skills: [],
         media: [
-          { url: "https://s3.test/hero.jpg", mimeType: "image/jpeg", altText: "The stack", role: "Hero" },
-          { url: "https://s3.test/cell.jpg", mimeType: "image/jpeg", altText: "Inside a cell", role: "Gallery" },
+          workMedia({ url: "https://s3.test/hero.jpg", mimeType: "image/jpeg", altText: "The stack", role: "Hero" }),
+          workMedia({ url: "https://s3.test/cell.jpg", mimeType: "image/jpeg", altText: "Inside a cell", role: "Gallery" }),
         ],
         links: [],
-      },
+      }),
     });
 
     render(await WorkDetailPage(params("printer")));
@@ -81,20 +112,20 @@ describe("WorkDetailPage", () => {
     vi.mocked(getWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: {
+      data: detail({
         slug: "forge",
         title: "Forge",
         kind: "Personal",
         status: "Shipped",
         skills: [],
         media: [
-          { url: "https://s3.test/lead.jpg", mimeType: "image/jpeg", altText: "Lead", role: "Hero", width: 600, height: 1200 },
-          { url: "https://s3.test/wide.jpg", mimeType: "image/jpeg", altText: "Wide", role: "Gallery", width: 2400, height: 1200 },
-          { url: "https://s3.test/tall.jpg", mimeType: "image/jpeg", altText: "Tall", role: "Gallery", width: 1200, height: 2400 },
-          { url: "https://s3.test/unsized.jpg", mimeType: "image/jpeg", altText: "Unsized", role: "Gallery" },
+          workMedia({ url: "https://s3.test/lead.jpg", mimeType: "image/jpeg", altText: "Lead", role: "Hero", width: 600, height: 1200 }),
+          workMedia({ url: "https://s3.test/wide.jpg", mimeType: "image/jpeg", altText: "Wide", role: "Gallery", width: 2400, height: 1200 }),
+          workMedia({ url: "https://s3.test/tall.jpg", mimeType: "image/jpeg", altText: "Tall", role: "Gallery", width: 1200, height: 2400 }),
+          workMedia({ url: "https://s3.test/unsized.jpg", mimeType: "image/jpeg", altText: "Unsized", role: "Gallery" }),
         ],
         links: [],
-      },
+      }),
     });
 
     render(await WorkDetailPage(params("forge")));
@@ -110,17 +141,17 @@ describe("WorkDetailPage", () => {
     vi.mocked(getWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: {
+      data: detail({
         slug: "spinner",
         title: "Spinner",
         kind: "Academic",
         status: "Shipped",
         narrative: "Milled by hand.",
         outcome: "Presented in the course.",
-        skills: ["Inventor"],
-        media: [{ url: "https://s3.test/tall.jpg", mimeType: "image/jpeg", altText: "Spinner", role: "Hero", width: 1072, height: 1920 }],
+        skills: [{ name: "Inventor", slug: "inventor", intensity: "Regular" }],
+        media: [workMedia({ url: "https://s3.test/tall.jpg", mimeType: "image/jpeg", altText: "Spinner", role: "Hero", width: 1072, height: 1920 })],
         links: [],
-      },
+      }),
     });
 
     render(await WorkDetailPage(params("spinner")));
@@ -137,16 +168,16 @@ describe("WorkDetailPage", () => {
       vi.mocked(getWork).mockResolvedValue({
         status: 200,
         headers: new Headers(),
-        data: {
+        data: detail({
           slug: "bench",
           title: "Bench",
           kind: "Professional",
           status: "Shipped",
           narrative: "Narrative.",
           skills: [],
-          media: [{ url: "https://s3.test/wide.jpg", mimeType: "image/jpeg", altText: "Bench", role: "Hero", ...size }],
+          media: [workMedia({ url: "https://s3.test/wide.jpg", mimeType: "image/jpeg", altText: "Bench", role: "Hero", ...size })],
           links: [],
-        },
+        }),
       });
 
       const { container, unmount } = render(await WorkDetailPage(params("bench")));

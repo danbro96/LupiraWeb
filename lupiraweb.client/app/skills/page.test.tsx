@@ -2,16 +2,20 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { listSkills } from "@/src/api/lupiraWebServerApi";
 import type { SkillItemDto } from "@/src/api/models";
+import { skillUsage } from "@/src/testing/dtos";
 import SkillsPage from "./page";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({ listSkills: vi.fn() }));
 
 const skill = (over: Partial<SkillItemDto> & Pick<SkillItemDto, "name" | "slug">): SkillItemDto => ({
+  parentSlug: null,
   category: "Tool",
   maturity: "Working",
   aliases: [],
+  since: null,
   projectCount: 0,
   prominence: "Standard",
+  usage: skillUsage(),
   ...over,
 });
 

@@ -1,20 +1,12 @@
 import { describe, it, expect } from "vitest";
 import type { WorkItemDto } from "@/src/api/models";
+import { workItem, workMedia } from "@/src/testing/dtos";
 import { pickFreeTime } from "./freeTime";
 
-const thumb = { url: "/t.png", mimeType: "image/png", altText: "t", role: "Thumbnail" } as const;
+const thumb = workMedia({ url: "/t.png", mimeType: "image/png", altText: "t", role: "Thumbnail" });
 
-const work = (over: Partial<WorkItemDto>): WorkItemDto => ({
-  slug: "w",
-  title: "W",
-  kind: "Personal",
-  status: "Shipped",
-  prominence: "Standard",
-  skills: [],
-  thumbnail: thumb,
-  start: "2020-01-01",
-  ...over,
-});
+const work = (over: Partial<WorkItemDto>): WorkItemDto =>
+  workItem({ kind: "Personal", thumbnail: thumb, start: "2020-01-01", ...over });
 
 describe("pickFreeTime", () => {
   it("keeps personal projects that have a thumbnail, newest first", () => {

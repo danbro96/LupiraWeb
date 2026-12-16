@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import { notFound } from "next/navigation";
 import { getSkill } from "@/src/api/lupiraWebServerApi";
 import { ApiError } from "@/src/api/fetcher";
+import { skillUsage } from "@/src/testing/dtos";
 import SkillPage from "./page";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({ getSkill: vi.fn() }));
@@ -34,9 +35,10 @@ describe("SkillPage", () => {
           { occurredOn: "2016-03-01", maturity: "Working", reason: "First job" },
           { occurredOn: "2021-09-01", maturity: "Expert", reason: "Led the platform rewrite" },
         ],
-        projects: [{ title: "LupiraWeb", slug: "lupiraweb" }],
-        engagements: [{ institution: "Strivo", title: "Consultant", kind: "Employment" }],
+        projects: [{ title: "LupiraWeb", slug: "lupiraweb", intensity: "Core", hours: 120 }],
+        engagements: [{ institution: "Strivo", title: "Consultant", kind: "Employment", intensity: null }],
         usedWith: [],
+        usage: skillUsage({ hours: 120, hoursComplete: true, coreProjects: 1, firstUsed: "2016-03-01", lastUsed: "2026-12-16", current: true }),
       },
     });
 
@@ -56,6 +58,65 @@ describe("SkillPage", () => {
     expect(screen.queryByRole("region", { name: "Often used with" })).not.toBeInTheDocument();
   });
 
+  it("summarizes how much and how recently the skill was used", async () => {
+    vi.mocked(getSkill).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: {
+        name: "C#",
+        slug: "csharp",
+        category: "Language",
+        maturity: "Expert",
+        parent: null,
+        children: [],
+        trajectory: [],
+        projects: [
+          { title: "LupiraWeb", slug: "lupiraweb", intensity: "Core", hours: 1234 },
+          { title: "Spinner", slug: "spinner", intensity: "Touched", hours: null },
+        ],
+        engagements: [],
+        usedWith: [],
+        usage: skillUsage({ hours: 1234, coreProjects: 1, firstUsed: "2016-03-01", lastUsed: "2026-12-16", current: true }),
+      },
+    });
+
+    render(await SkillPage(params("csharp")));
+
+    const usage = screen.getByRole("region", { name: "Usage" });
+    expect(within(usage).getByText("at least ~1,200 h")).toBeInTheDocument();
+    expect(within(usage).getByText("2 projects, 1 core")).toBeInTheDocument();
+    expect(within(usage).getByText("Since 2016, in use")).toBeInTheDocument();
+    const used = screen.getByRole("region", { name: "Used in" });
+    const [core, touched] = within(used).getAllByRole("listitem");
+    expect(core).toHaveTextContent("Core");
+    expect(core).toHaveTextContent("~1,200 h");
+    expect(touched).not.toHaveTextContent("Core");
+  });
+
+  it("leaves the usage card out for a skill nobody linked", async () => {
+    vi.mocked(getSkill).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: {
+        name: "Welding",
+        slug: "welding",
+        category: "Other",
+        maturity: "Working",
+        parent: null,
+        children: [],
+        trajectory: [],
+        projects: [],
+        engagements: [],
+        usedWith: [],
+        usage: skillUsage(),
+      },
+    });
+
+    render(await SkillPage(params("welding")));
+
+    expect(screen.queryByRole("region", { name: "Usage" })).not.toBeInTheDocument();
+  });
+
   it("links the skills it is often used with", async () => {
     vi.mocked(getSkill).mockResolvedValue({
       status: 200,
@@ -65,6 +126,7 @@ describe("SkillPage", () => {
         slug: "csharp",
         category: "Language",
         maturity: "Expert",
+        parent: null,
         children: [],
         trajectory: [],
         projects: [],
@@ -73,6 +135,7 @@ describe("SkillPage", () => {
           { name: "SQL", slug: "sql" },
           { name: "Docker", slug: "docker" },
         ],
+        usage: skillUsage(),
       },
     });
 

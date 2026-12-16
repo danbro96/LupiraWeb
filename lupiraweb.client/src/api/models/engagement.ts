@@ -15,14 +15,14 @@ export interface Engagement {
   kind: EngagementKind;
   institution: string;
   /** @nullable */
-  title?: string | null;
+  title: string | null;
   titles: TitleEpochDto[];
   start: string;
   /** @nullable */
-  end?: string | null;
+  end: string | null;
   /** @nullable */
-  summary?: string | null;
-  location?: null | Location;
+  summary: string | null;
+  location: null | Location;
   skills: Skill[];
   projects: Project[];
 }

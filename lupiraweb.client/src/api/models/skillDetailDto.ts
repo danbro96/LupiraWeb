@@ -10,16 +10,18 @@ import type { SkillCategory } from './skillCategory';
 import type { SkillEngagementDto } from './skillEngagementDto';
 import type { SkillProjectDto } from './skillProjectDto';
 import type { SkillRefDto } from './skillRefDto';
+import type { SkillUsageDto } from './skillUsageDto';
 
 export interface SkillDetailDto {
   name: string;
   slug: string;
   category: SkillCategory;
   maturity: Maturity;
-  parent?: null | SkillRefDto;
+  parent: null | SkillRefDto;
   children: SkillRefDto[];
   trajectory: MaturityPointDto[];
   projects: SkillProjectDto[];
   engagements: SkillEngagementDto[];
   usedWith: SkillRefDto[];
+  usage: SkillUsageDto;
 }

@@ -15,6 +15,7 @@ import { getWork } from "@/src/api/lupiraWebServerApi";
 import { ApiError } from "@/src/api/fetcher";
 import type { WorkDetailDto, WorkMediaDto } from "@/src/api/models";
 import { formatPeriod } from "@/src/dates";
+import { formatHours } from "@/src/hours";
 import { isPortrait } from "@/src/workMedia";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -62,7 +63,7 @@ function Rail({ work, className = "" }: { work: WorkDetailDto; className?: strin
         <SectionCard title="Skills">
           <div className="flex flex-wrap gap-1.5">
             {work.skills.map((skill) => (
-              <SkillBadge key={skill} label={skill} />
+              <SkillBadge key={skill.slug} label={skill.name} href={`/skills/${skill.slug}`} intensity={skill.intensity} />
             ))}
           </div>
         </SectionCard>
@@ -128,6 +129,7 @@ export default async function WorkDetailPage({ params }: Props) {
         meta={
           <>
             {context && <span>{context}</span>}
+            {work.hours && <span>{formatHours(work.hours)}</span>}
             <Chip tone={work.status === "Active" ? "success" : "neutral"} dot={work.status === "Active"}>
               {work.status}
             </Chip>

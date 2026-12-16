@@ -28,7 +28,7 @@ public class SkillsHandlerTests
         null,
         "System Developer",
         [],
-        skillIds);
+        [.. skillIds.Select(id => new CareerSkillLinkDto(id, Intensity.Regular))]);
 
     private static CareerProjectDto Portal(Guid? engagementId) => new(
         Guid.NewGuid(),
@@ -43,7 +43,7 @@ public class SkillsHandlerTests
         new DateOnly(2026, 3, 2),
         null,
         ProjectStatus.Shipped,
-        [ReactId]);
+        [new CareerSkillLinkDto(ReactId, Intensity.Regular)]);
 
     private static async Task<SkillDetailDto> GetReactAsync(
         IReadOnlyList<CareerSkillDto> skills, IReadOnlyList<CareerEngagementDto> engagements, IReadOnlyList<CareerProjectDto> projects)
@@ -110,11 +110,53 @@ public class SkillsHandlerTests
     public async Task Get_lists_the_skills_often_used_with_it()
     {
         var sql = new CareerSkillDto(Guid.NewGuid(), "SQL", SkillCategory.Language, [], null, false, null, Maturity.Fluent);
-        var portal = Portal(null) with { SkillIds = [ReactId, sql.Id] };
+        var portal = Portal(null) with { Skills = [new CareerSkillLinkDto(ReactId, Intensity.Regular), new CareerSkillLinkDto(sql.Id, Intensity.Regular)] };
 
         var skill = await GetReactAsync([React, sql], [], [portal, portal with { Id = Guid.NewGuid() }]);
 
         Assert.Equal(["sql"], skill.UsedWith.Select(s => s.Slug));
+    }
+
+    private static CareerSkillLinkDto ReactLink(Intensity intensity, int? hours = null) => new(ReactId, intensity, hours);
+
+    [Fact]
+    public async Task Get_orders_projects_core_first_and_carries_intensity_and_hours()
+    {
+        var older = Portal(null) with { Title = "Older", Slug = "older", Start = new DateOnly(2022, 1, 1), Skills = [ReactLink(Intensity.Core, 120)] };
+        var newer = Portal(null) with { Title = "Newer", Slug = "newer", Start = new DateOnly(2025, 1, 1), Skills = [ReactLink(Intensity.Touched)] };
+        var middle = Portal(null) with { Title = "Middle", Slug = "middle", Start = new DateOnly(2023, 1, 1), Skills = [ReactLink(Intensity.Core, 60)] };
+
+        var skill = await GetReactAsync([React], [], [newer, older, middle]);
+
+        Assert.Equal(["middle", "older", "newer"], skill.Projects.Select(p => p.Slug));
+        Assert.Equal([Intensity.Core, Intensity.Core, Intensity.Touched], skill.Projects.Select(p => p.Intensity));
+        Assert.Equal([60, 120, null], skill.Projects.Select(p => p.Hours));
+    }
+
+    [Fact]
+    public async Task Get_summarizes_the_skills_usage()
+    {
+        var portal = Portal(null) with { Skills = [ReactLink(Intensity.Core, 120)], End = null };
+
+        var skill = await GetReactAsync([React], [], [portal]);
+
+        Assert.Equal(120, skill.Usage.Hours);
+        Assert.True(skill.Usage.HoursComplete);
+        Assert.Equal(1, skill.Usage.CoreProjects);
+        Assert.Equal(portal.Start, skill.Usage.FirstUsed);
+        Assert.True(skill.Usage.Current);
+    }
+
+    [Fact]
+    public async Task Get_gives_an_engagement_its_intensity_only_when_it_links_the_skill_itself()
+    {
+        var direct = Strivo() with { Skills = [ReactLink(Intensity.Regular)] };
+        var viaProject = Strivo() with { Id = Guid.NewGuid(), OrganizationName = "Other AB" };
+
+        var skill = await GetReactAsync([React], [direct, viaProject], [Portal(viaProject.Id)]);
+
+        Assert.Equal(Intensity.Regular, skill.Engagements.Single(e => e.Institution == "Strivo AB").Intensity);
+        Assert.Null(skill.Engagements.Single(e => e.Institution == "Other AB").Intensity);
     }
 
     private static readonly CareerSkillDto Frontend = new(
@@ -125,6 +167,7 @@ public class SkillsHandlerTests
         var client = Substitute.For<ICareerApiClient>();
         client.GetSkillsAsync(Arg.Any<CancellationToken>()).Returns(skills);
         client.GetProjectsAsync(null, Arg.Any<CancellationToken>()).Returns(projects);
+        client.GetEngagementsAsync(Arg.Any<CancellationToken>()).Returns([]);
 
         var result = await new SkillsHandler(client).ListAsync(CancellationToken.None);
 
@@ -138,6 +181,17 @@ public class SkillsHandlerTests
 
         Assert.Equal(2, skills.Single(s => s.Name == "React").ProjectCount);
         Assert.Equal(0, skills.Single(s => s.Name == "Frontend").ProjectCount);
+    }
+
+    [Fact]
+    public async Task List_carries_each_skills_usage()
+    {
+        var project = Portal(null) with { Skills = [ReactLink(Intensity.Core, 80)] };
+
+        var skills = await ListAsync([React, Frontend], project);
+
+        Assert.Equal(80, skills.Single(s => s.Name == "React").Usage.Hours);
+        Assert.Null(skills.Single(s => s.Name == "Frontend").Usage.Hours);
     }
 
     [Fact]

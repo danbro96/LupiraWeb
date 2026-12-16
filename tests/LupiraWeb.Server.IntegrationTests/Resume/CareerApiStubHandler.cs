@@ -75,6 +75,8 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         new(OwnerPrincipalId, "Test User", "Tester", null, null,
             ResumeTestFactory.OwnerEmail, ResumeTestFactory.OwnerPhone, null, null, null);
 
+    private static CareerSkillLinkDto Regular(Guid skillId) => new(skillId, Intensity.Regular);
+
     private static CareerEngagementDto Engagement => new(
         ResumeTestFactory.SeededEngagementId,
         EngagementKind.Employment,
@@ -86,7 +88,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         null,
         "Consultant",
         [new CareerTitleEpochDto(ResumeTestFactory.SeededTitleId, "Consultant", Start, null)],
-        [ResumeTestFactory.SeededSkillId]);
+        [Regular(ResumeTestFactory.SeededSkillId)]);
 
     private static CareerEngagementDto UnlistedEngagement => new(
         UnlistedEngagementId,
@@ -99,7 +101,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         null,
         "Engineer",
         [],
-        [ResumeTestFactory.SeededSkillId],
+        [Regular(ResumeTestFactory.SeededSkillId)],
         Prominence.Unlisted);
 
     private static CareerEngagementDto[] Engagements => [Engagement, UnlistedEngagement];
@@ -119,7 +121,8 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         null,
         null,
         ProjectStatus.Active,
-        [ResumeTestFactory.SeededSkillId, SqlSkillId]);
+        [new CareerSkillLinkDto(ResumeTestFactory.SeededSkillId, Intensity.Regular, 60), new CareerSkillLinkDto(SqlSkillId, Intensity.Core, 120)],
+        Hours: 300);
 
     private static CareerProjectDto StealthProject => new(
         StealthProjectId,
@@ -134,7 +137,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         null,
         null,
         ProjectStatus.Shipped,
-        [ResumeTestFactory.SeededSkillId, SqlSkillId],
+        [Regular(ResumeTestFactory.SeededSkillId), Regular(SqlSkillId)],
         Prominence.Featured);
 
     private static CareerProjectDto UnlistedProject => new(
@@ -150,7 +153,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         null,
         null,
         ProjectStatus.Shelved,
-        [ResumeTestFactory.SeededSkillId, UnlistedSkillId],
+        [Regular(ResumeTestFactory.SeededSkillId), Regular(UnlistedSkillId)],
         Prominence.Unlisted);
 
     private static CareerMediaDto HeroImage => new(

@@ -11,13 +11,13 @@ export interface MediaAssetDto {
   url: string;
   mimeType: string;
   /** @nullable */
-  width?: number | null;
+  width: number | null;
   /** @nullable */
-  height?: number | null;
+  height: number | null;
   altText: string;
   /** @nullable */
-  caption?: string | null;
-  archived?: boolean;
+  caption: string | null;
+  archived: boolean;
   linkedProjects: MediaProjectLinkDto[];
   linkedSkillIds: string[];
 }

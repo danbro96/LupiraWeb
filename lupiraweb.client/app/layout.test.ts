@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { getMyInfo } from "@/src/api/lupiraWebServerApi";
+import { myInfo } from "@/src/testing/dtos";
 import { generateMetadata } from "./layout";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({ getMyInfo: vi.fn() }));
@@ -14,7 +15,7 @@ describe("site metadata", () => {
     vi.mocked(getMyInfo).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: { id: "1", fullName: "Ada Lovelace", languages: [] },
+      data: myInfo({ id: "1", fullName: "Ada Lovelace" }),
     });
 
     const metadata = await generateMetadata();

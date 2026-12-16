@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { WorkItemDto } from "@/src/api/models";
+import { workItem } from "@/src/testing/dtos";
 import {
   activeFilters,
   emptyFilters,
@@ -13,15 +14,7 @@ import {
   type WorkFilters,
 } from "./workFilters";
 
-const item = (over: Partial<WorkItemDto>): WorkItemDto => ({
-  slug: "x",
-  title: "X",
-  kind: "Professional",
-  status: "Shipped",
-  prominence: "Standard",
-  skills: [],
-  ...over,
-});
+const item = (over: Partial<WorkItemDto>): WorkItemDto => workItem({ slug: "x", title: "X", ...over });
 
 const kicad = { name: "KiCad", slug: "kicad" };
 const plc = { name: "Beckhoff PLC", slug: "beckhoff-plc" };

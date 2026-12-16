@@ -1,17 +1,6 @@
 import { describe, it, expect } from "vitest";
-import type { Engagement } from "@/src/api/models";
+import { engagement } from "@/src/testing/dtos";
 import { careerSpine } from "./spine";
-
-const engagement = (over: Partial<Engagement>): Engagement => ({
-  id: "e",
-  kind: "Employment",
-  institution: "Org",
-  titles: [],
-  start: "2020-01-01",
-  skills: [],
-  projects: [],
-  ...over,
-});
 
 describe("careerSpine", () => {
   it("puts open engagements first, then the rest by end date, newest first", () => {

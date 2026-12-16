@@ -7,5 +7,5 @@ public sealed class WorkLinkDto
     public required ArtifactKind Kind { get; set; }
     public required string Title { get; set; }
     public required string Url { get; set; }
-    public string? Description { get; set; }
+    public required string? Description { get; set; }
 }

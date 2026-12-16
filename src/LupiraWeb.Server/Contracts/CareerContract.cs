@@ -25,6 +25,13 @@ public enum Maturity
     Teaching,
 }
 
+public enum Intensity
+{
+    Touched,
+    Regular,
+    Core,
+}
+
 public enum EngagementKind
 {
     Employment,

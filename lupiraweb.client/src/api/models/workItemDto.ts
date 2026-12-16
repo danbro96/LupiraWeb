@@ -14,17 +14,17 @@ export interface WorkItemDto {
   slug: string;
   title: string;
   /** @nullable */
-  description?: string | null;
+  description: string | null;
   kind: ProjectKind;
   status: ProjectStatus;
   /** @nullable */
-  start?: string | null;
+  start: string | null;
   /** @nullable */
-  end?: string | null;
+  end: string | null;
   /** @nullable */
-  organizationName?: string | null;
+  organizationName: string | null;
   prominence: Prominence;
   skills: SkillRefDto[];
-  thumbnail?: null | WorkMediaDto;
-  clip?: null | WorkMediaDto;
+  thumbnail: null | WorkMediaDto;
+  clip: null | WorkMediaDto;
 }

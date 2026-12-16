@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { SkillItemDto } from "@/src/api/models";
+import { skillUsage } from "@/src/testing/dtos";
 import {
   areaOf,
   defaultSkillFilters,
@@ -12,11 +13,14 @@ import {
 } from "./skillFilters";
 
 const skill = (over: Partial<SkillItemDto> & Pick<SkillItemDto, "name" | "slug">): SkillItemDto => ({
+  parentSlug: null,
   category: "Tool",
   maturity: "Working",
   aliases: [],
+  since: null,
   projectCount: 0,
   prominence: "Standard",
+  usage: skillUsage(),
   ...over,
 });
 
@@ -95,6 +99,13 @@ describe("sortSkills", () => {
 
   it("puts the newest first and undated skills last", () => {
     expect(names(sortSkills(tiles, "new"))).toEqual([".NET", "Figma", "KiCad", "3D printing", "C#", "FMEA"]);
+  });
+
+  it("puts the most hours first, then the strongest", () => {
+    const hours = (h: number) => ({ usage: skillUsage({ hours: h, hoursComplete: true }) });
+    const list = [skill({ name: "A", slug: "a" }), skill({ name: "B", slug: "b", ...hours(300) }), skill({ name: "C", slug: "c", ...hours(900) }), skill({ name: "D", slug: "d", maturity: "Expert" })];
+
+    expect(names(sortSkills(list, "hours"))).toEqual(["C", "B", "D", "A"]);
   });
 
   it("sorts by name", () => {

@@ -1,14 +1,8 @@
 import { describe, it, expect } from "vitest";
-import type { WorkMediaDto } from "@/src/api/models";
+import { workMedia } from "@/src/testing/dtos";
 import { isPortrait } from "./workMedia";
 
-const media = (over: Partial<WorkMediaDto>): WorkMediaDto => ({
-  url: "https://s3.test/x.jpg",
-  mimeType: "image/jpeg",
-  altText: "X",
-  role: "Hero",
-  ...over,
-});
+const media = workMedia;
 
 describe("isPortrait", () => {
   it("is true for an image taller than wide", () => {

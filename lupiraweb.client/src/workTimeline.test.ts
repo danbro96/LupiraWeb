@@ -1,28 +1,10 @@
 import { describe, it, expect } from "vitest";
-import type { Engagement, WorkItemDto } from "@/src/api/models";
+import type { WorkItemDto } from "@/src/api/models";
+import { engagement, titleEpoch, workItem } from "@/src/testing/dtos";
 import { workTimeline } from "./workTimeline";
 
-const engagement = (over: Partial<Engagement>): Engagement => ({
-  id: "e",
-  kind: "Employment",
-  institution: "Org",
-  titles: [],
-  start: "2020-01-01",
-  skills: [],
-  projects: [],
-  ...over,
-});
-
-const work = (over: Partial<WorkItemDto>): WorkItemDto => ({
-  slug: "w",
-  title: "W",
-  kind: "Professional",
-  status: "Shipped",
-  prominence: "Standard",
-  skills: [],
-  start: "2020-01-01",
-  ...over,
-});
+const work = (over: Partial<WorkItemDto>): WorkItemDto =>
+  workItem({ slug: "w", title: "W", start: "2020-01-01", ...over });
 
 const today = "2026-12-15";
 
@@ -59,8 +41,8 @@ describe("workTimeline", () => {
           start: "2016-02-15",
           end: "2022-03-31",
           titles: [
-            { titleId: "1", text: "Design Engineer", from: "2017-08-16", to: "2021-04-14" },
-            { titleId: "2", text: "Production Technician", from: "2021-04-15", to: "2022-03-31" },
+            titleEpoch({ titleId: "1", text: "Design Engineer", from: "2017-08-16", to: "2021-04-14" }),
+            titleEpoch({ titleId: "2", text: "Production Technician", from: "2021-04-15", to: "2022-03-31" }),
           ],
         }),
       ],

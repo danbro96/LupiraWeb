@@ -1,16 +1,10 @@
 import { describe, it, expect } from "vitest";
 import type { Skill } from "@/src/api/models";
+import { skill as skillDto } from "@/src/testing/dtos";
 import { strongestByArea } from "./skills";
 
-const skill = (id: string, name: string, over: Partial<Skill> = {}): Skill => ({
-  id,
-  name,
-  slug: name.toLowerCase(),
-  category: "Language",
-  maturity: "Working",
-  prominence: "Standard",
-  ...over,
-});
+const skill = (id: string, name: string, over: Partial<Skill> = {}): Skill =>
+  skillDto({ id, name, slug: name.toLowerCase(), ...over });
 
 describe("strongestByArea", () => {
   it("lists each area's direct sub-skills at Fluent or above, strongest first", () => {

@@ -13,10 +13,10 @@ export interface ArtifactDto {
   url: string;
   title: string;
   /** @nullable */
-  description?: string | null;
+  description: string | null;
   /** @nullable */
-  producedOn?: string | null;
-  archived?: boolean;
+  producedOn: string | null;
+  archived: boolean;
   linkedProjectIds: string[];
   linkedEngagementIds: string[];
   linkedSkills: ArtifactSkillLinkDto[];

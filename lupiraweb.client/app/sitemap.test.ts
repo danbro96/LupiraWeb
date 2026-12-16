@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { getSkills, listWork } from "@/src/api/lupiraWebServerApi";
+import { skill, workItem } from "@/src/testing/dtos";
 import sitemap from "./sitemap";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({ listWork: vi.fn(), getSkills: vi.fn() }));
@@ -29,13 +30,13 @@ describe("sitemap", () => {
     vi.mocked(listWork).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: [{ slug: "test-bench", title: "Test bench", kind: "Professional", status: "Shipped", prominence: "Standard", skills: [] }],
+      data: [workItem({ slug: "test-bench", title: "Test bench" })],
     });
 
     vi.mocked(getSkills).mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      data: [{ id: "1", name: "C#", slug: "csharp", category: "Language", maturity: "Expert", prominence: "Standard" }],
+      data: [skill({ id: "1", name: "C#", slug: "csharp", category: "Language", maturity: "Expert" })],
     });
 
     expect((await sitemap()).map((e) => e.url)).toEqual([

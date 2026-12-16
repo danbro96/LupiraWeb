@@ -9,14 +9,14 @@ public sealed class Project
     public required ProjectKind Kind { get; set; }
     public required string Title { get; set; }
     public required string Slug { get; set; }
-    public string? Description { get; set; }
-    public string? Narrative { get; set; }
-    public string? Url { get; set; }
-    public DateOnly? Start { get; set; }
-    public DateOnly? End { get; set; }
-    public ProjectStatus Status { get; set; }
-    public Guid? EngagementId { get; set; }
-    public string? EngagementInstitution { get; set; }
+    public required string? Description { get; set; }
+    public required string? Narrative { get; set; }
+    public required string? Url { get; set; }
+    public required DateOnly? Start { get; set; }
+    public required DateOnly? End { get; set; }
+    public required ProjectStatus Status { get; set; }
+    public required Guid? EngagementId { get; set; }
+    public required string? EngagementInstitution { get; set; }
     public required IReadOnlyList<Skill> Skills { get; set; }
 
     public static Project From(

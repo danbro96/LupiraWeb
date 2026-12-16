@@ -1,34 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { getEngagements, listWork } from "@/src/api/lupiraWebServerApi";
-import type { Engagement, WorkItemDto } from "@/src/api/models";
+import type { WorkItemDto } from "@/src/api/models";
+import { engagement, workItem } from "@/src/testing/dtos";
 import WorkTimelinePage from "./page";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({ listWork: vi.fn(), getEngagements: vi.fn() }));
 
 const ok = <T,>(data: T) => ({ status: 200 as const, headers: new Headers(), data });
 
-const work = (over: Partial<WorkItemDto>): WorkItemDto => ({
-  slug: "w",
-  title: "W",
-  kind: "Professional",
-  status: "Shipped",
-  prominence: "Standard",
-  skills: [],
-  start: "2022-06-01",
-  ...over,
-});
-
-const engagement = (over: Partial<Engagement>): Engagement => ({
-  id: "e",
-  kind: "Employment",
-  institution: "Org",
-  titles: [],
-  start: "2020-01-01",
-  skills: [],
-  projects: [],
-  ...over,
-});
+const work = (over: Partial<WorkItemDto>): WorkItemDto => workItem({ slug: "w", title: "W", start: "2022-06-01", ...over });
 
 const render_ = async (searchParams: Record<string, string> = {}) =>
   render(await WorkTimelinePage({ searchParams: Promise.resolve(searchParams) }));

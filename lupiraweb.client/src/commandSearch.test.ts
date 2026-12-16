@@ -1,39 +1,27 @@
 import { describe, it, expect } from "vitest";
 import type { Engagement, SkillItemDto, WorkItemDto } from "@/src/api/models";
+import { engagement as engagementDto, skillUsage, titleEpoch, workItem, workMedia } from "@/src/testing/dtos";
 import { commandIndex, latestWork, searchCommands, splitMatch } from "./commandSearch";
 
-const work = (slug: string, title: string, start: string, extra: Partial<WorkItemDto> = {}): WorkItemDto => ({
-  slug,
-  title,
-  start,
-  kind: "Professional",
-  status: "Shipped",
-  prominence: "Standard",
-  skills: [],
-  ...extra,
-});
+const work = (slug: string, title: string, start: string, extra: Partial<WorkItemDto> = {}): WorkItemDto =>
+  workItem({ slug, title, start, ...extra });
 
 const skill = (slug: string, name: string, extra: Partial<SkillItemDto> = {}): SkillItemDto => ({
   slug,
   name,
+  parentSlug: null,
   category: "Tool",
   maturity: "Working",
   aliases: [],
+  since: null,
   projectCount: 0,
   prominence: "Standard",
+  usage: skillUsage(),
   ...extra,
 });
 
-const engagement = (id: string, institution: string, start: string, extra: Partial<Engagement> = {}): Engagement => ({
-  id,
-  kind: "Employment",
-  institution,
-  titles: [],
-  start,
-  skills: [],
-  projects: [],
-  ...extra,
-});
+const engagement = (id: string, institution: string, start: string, extra: Partial<Engagement> = {}): Engagement =>
+  engagementDto({ id, institution, start, ...extra });
 
 const titles = (results: ReturnType<typeof searchCommands>) =>
   results.map((r) => [r.group, r.entries.map((e) => e.title)]);
@@ -41,9 +29,9 @@ const titles = (results: ReturnType<typeof searchCommands>) =>
 describe("commandIndex", () => {
   it("links each entry to its page", () => {
     const index = commandIndex(
-      [work("portal", "Customer portal", "2025-08-13", { thumbnail: { url: "https://cdn/t.jpg", mimeType: "image/jpeg", altText: "", role: "Thumbnail" } })],
+      [work("portal", "Customer portal", "2025-08-13", { thumbnail: workMedia({ url: "https://cdn/t.jpg", mimeType: "image/jpeg", altText: "", role: "Thumbnail" }) })],
       [skill("csharp", "C#", { category: "Language", maturity: "Fluent" })],
-      [engagement("e1", "Strivo AB", "2024-09-02", { titles: [{ titleId: "t", text: "System Developer", from: "2024-09-02" }] })]
+      [engagement("e1", "Strivo AB", "2024-09-02", { titles: [titleEpoch({ titleId: "t", text: "System Developer", from: "2024-09-02" })] })]
     );
 
     expect(index).toEqual([

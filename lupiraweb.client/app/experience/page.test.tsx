@@ -1,33 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { getEngagements, getSkills } from "@/src/api/lupiraWebServerApi";
-import type { Engagement, Skill } from "@/src/api/models";
+import type { Skill } from "@/src/api/models";
+import { engagement, project, skill as skillDto, titleEpoch } from "@/src/testing/dtos";
 import ExperiencePage from "./page";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({ getEngagements: vi.fn(), getSkills: vi.fn() }));
 
 const ok = <T,>(data: T) => ({ status: 200 as const, headers: new Headers(), data });
 
-const engagement = (over: Partial<Engagement>): Engagement => ({
-  id: "e",
-  kind: "Employment",
-  institution: "Org",
-  titles: [],
-  start: "2020-01-01",
-  skills: [],
-  projects: [],
-  ...over,
-});
-
-const skill = (name: string, maturity: Skill["maturity"], parentSkillId?: string): Skill => ({
-  id: name,
-  name,
-  slug: name.toLowerCase(),
-  category: "Language",
-  maturity,
-  parentSkillId,
-  prominence: "Standard",
-});
+const skill = (name: string, maturity: Skill["maturity"], parentSkillId: string | null = null): Skill =>
+  skillDto({ id: name, name, slug: name.toLowerCase(), maturity, parentSkillId });
 
 describe("ExperiencePage", () => {
   beforeEach(() => {
@@ -40,19 +23,19 @@ describe("ExperiencePage", () => {
           start: "2016-02-15",
           end: "2022-03-31",
           titles: [
-            { titleId: "t1", text: "Intern", from: "2016-02-15", to: "2017-08-15" },
-            { titleId: "t2", text: "Design Engineer", from: "2017-08-16", to: "2021-04-14" },
-            { titleId: "t3", text: "Production Technician", from: "2021-04-15", to: "2022-03-31" },
+            titleEpoch({ titleId: "t1", text: "Intern", from: "2016-02-15", to: "2017-08-15" }),
+            titleEpoch({ titleId: "t2", text: "Design Engineer", from: "2017-08-16", to: "2021-04-14" }),
+            titleEpoch({ titleId: "t3", text: "Production Technician", from: "2021-04-15", to: "2022-03-31" }),
           ],
           summary: "Mechanical development.",
-          projects: [{ id: "p1", kind: "Professional", title: "Test bench", slug: "test-bench", skills: [], engagementId: "ff" }],
-          skills: [{ id: "s", name: "C#", slug: "csharp", category: "Language", maturity: "Expert", prominence: "Standard" }],
+          projects: [project({ id: "p1", title: "Test bench", slug: "test-bench", engagementId: "ff" })],
+          skills: [skillDto({ id: "s", name: "C#", slug: "csharp", maturity: "Expert" })],
         }),
         engagement({
           id: "st",
           institution: "Strivo AB",
           start: "2024-09-01",
-          titles: [{ titleId: "t4", text: "System Developer", from: "2024-09-01" }],
+          titles: [titleEpoch({ titleId: "t4", text: "System Developer", from: "2024-09-01" })],
         }),
       ])
     );

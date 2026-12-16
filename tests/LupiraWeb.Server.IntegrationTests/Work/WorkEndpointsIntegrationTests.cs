@@ -37,8 +37,8 @@ public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFi
     {
         var item = await ListedAsync(CareerApiStubHandler.ProjectSlug);
 
-        Assert.Equal(["csharp", "sql"], item.Skills.Select(s => s.Slug));
-        Assert.Equal("C#", item.Skills[0].Name);
+        Assert.Equal(["sql", "csharp"], item.Skills.Select(s => s.Slug));
+        Assert.Equal("SQL", item.Skills[0].Name);
     }
 
     [Fact]
@@ -75,7 +75,10 @@ public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFi
 
         Assert.Equal("## Problem", work!.Narrative);
         Assert.Equal("Strivo", work.OrganizationName);
-        Assert.Equal(["C#", "SQL"], work.Skills);
+        Assert.Equal(["SQL", "C#"], work.Skills.Select(s => s.Name));
+        Assert.Equal(["sql", "csharp"], work.Skills.Select(s => s.Slug));
+        Assert.Equal([Intensity.Core, Intensity.Regular], work.Skills.Select(s => s.Intensity));
+        Assert.Equal(300, work.Hours);
         var media = Assert.Single(work.Media);
         Assert.Equal(CareerApiStubHandler.HeroImageUrl, media.Url);
         Assert.Equal(MediaRole.Hero, media.Role);

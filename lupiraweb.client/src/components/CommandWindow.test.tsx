@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { commandIndex } from "@/src/commandSearch";
+import { skillUsage, workItem } from "@/src/testing/dtos";
 import CommandWindow from "./CommandWindow";
 
 const push = vi.fn();
@@ -9,12 +10,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const index = commandIndex(
   [
-    { slug: "app", title: "Mobile app", start: "2026-06-09", kind: "Professional", status: "Shipped", prominence: "Standard", skills: [] },
-    { slug: "scanner", title: "Card scanner", start: "2026-05-03", kind: "OpenSource", status: "Active", prominence: "Standard", skills: [] },
-    { slug: "portal", title: "Customer portal", start: "2025-08-13", kind: "Professional", status: "Shipped", prominence: "Standard", skills: [] },
-    { slug: "alarm", title: "Office alarm", start: "2025-06-28", kind: "Personal", status: "Shipped", prominence: "Standard", skills: [] },
+    workItem({ slug: "app", title: "Mobile app", start: "2026-06-09" }),
+    workItem({ slug: "scanner", title: "Card scanner", start: "2026-05-03", kind: "OpenSource", status: "Active" }),
+    workItem({ slug: "portal", title: "Customer portal", start: "2025-08-13" }),
+    workItem({ slug: "alarm", title: "Office alarm", start: "2025-06-28", kind: "Personal" }),
   ],
-  [{ slug: "azure", name: "Azure", category: "Platform", maturity: "Fluent", aliases: [], projectCount: 1, prominence: "Standard" }],
+  [{ slug: "azure", name: "Azure", parentSlug: null, category: "Platform", maturity: "Fluent", aliases: [], since: null, projectCount: 1, prominence: "Standard", usage: skillUsage() }],
   []
 );
 

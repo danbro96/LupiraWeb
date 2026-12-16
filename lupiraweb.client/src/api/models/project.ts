@@ -14,19 +14,19 @@ export interface Project {
   title: string;
   slug: string;
   /** @nullable */
-  description?: string | null;
+  description: string | null;
   /** @nullable */
-  narrative?: string | null;
+  narrative: string | null;
   /** @nullable */
-  url?: string | null;
+  url: string | null;
   /** @nullable */
-  start?: string | null;
+  start: string | null;
   /** @nullable */
-  end?: string | null;
-  status?: ProjectStatus;
+  end: string | null;
+  status: ProjectStatus;
   /** @nullable */
-  engagementId?: string | null;
+  engagementId: string | null;
   /** @nullable */
-  engagementInstitution?: string | null;
+  engagementInstitution: string | null;
   skills: Skill[];
 }

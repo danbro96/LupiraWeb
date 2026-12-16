@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
+import { titleEpoch } from "@/src/testing/dtos";
 import { roleAt } from "./engagements";
 
-const epoch = (text: string, from: string) => ({ titleId: text, text, from });
+const epoch = (text: string, from: string) => titleEpoch({ titleId: text, text, from });
 
 describe("roleAt", () => {
   it("shows the title history oldest first", () => {

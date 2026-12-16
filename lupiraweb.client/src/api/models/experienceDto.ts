@@ -13,11 +13,11 @@ export interface ExperienceDto {
   title: string;
   occurredOn: string;
   /** @nullable */
-  endDate?: string | null;
+  endDate: string | null;
   /** @nullable */
-  engagementId?: string | null;
+  engagementId: string | null;
   /** @nullable */
-  projectId?: string | null;
+  projectId: string | null;
   skillIds: string[];
-  location?: null | Location;
+  location: null | Location;
 }

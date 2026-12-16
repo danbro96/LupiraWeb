@@ -11,10 +11,10 @@ export interface WorkMediaDto {
   mimeType: string;
   altText: string;
   /** @nullable */
-  caption?: string | null;
+  caption: string | null;
   /** @nullable */
-  width?: number | null;
+  width: number | null;
   /** @nullable */
-  height?: number | null;
+  height: number | null;
   role: MediaRole;
 }

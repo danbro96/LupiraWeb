@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import Chip from "@/src/components/Chip";
 import Link from "@/src/components/Link";
 import PageHeader from "@/src/components/PageHeader";
 import NextLink from "next/link";
@@ -11,7 +12,8 @@ import SkillTile from "@/src/components/SkillTile";
 import { getSkill } from "@/src/api/lupiraWebServerApi";
 import { ApiError } from "@/src/api/fetcher";
 import type { SkillDetailDto } from "@/src/api/models";
-import { formatMonth } from "@/src/dates";
+import { formatMonth, formatYear } from "@/src/dates";
+import { formatHours } from "@/src/hours";
 import { roleAt } from "@/src/engagements";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -25,6 +27,12 @@ const load = cache(async (slug: string): Promise<SkillDetailDto> => {
   }
   notFound();
 });
+
+const projectsLine = ({ projects, usage }: SkillDetailDto) =>
+  `${projects.length} ${projects.length === 1 ? "project" : "projects"}${usage.coreProjects > 0 ? `, ${usage.coreProjects} core` : ""}`;
+
+const periodLine = ({ usage }: SkillDetailDto) =>
+  `Since ${formatYear(usage.firstUsed!)}, ${usage.current || !usage.lastUsed ? "in use" : `last used ${formatYear(usage.lastUsed)}`}`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const skill = await load((await params).slug);
@@ -81,18 +89,35 @@ export default async function SkillPage({ params }: Props) {
 
           {(used || skill.usedWith.length > 0 || skill.children.length > 0) && (
             <div className={`space-y-6 ${hasTrajectory ? "lg:col-span-5" : "lg:col-span-12"}`}>
+              {(skill.projects.length > 0 || skill.usage.firstUsed) && (
+                <SectionCard title="Usage">
+                  <ul className="space-y-1 text-sm text-fg-muted">
+                    {skill.usage.hours && (
+                      <li>{`${skill.usage.hoursComplete ? "" : "at least "}${formatHours(skill.usage.hours)}`}</li>
+                    )}
+                    {skill.projects.length > 0 && (
+                      <li>{projectsLine(skill)}</li>
+                    )}
+                    {skill.usage.firstUsed && (
+                      <li>{periodLine(skill)}</li>
+                    )}
+                  </ul>
+                </SectionCard>
+              )}
+
               {used && (
                 <SectionCard title="Used in">
                   <ul className="divide-y divide-surface-raised border-t border-surface-raised text-sm">
                     {skill.projects.map((p) => (
-                      <li key={p.slug}>
-                        <NextLink
-                          href={`/work/${p.slug}`}
-                          className="flex justify-between gap-3 py-2.5 text-link transition-colors hover:text-fg"
-                        >
+                      <li key={p.slug} className="flex items-center justify-between gap-3 py-2.5">
+                        <NextLink href={`/work/${p.slug}`} className="text-link transition-colors hover:text-fg">
                           {p.title}
-                          <span aria-hidden="true">→</span>
+                          <span aria-hidden="true"> →</span>
                         </NextLink>
+                        <span className="flex items-center gap-2 text-xs text-fg-subtle">
+                          {p.intensity === "Core" && <Chip tone="signature">Core</Chip>}
+                          {p.hours && <span className="tabular-nums">{formatHours(p.hours)}</span>}
+                        </span>
                       </li>
                     ))}
                     {skill.engagements.map((e) => (

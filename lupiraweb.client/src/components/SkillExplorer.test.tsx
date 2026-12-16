@@ -3,14 +3,18 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { SkillItemDto } from "@/src/api/models";
 import { defaultSkillFilters, type SkillFilters } from "@/src/skillFilters";
+import { skillUsage } from "@/src/testing/dtos";
 import SkillExplorer from "./SkillExplorer";
 
 const skill = (over: Partial<SkillItemDto> & Pick<SkillItemDto, "name" | "slug">): SkillItemDto => ({
+  parentSlug: null,
   category: "Tool",
   maturity: "Working",
   aliases: [],
+  since: null,
   projectCount: 0,
   prominence: "Standard",
+  usage: skillUsage(),
   ...over,
 });
 
@@ -91,6 +95,14 @@ describe("SkillExplorer", () => {
 
     expect(tiles("Software Development")).toEqual(["C# 8 projects", ".NET 7 projects"]);
     expect(lastUrl()).toBe("?sort=used");
+  });
+
+  it("puts the most hours first and shows them", async () => {
+    const hours = (n: number) => skillUsage({ hours: n, hoursComplete: true, coreProjects: 1 });
+    const withHours = items.map((s) => (s.slug === "csharp" ? { ...s, usage: hours(1234) } : s.slug === "net" ? { ...s, usage: hours(300) } : s));
+    render(<SkillExplorer items={withHours} initial={{ ...defaultSkillFilters, sort: "hours" }} />);
+
+    expect(tiles("Software Development")).toEqual(["C# ~1,200 h", ".NET ~300 h"]);
   });
 
   it("starts from the filters in the URL", () => {

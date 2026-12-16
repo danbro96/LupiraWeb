@@ -14,7 +14,7 @@ export interface Skill {
   slug: string;
   category: SkillCategory;
   /** @nullable */
-  parentSkillId?: string | null;
+  parentSkillId: string | null;
   maturity: Maturity;
   prominence: Prominence;
 }

@@ -8,27 +8,30 @@ import type { ProjectKind } from './projectKind';
 import type { ProjectStatus } from './projectStatus';
 import type { WorkLinkDto } from './workLinkDto';
 import type { WorkMediaDto } from './workMediaDto';
+import type { WorkSkillDto } from './workSkillDto';
 
 export interface WorkDetailDto {
   slug: string;
   title: string;
   /** @nullable */
-  description?: string | null;
+  description: string | null;
   /** @nullable */
-  narrative?: string | null;
+  narrative: string | null;
   /** @nullable */
-  outcome?: string | null;
+  outcome: string | null;
   /** @nullable */
-  url?: string | null;
+  url: string | null;
   kind: ProjectKind;
   status: ProjectStatus;
   /** @nullable */
-  start?: string | null;
+  start: string | null;
   /** @nullable */
-  end?: string | null;
+  end: string | null;
   /** @nullable */
-  organizationName?: string | null;
-  skills: string[];
+  organizationName: string | null;
+  /** @nullable */
+  hours: number | null;
+  skills: WorkSkillDto[];
   media: WorkMediaDto[];
   links: WorkLinkDto[];
 }

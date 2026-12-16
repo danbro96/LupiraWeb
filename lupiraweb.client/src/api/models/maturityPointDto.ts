@@ -10,5 +10,5 @@ export interface MaturityPointDto {
   occurredOn: string;
   maturity: Maturity;
   /** @nullable */
-  reason?: string | null;
+  reason: string | null;
 }

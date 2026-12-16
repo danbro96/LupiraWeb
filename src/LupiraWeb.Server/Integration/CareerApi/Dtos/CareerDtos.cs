@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using LupiraWeb.Server.Contracts;
 
 namespace LupiraWeb.Server.Integration.CareerApi.Dtos;
@@ -32,8 +33,12 @@ public sealed record CareerEngagementDto(
     string? Summary,
     string? CurrentTitle,
     IReadOnlyList<CareerTitleEpochDto> Titles,
-    IReadOnlyList<Guid> SkillIds,
-    Prominence Prominence = Prominence.Standard);
+    IReadOnlyList<CareerSkillLinkDto> Skills,
+    Prominence Prominence = Prominence.Standard)
+{
+    [JsonIgnore]
+    public IEnumerable<Guid> SkillIds => Skills.Select(l => l.SkillId);
+}
 
 public sealed record CareerProjectDto(
     Guid Id,
@@ -48,8 +53,15 @@ public sealed record CareerProjectDto(
     DateOnly? End,
     string? Outcome,
     ProjectStatus Status,
-    IReadOnlyList<Guid> SkillIds,
-    Prominence Prominence = Prominence.Standard);
+    IReadOnlyList<CareerSkillLinkDto> Skills,
+    Prominence Prominence = Prominence.Standard,
+    int? Hours = null)
+{
+    [JsonIgnore]
+    public IEnumerable<Guid> SkillIds => Skills.Select(l => l.SkillId);
+}
+
+public sealed record CareerSkillLinkDto(Guid SkillId, Intensity Intensity, int? Hours = null);
 
 public sealed record CareerSkillDto(
     Guid Id,

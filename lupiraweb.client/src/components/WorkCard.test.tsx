@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { WorkItemDto } from "@/src/api/models";
+import { workItem, workMedia } from "@/src/testing/dtos";
 import WorkCard from "./WorkCard";
 
 const skills = ["C#", "KiCad", "React", "SQL", "Docker", "Beckhoff PLC"].map((name) => ({
@@ -8,17 +9,8 @@ const skills = ["C#", "KiCad", "React", "SQL", "Docker", "Beckhoff PLC"].map((na
   slug: name.toLowerCase().replace(/\W+/g, "-"),
 }));
 
-const item = (over: Partial<WorkItemDto>): WorkItemDto => ({
-  slug: "test-bench",
-  title: "Test bench",
-  kind: "Professional",
-  status: "Shipped",
-  start: "2019-05-01",
-  end: "2021-06-30",
-  prominence: "Standard",
-  skills: [],
-  ...over,
-});
+const item = (over: Partial<WorkItemDto>): WorkItemDto =>
+  workItem({ slug: "test-bench", title: "Test bench", start: "2019-05-01", end: "2021-06-30", ...over });
 
 describe("WorkCard", () => {
   it("links to the case study with its period and status", () => {
@@ -43,7 +35,7 @@ describe("WorkCard", () => {
   it("shows the thumbnail instead of a cover", () => {
     const { container } = render(
       <WorkCard
-        work={item({ thumbnail: { url: "https://s3.test/bench.png", mimeType: "image/png", altText: "The test bench", role: "Thumbnail" } })}
+        work={item({ thumbnail: workMedia({ url: "https://s3.test/bench.png", mimeType: "image/png", altText: "The test bench", role: "Thumbnail" }) })}
       />
     );
     expect(screen.getByRole("img", { name: "The test bench" })).toBeInTheDocument();

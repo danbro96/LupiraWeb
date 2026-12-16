@@ -6,5 +6,5 @@ public sealed class MaturityPointDto
 {
     public required DateOnly OccurredOn { get; set; }
     public required Maturity Maturity { get; set; }
-    public string? Reason { get; set; }
+    public required string? Reason { get; set; }
 }

@@ -686,6 +686,9 @@
           "kind",
           "url",
           "title",
+          "description",
+          "producedOn",
+          "archived",
           "linkedProjectIds",
           "linkedEngagementIds",
           "linkedSkills"
@@ -883,8 +886,12 @@
           "id",
           "kind",
           "institution",
+          "title",
           "titles",
           "start",
+          "end",
+          "summary",
+          "location",
           "skills",
           "projects"
         ],
@@ -968,7 +975,11 @@
           "kind",
           "title",
           "occurredOn",
-          "skillIds"
+          "endDate",
+          "engagementId",
+          "projectId",
+          "skillIds",
+          "location"
         ],
         "type": "object",
         "properties": {
@@ -1036,6 +1047,13 @@
         "type": "string",
         "format": "binary"
       },
+      "Intensity": {
+        "enum": [
+          "Touched",
+          "Regular",
+          "Core"
+        ]
+      },
       "Location": {
         "required": [
           "kind",
@@ -1081,7 +1099,8 @@
       "MaturityPointDto": {
         "required": [
           "occurredOn",
-          "maturity"
+          "maturity",
+          "reason"
         ],
         "type": "object",
         "properties": {
@@ -1105,7 +1124,11 @@
           "id",
           "url",
           "mimeType",
+          "width",
+          "height",
           "altText",
+          "caption",
+          "archived",
           "linkedProjects",
           "linkedSkillIds"
         ],
@@ -1189,6 +1212,14 @@
         "required": [
           "id",
           "fullName",
+          "email",
+          "phone",
+          "tagline",
+          "bio",
+          "location",
+          "githubUrl",
+          "linkedInUrl",
+          "websiteUrl",
           "languages"
         ],
         "type": "object",
@@ -1273,6 +1304,14 @@
           "kind",
           "title",
           "slug",
+          "description",
+          "narrative",
+          "url",
+          "start",
+          "end",
+          "status",
+          "engagementId",
+          "engagementInstitution",
           "skills"
         ],
         "type": "object",
@@ -1375,6 +1414,7 @@
           "name",
           "slug",
           "category",
+          "parentSkillId",
           "maturity",
           "prominence"
         ],
@@ -1426,11 +1466,13 @@
           "slug",
           "category",
           "maturity",
+          "parent",
           "children",
           "trajectory",
           "projects",
           "engagements",
-          "usedWith"
+          "usedWith",
+          "usage"
         ],
         "type": "object",
         "properties": {
@@ -1485,13 +1527,18 @@
             "items": {
               "$ref": "#/components/schemas/SkillRefDto"
             }
+          },
+          "usage": {
+            "$ref": "#/components/schemas/SkillUsageDto"
           }
         }
       },
       "SkillEngagementDto": {
         "required": [
           "institution",
-          "kind"
+          "title",
+          "kind",
+          "intensity"
         ],
         "type": "object",
         "properties": {
@@ -1506,6 +1553,16 @@
           },
           "kind": {
             "$ref": "#/components/schemas/EngagementKind"
+          },
+          "intensity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Intensity"
+              }
+            ]
           }
         }
       },
@@ -1513,11 +1570,14 @@
         "required": [
           "name",
           "slug",
+          "parentSlug",
           "category",
           "maturity",
           "aliases",
+          "since",
           "projectCount",
-          "prominence"
+          "prominence",
+          "usage"
         ],
         "type": "object",
         "properties": {
@@ -1558,13 +1618,18 @@
           },
           "prominence": {
             "$ref": "#/components/schemas/Prominence"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/SkillUsageDto"
           }
         }
       },
       "SkillProjectDto": {
         "required": [
           "title",
-          "slug"
+          "slug",
+          "intensity",
+          "hours"
         ],
         "type": "object",
         "properties": {
@@ -1573,6 +1638,16 @@
           },
           "slug": {
             "type": "string"
+          },
+          "intensity": {
+            "$ref": "#/components/schemas/Intensity"
+          },
+          "hours": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -1588,6 +1663,50 @@
           },
           "slug": {
             "type": "string"
+          }
+        }
+      },
+      "SkillUsageDto": {
+        "required": [
+          "hours",
+          "hoursComplete",
+          "coreProjects",
+          "firstUsed",
+          "lastUsed",
+          "current"
+        ],
+        "type": "object",
+        "properties": {
+          "hours": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "hoursComplete": {
+            "type": "boolean"
+          },
+          "coreProjects": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstUsed": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lastUsed": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "current": {
+            "type": "boolean"
           }
         }
       },
@@ -1634,7 +1753,8 @@
         "required": [
           "titleId",
           "text",
-          "from"
+          "from",
+          "to"
         ],
         "type": "object",
         "properties": {
@@ -1685,8 +1805,16 @@
         "required": [
           "slug",
           "title",
+          "description",
+          "narrative",
+          "outcome",
+          "url",
           "kind",
           "status",
+          "start",
+          "end",
+          "organizationName",
+          "hours",
           "skills",
           "media",
           "links"
@@ -1749,10 +1877,17 @@
               "string"
             ]
           },
+          "hours": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
           "skills": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/WorkSkillDto"
             }
           },
           "media": {
@@ -1773,10 +1908,16 @@
         "required": [
           "slug",
           "title",
+          "description",
           "kind",
           "status",
+          "start",
+          "end",
+          "organizationName",
           "prominence",
-          "skills"
+          "skills",
+          "thumbnail",
+          "clip"
         ],
         "type": "object",
         "properties": {
@@ -1853,7 +1994,8 @@
         "required": [
           "kind",
           "title",
-          "url"
+          "url",
+          "description"
         ],
         "type": "object",
         "properties": {
@@ -1879,6 +2021,9 @@
           "url",
           "mimeType",
           "altText",
+          "caption",
+          "width",
+          "height",
           "role"
         ],
         "type": "object",
@@ -1914,6 +2059,25 @@
           },
           "role": {
             "$ref": "#/components/schemas/MediaRole"
+          }
+        }
+      },
+      "WorkSkillDto": {
+        "required": [
+          "name",
+          "slug",
+          "intensity"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "intensity": {
+            "$ref": "#/components/schemas/Intensity"
           }
         }
       }

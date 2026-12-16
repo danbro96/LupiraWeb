@@ -56,7 +56,7 @@ public class ResumeHandlerTests
         null,
         null,
         ProjectStatus.Active,
-        skillIds,
+        [.. skillIds.Select(id => new CareerSkillLinkDto(id, Intensity.Regular))],
         prominence);
 
     private static CareerEngagementDto Engagement(Guid id) => new(

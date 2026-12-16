@@ -11,5 +11,5 @@ export interface WorkLinkDto {
   title: string;
   url: string;
   /** @nullable */
-  description?: string | null;
+  description: string | null;
 }

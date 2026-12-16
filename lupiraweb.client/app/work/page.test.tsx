@@ -2,19 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { listWork } from "@/src/api/lupiraWebServerApi";
 import type { WorkItemDto } from "@/src/api/models";
+import { workItem } from "@/src/testing/dtos";
 import WorkPage from "./page";
 
 vi.mock("@/src/api/lupiraWebServerApi", () => ({ listWork: vi.fn() }));
 
-const item = (over: Partial<WorkItemDto>): WorkItemDto => ({
-  slug: "x",
-  title: "X",
-  kind: "Professional",
-  status: "Shipped",
-  prominence: "Standard",
-  skills: [],
-  ...over,
-});
+const item = (over: Partial<WorkItemDto>): WorkItemDto => workItem({ slug: "x", title: "X", ...over });
 
 describe("WorkPage", () => {
   beforeEach(() => {

@@ -6,14 +6,14 @@ public sealed class MyInfo
 {
     public required Guid Id { get; set; }
     public required string FullName { get; set; }
-    public string? Email { get; set; }
-    public string? Phone { get; set; }
-    public string? Tagline { get; set; }
-    public string? Bio { get; set; }
-    public string? Location { get; set; }
-    public string? GithubUrl { get; set; }
-    public string? LinkedInUrl { get; set; }
-    public string? WebsiteUrl { get; set; }
+    public required string? Email { get; set; }
+    public required string? Phone { get; set; }
+    public required string? Tagline { get; set; }
+    public required string? Bio { get; set; }
+    public required string? Location { get; set; }
+    public required string? GithubUrl { get; set; }
+    public required string? LinkedInUrl { get; set; }
+    public required string? WebsiteUrl { get; set; }
     public required IReadOnlyList<SpokenLanguageDto> Languages { get; set; }
 
     public static MyInfo From(OwnerInfo o, IReadOnlyList<SpokenLanguageDto> languages) => new()
