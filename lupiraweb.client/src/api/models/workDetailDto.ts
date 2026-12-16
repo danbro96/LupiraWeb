@@ -4,8 +4,11 @@
  * LupiraWeb.Server | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { ProjectAudience } from './projectAudience';
 import type { ProjectKind } from './projectKind';
+import type { ProjectRole } from './projectRole';
 import type { ProjectStatus } from './projectStatus';
+import type { WorkImpactDto } from './workImpactDto';
 import type { WorkLinkDto } from './workLinkDto';
 import type { WorkMediaDto } from './workMediaDto';
 import type { WorkMilestoneDto } from './workMilestoneDto';
@@ -32,6 +35,11 @@ export interface WorkDetailDto {
   organizationName: string | null;
   /** @nullable */
   hours: number | null;
+  role: null | ProjectRole;
+  /** @nullable */
+  teamSize: number | null;
+  audience: null | ProjectAudience;
+  impact: WorkImpactDto[];
   skills: WorkSkillDto[];
   media: WorkMediaDto[];
   milestones: WorkMilestoneDto[];

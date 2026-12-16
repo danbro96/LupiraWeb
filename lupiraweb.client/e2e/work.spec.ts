@@ -31,3 +31,12 @@ test("a work page shows its milestones", async ({ page }) => {
   await expect(milestones.getByText("Stub milestone", { exact: true })).toBeVisible();
   await expect(milestones.getByText("Stub milestone note")).toBeVisible();
 });
+
+test("a work page summarises role, team, audience and impact", async ({ page }) => {
+  await page.goto("/work/stub-work");
+
+  const facts = page.getByRole("region", { name: "At a glance" });
+  await expect(facts.getByText("4 people")).toBeVisible();
+  await expect(facts.getByText("Customers")).toBeVisible();
+  await expect(facts.getByText("42 units")).toBeVisible();
+});

@@ -89,6 +89,15 @@ public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFi
     }
 
     [Fact]
+    public async Task Role_team_audience_and_impact_pass_through()
+    {
+        var work = await factory.CreateClient().GetFromJsonAsync<WorkDetailDto>($"/api/work/{CareerApiStubHandler.ProjectSlug}", TestJson.Options);
+
+        Assert.Equal((ProjectRole.Lead, 4, ProjectAudience.Customers), (work!.Role, work.TeamSize, work.Audience));
+        Assert.Equal([("Revenue", "1.89 MSEK"), ("Orders", "40 per week")], work.Impact.Select(i => (i.Label, i.Value)));
+    }
+
+    [Fact]
     public async Task Milestones_are_ordered_by_date_and_carry_their_published_media()
     {
         var work = await factory.CreateClient().GetFromJsonAsync<WorkDetailDto>($"/api/work/{CareerApiStubHandler.ProjectSlug}", TestJson.Options);

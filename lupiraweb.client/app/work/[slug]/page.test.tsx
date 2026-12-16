@@ -27,6 +27,10 @@ const detail = (over: Partial<WorkDetailDto>): WorkDetailDto => ({
   end: null,
   organizationName: null,
   hours: null,
+  role: null,
+  teamSize: null,
+  audience: null,
+  impact: [],
   skills: [],
   media: [],
   milestones: [],
@@ -228,5 +232,53 @@ describe("WorkDetailPage", () => {
     render(await WorkDetailPage(params("w")));
 
     expect(screen.queryByRole("region", { name: "Milestones" })).toBeNull();
+  });
+
+  it("summarises role, team, audience and impact figures", async () => {
+    vi.mocked(getWork).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: detail({
+        role: "Lead",
+        teamSize: 4,
+        audience: "Internal",
+        impact: [
+          { label: "Revenue", value: "1.89 MSEK" },
+          { label: "Orders", value: "40 per week" },
+        ],
+      }),
+    });
+
+    render(await WorkDetailPage(params("w")));
+
+    const card = within(screen.getByRole("region", { name: "At a glance" }));
+    expect(card.getByText("Role").nextSibling).toHaveTextContent("Lead");
+    expect(card.getByText("Team").nextSibling).toHaveTextContent("4 people");
+    expect(card.getByText("Audience").nextSibling).toHaveTextContent("Internal tool");
+    expect(card.getByText("Revenue").nextSibling).toHaveTextContent("1.89 MSEK");
+    expect(card.getByText("Orders").nextSibling).toHaveTextContent("40 per week");
+  });
+
+  it("words a team of one and leaves out what is unknown", async () => {
+    vi.mocked(getWork).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: detail({ teamSize: 1 }),
+    });
+
+    render(await WorkDetailPage(params("w")));
+
+    const card = within(screen.getByRole("region", { name: "At a glance" }));
+    expect(card.getByText("Team").nextSibling).toHaveTextContent("1 person");
+    expect(card.queryByText("Role")).toBeNull();
+    expect(card.queryByText("Audience")).toBeNull();
+  });
+
+  it("omits the summary when nothing is known", async () => {
+    vi.mocked(getWork).mockResolvedValue({ status: 200, headers: new Headers(), data: detail({}) });
+
+    render(await WorkDetailPage(params("w")));
+
+    expect(screen.queryByRole("region", { name: "At a glance" })).toBeNull();
   });
 });

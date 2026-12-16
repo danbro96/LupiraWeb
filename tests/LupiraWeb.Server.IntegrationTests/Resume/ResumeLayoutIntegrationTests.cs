@@ -85,7 +85,7 @@ public class ResumeLayoutIntegrationTests
     private static CareerProjectDto Bullet(Guid engagementId, int job, int bullet) =>
         new(Guid.NewGuid(), ProjectKind.Professional, $"P{job}-{bullet}", $"p{job}-{bullet}",
             $"Rebuilt the acceptance test bench with conveyors, sensors and stations, then handed it over Job{job}Bullet{bullet}",
-            null, null, engagementId, new DateOnly(2000 + bullet, 1, 1), null, null, ProjectStatus.Shipped, [], []);
+            null, null, engagementId, new DateOnly(2000 + bullet, 1, 1), null, null, ProjectStatus.Shipped, [], [], []);
 
     private static CareerSkillDto Skill(string name, Guid? parent) =>
         new(Guid.NewGuid(), name, SkillCategory.Tool, [], parent, false, null, Maturity.Working);

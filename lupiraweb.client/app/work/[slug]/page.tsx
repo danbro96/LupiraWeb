@@ -9,6 +9,7 @@ import PageHeader from "@/src/components/PageHeader";
 import SectionCard from "@/src/components/SectionCard";
 import Sheet from "@/src/components/Sheet";
 import SkillBadge from "@/src/components/SkillBadge";
+import WorkFacts, { hasWorkFacts } from "@/src/components/WorkFacts";
 import WorkMedia from "@/src/components/WorkMedia";
 import WorkMilestones from "@/src/components/WorkMilestones";
 import { card } from "@/src/components/ui";
@@ -54,6 +55,8 @@ function Rail({ work, className = "" }: { work: WorkDetailDto; className?: strin
   const hasLinks = work.links.length > 0 || !!work.url;
   return (
     <div className={`space-y-6 ${className}`}>
+      {hasWorkFacts(work) && <WorkFacts work={work} />}
+
       {work.outcome && (
         <SectionCard title="Outcome">
           <p className="leading-relaxed text-fg-muted">{work.outcome}</p>
@@ -119,7 +122,7 @@ export default async function WorkDetailPage({ params }: Props) {
     .join(" · ");
 
   const [hero, ...gallery] = work.media;
-  const hasRail = !!work.outcome || work.skills.length > 0 || work.links.length > 0 || !!work.url;
+  const hasRail = hasWorkFacts(work) || !!work.outcome || work.skills.length > 0 || work.links.length > 0 || !!work.url;
   const sideBySide = !!hero && isPortrait(hero) && (!!work.narrative || hasRail);
 
   return (

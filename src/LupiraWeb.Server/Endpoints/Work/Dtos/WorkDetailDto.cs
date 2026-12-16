@@ -19,6 +19,14 @@ public sealed class WorkDetailDto
     public required string? OrganizationName { get; set; }
     /// <summary>Estimated hours spent on the project.</summary>
     public required int? Hours { get; set; }
+    public required ProjectRole? Role { get; set; }
+
+    /// <summary>People who worked on it, the owner included.</summary>
+    public required int? TeamSize { get; set; }
+    public required ProjectAudience? Audience { get; set; }
+
+    /// <summary>Measured results as label and value pairs.</summary>
+    public required IReadOnlyList<WorkImpactDto> Impact { get; set; }
 
     /// <summary>Most central first.</summary>
     public required IReadOnlyList<WorkSkillDto> Skills { get; set; }

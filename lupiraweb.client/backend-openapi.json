@@ -1385,12 +1385,27 @@
           }
         }
       },
+      "ProjectAudience": {
+        "enum": [
+          "Internal",
+          "Customers",
+          "Public",
+          "Personal"
+        ]
+      },
       "ProjectKind": {
         "enum": [
           "Professional",
           "Personal",
           "OpenSource",
           "Academic"
+        ]
+      },
+      "ProjectRole": {
+        "enum": [
+          "Solo",
+          "Lead",
+          "Contributor"
         ]
       },
       "ProjectStatus": {
@@ -1815,6 +1830,10 @@
           "end",
           "organizationName",
           "hours",
+          "role",
+          "teamSize",
+          "audience",
+          "impact",
           "skills",
           "media",
           "milestones",
@@ -1885,6 +1904,39 @@
             ],
             "format": "int32"
           },
+          "role": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProjectRole"
+              }
+            ]
+          },
+          "teamSize": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "audience": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProjectAudience"
+              }
+            ]
+          },
+          "impact": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkImpactDto"
+            }
+          },
           "skills": {
             "type": "array",
             "items": {
@@ -1908,6 +1960,21 @@
             "items": {
               "$ref": "#/components/schemas/WorkLinkDto"
             }
+          }
+        }
+      },
+      "WorkImpactDto": {
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
           }
         }
       },

@@ -44,6 +44,7 @@ public class SkillsHandlerTests
         null,
         ProjectStatus.Shipped,
         [new CareerSkillLinkDto(ReactId, Intensity.Regular)],
+        [],
         []);
 
     private static async Task<SkillDetailDto> GetReactAsync(

@@ -73,6 +73,10 @@ public class WorkHandler(
             End = p.End,
             OrganizationName = OrganizationOf(p, organizations),
             Hours = p.Hours,
+            Role = p.Role,
+            TeamSize = p.TeamSize,
+            Audience = p.Audience,
+            Impact = [.. p.Impact.Select(i => new WorkImpactDto { Label = i.Label, Value = i.Value })],
             Skills = MostCentralFirst(p)
                 .Where(l => skillNames.ContainsKey(l.SkillId))
                 .Select(l => new WorkSkillDto { Name = skillNames[l.SkillId], Slug = SkillSlug.From(skillNames[l.SkillId]), Intensity = l.Intensity })

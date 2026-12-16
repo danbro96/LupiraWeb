@@ -31,7 +31,7 @@ public class ResumeTexWriterTests
         string title, string? description = null, Guid? engagementId = null, DateOnly? start = null,
         ProjectStatus status = ProjectStatus.Active) =>
         new(Guid.NewGuid(), ProjectKind.Professional, title, title.ToLowerInvariant(), description, null, null, engagementId, start, null,
-            null, status, [], []);
+            null, status, [], [], []);
 
     private static CareerSkillDto Skill(
         string name, Maturity maturity = Maturity.Working, Guid? parent = null, Guid? id = null,

@@ -126,7 +126,11 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
             new CareerMilestoneDto(Guid.Parse("70000000-0000-0000-0000-000000000002"), new DateOnly(2026, 8, 1), "Public launch", null, Guid.Parse("50000000-0000-0000-0000-000000000099")),
             new CareerMilestoneDto(Guid.Parse("70000000-0000-0000-0000-000000000001"), new DateOnly(2026, 3, 1), "First prototype", "Static pages only", HeroImageId),
         ],
-        Hours: 300);
+        [new CareerImpactDto("Revenue", "1.89 MSEK"), new CareerImpactDto("Orders", "40 per week")],
+        Hours: 300,
+        Role: ProjectRole.Lead,
+        TeamSize: 4,
+        Audience: ProjectAudience.Customers);
 
     private static CareerProjectDto StealthProject => new(
         StealthProjectId,
@@ -142,6 +146,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         null,
         ProjectStatus.Shipped,
         [Regular(ResumeTestFactory.SeededSkillId), Regular(SqlSkillId)],
+        [],
         [],
         Prominence.Featured);
 
@@ -159,6 +164,7 @@ internal sealed class CareerApiStubHandler : HttpMessageHandler
         null,
         ProjectStatus.Shelved,
         [Regular(ResumeTestFactory.SeededSkillId), Regular(UnlistedSkillId)],
+        [],
         [],
         Prominence.Unlisted);
 

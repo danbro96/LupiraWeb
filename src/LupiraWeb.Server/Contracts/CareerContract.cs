@@ -49,6 +49,21 @@ public enum ProjectKind
     Academic,
 }
 
+public enum ProjectRole
+{
+    Solo,
+    Lead,
+    Contributor,
+}
+
+public enum ProjectAudience
+{
+    Internal,
+    Customers,
+    Public,
+    Personal,
+}
+
 public enum ProjectStatus
 {
     Active,
