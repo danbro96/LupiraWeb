@@ -137,6 +137,7 @@ const routes = {
     hours: 300,
     skills: [{ name: "Stub skill", slug: "stub-skill", intensity: "Core" }],
     media: [],
+    milestones: [{ on: "2020-06-01", title: "Stub milestone", note: "Stub milestone note", media: null }],
     links: [],
   }),
   "/api/work/stub-portrait": json({
@@ -157,6 +158,7 @@ const routes = {
         height: 1200,
       },
     ],
+    milestones: [],
     links: [],
   }),
   "/api/work/stub-tool": json({
@@ -168,6 +170,7 @@ const routes = {
     narrative: "Stub tool narrative.",
     skills: [],
     media: [],
+    milestones: [],
     links: [],
   }),
 };

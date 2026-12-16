@@ -43,7 +43,8 @@ public class SkillsHandlerTests
         new DateOnly(2026, 3, 2),
         null,
         ProjectStatus.Shipped,
-        [new CareerSkillLinkDto(ReactId, Intensity.Regular)]);
+        [new CareerSkillLinkDto(ReactId, Intensity.Regular)],
+        []);
 
     private static async Task<SkillDetailDto> GetReactAsync(
         IReadOnlyList<CareerSkillDto> skills, IReadOnlyList<CareerEngagementDto> engagements, IReadOnlyList<CareerProjectDto> projects)

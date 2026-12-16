@@ -29,6 +29,7 @@ const detail = (over: Partial<WorkDetailDto>): WorkDetailDto => ({
   hours: null,
   skills: [],
   media: [],
+  milestones: [],
   links: [],
   ...over,
 });
@@ -194,5 +195,38 @@ describe("WorkDetailPage", () => {
 
     await expect(WorkDetailPage(params("missing"))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(notFound).toHaveBeenCalled();
+  });
+
+  it("lists milestones in the given order with their note and media", async () => {
+    vi.mocked(getWork).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: detail({
+        milestones: [
+          { on: "2026-03-01", title: "First prototype", note: "Static pages only", media: workMedia({ url: "https://s3.test/proto.jpg", altText: "The prototype" }) },
+          { on: "2026-08-01", title: "Public launch", note: null, media: null },
+        ],
+      }),
+    });
+
+    render(await WorkDetailPage(params("w")));
+
+    const list = within(screen.getByRole("region", { name: "Milestones" })).getAllByRole("listitem");
+    expect(list.map((li) => li.textContent)).toEqual([
+      expect.stringContaining("Mar 2026"),
+      expect.stringContaining("Aug 2026"),
+    ]);
+    expect(within(list[0]).getByText("First prototype")).toBeInTheDocument();
+    expect(within(list[0]).getByText("Static pages only")).toBeInTheDocument();
+    expect(within(list[0]).getByRole("img", { name: "The prototype" })).toHaveAttribute("src", "https://s3.test/proto.jpg");
+    expect(within(list[1]).queryByRole("img")).toBeNull();
+  });
+
+  it("omits the milestones section when there are none", async () => {
+    vi.mocked(getWork).mockResolvedValue({ status: 200, headers: new Headers(), data: detail({}) });
+
+    render(await WorkDetailPage(params("w")));
+
+    expect(screen.queryByRole("region", { name: "Milestones" })).toBeNull();
   });
 });

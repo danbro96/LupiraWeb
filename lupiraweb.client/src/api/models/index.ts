@@ -55,4 +55,5 @@ export * from './workDetailDto';
 export * from './workItemDto';
 export * from './workLinkDto';
 export * from './workMediaDto';
+export * from './workMilestoneDto';
 export * from './workSkillDto';

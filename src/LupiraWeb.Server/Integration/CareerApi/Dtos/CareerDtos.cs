@@ -54,12 +54,15 @@ public sealed record CareerProjectDto(
     string? Outcome,
     ProjectStatus Status,
     IReadOnlyList<CareerSkillLinkDto> Skills,
+    IReadOnlyList<CareerMilestoneDto> Milestones,
     Prominence Prominence = Prominence.Standard,
     int? Hours = null)
 {
     [JsonIgnore]
     public IEnumerable<Guid> SkillIds => Skills.Select(l => l.SkillId);
 }
+
+public sealed record CareerMilestoneDto(Guid Id, DateOnly On, string Title, string? Note, Guid? MediaId);
 
 public sealed record CareerSkillLinkDto(Guid SkillId, Intensity Intensity, int? Hours = null);
 

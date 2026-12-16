@@ -8,6 +8,7 @@ import type { ProjectKind } from './projectKind';
 import type { ProjectStatus } from './projectStatus';
 import type { WorkLinkDto } from './workLinkDto';
 import type { WorkMediaDto } from './workMediaDto';
+import type { WorkMilestoneDto } from './workMilestoneDto';
 import type { WorkSkillDto } from './workSkillDto';
 
 export interface WorkDetailDto {
@@ -33,5 +34,6 @@ export interface WorkDetailDto {
   hours: number | null;
   skills: WorkSkillDto[];
   media: WorkMediaDto[];
+  milestones: WorkMilestoneDto[];
   links: WorkLinkDto[];
 }

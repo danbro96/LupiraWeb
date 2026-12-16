@@ -23,5 +23,8 @@ public sealed class WorkDetailDto
     /// <summary>Most central first.</summary>
     public required IReadOnlyList<WorkSkillDto> Skills { get; set; }
     public required IReadOnlyList<WorkMediaDto> Media { get; set; }
+
+    /// <summary>Oldest first.</summary>
+    public required IReadOnlyList<WorkMilestoneDto> Milestones { get; set; }
     public required IReadOnlyList<WorkLinkDto> Links { get; set; }
 }

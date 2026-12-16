@@ -1817,6 +1817,7 @@
           "hours",
           "skills",
           "media",
+          "milestones",
           "links"
         ],
         "type": "object",
@@ -1894,6 +1895,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WorkMediaDto"
+            }
+          },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkMilestoneDto"
             }
           },
           "links": {
@@ -2059,6 +2066,40 @@
           },
           "role": {
             "$ref": "#/components/schemas/MediaRole"
+          }
+        }
+      },
+      "WorkMilestoneDto": {
+        "required": [
+          "on",
+          "title",
+          "note",
+          "media"
+        ],
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date"
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "media": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkMediaDto"
+              }
+            ]
           }
         }
       },

@@ -10,6 +10,7 @@ import SectionCard from "@/src/components/SectionCard";
 import Sheet from "@/src/components/Sheet";
 import SkillBadge from "@/src/components/SkillBadge";
 import WorkMedia from "@/src/components/WorkMedia";
+import WorkMilestones from "@/src/components/WorkMilestones";
 import { card } from "@/src/components/ui";
 import { getWork } from "@/src/api/lupiraWebServerApi";
 import { ApiError } from "@/src/api/fetcher";
@@ -159,6 +160,8 @@ export default async function WorkDetailPage({ params }: Props) {
             )}
           </>
         )}
+
+        {work.milestones.length > 0 && <WorkMilestones milestones={work.milestones} />}
 
         {gallery.length > 0 && (
           <section aria-labelledby="gallery" className="space-y-4">

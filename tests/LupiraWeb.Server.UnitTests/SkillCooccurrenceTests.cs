@@ -12,7 +12,7 @@ public class SkillCooccurrenceTests
 
     private static CareerProjectDto Project(Prominence prominence, params CareerSkillDto[] skills) =>
         new(Guid.NewGuid(), ProjectKind.Professional, "P", "p", null, null, null, null, null, null, null,
-            ProjectStatus.Shipped, [.. skills.Select(s => new CareerSkillLinkDto(s.Id, Intensity.Regular))], prominence);
+            ProjectStatus.Shipped, [.. skills.Select(s => new CareerSkillLinkDto(s.Id, Intensity.Regular))], [], prominence);
 
     private static CareerProjectDto Project(params CareerSkillDto[] skills) => Project(Prominence.Standard, skills);
 

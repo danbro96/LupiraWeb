@@ -15,7 +15,7 @@ public class SkillUsageTests
 
     private static CareerProjectDto Project(DateOnly? start, DateOnly? end, params CareerSkillLinkDto[] links) =>
         new(Guid.NewGuid(), ProjectKind.Professional, "P", "p", null, null, null, null, start, end, null,
-            ProjectStatus.Shipped, links);
+            ProjectStatus.Shipped, links, []);
 
     private static CareerEngagementDto Engagement(DateOnly start, DateOnly? end, params CareerSkillLinkDto[] links) =>
         new(Guid.NewGuid(), EngagementKind.Employment, Guid.NewGuid(), "Org", start, end, null, null, null, [], links);

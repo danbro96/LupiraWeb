@@ -81,6 +81,10 @@ public class WorkHandler(
                 .Where(m => m.Role != MediaRole.Thumbnail)
                 .OrderBy(m => m.Role == MediaRole.Hero ? 0 : 1)
                 .ToList(),
+            Milestones = p.Milestones
+                .OrderBy(m => m.On)
+                .Select(m => new WorkMilestoneDto { On = m.On, Title = m.Title, Note = m.Note, Media = MilestoneMediaOf(p, m, media) })
+                .ToList(),
             Links = artifacts
                 .Where(a => a.LinkedProjectIds.Contains(p.Id))
                 .Select(a => new WorkLinkDto { Kind = a.Kind, Title = a.Title, Url = a.Url, Description = a.Description })
@@ -98,16 +102,21 @@ public class WorkHandler(
         p.EngagementId is Guid id ? organizations.GetValueOrDefault(id) : null;
 
     private static IEnumerable<WorkMediaDto> MediaOf(CareerProjectDto p, IEnumerable<CareerMediaDto> media) =>
-        media.SelectMany(m => m.LinkedProjects
-            .Where(l => l.ProjectId == p.Id)
-            .Select(l => new WorkMediaDto
-            {
-                Url = m.Url,
-                MimeType = m.MimeType,
-                AltText = m.AltText,
-                Caption = m.Caption,
-                Width = m.Width,
-                Height = m.Height,
-                Role = l.Role,
-            }));
+        media.SelectMany(m => m.LinkedProjects.Where(l => l.ProjectId == p.Id).Select(l => ToWorkMedia(m, l.Role)));
+
+    private static WorkMediaDto? MilestoneMediaOf(CareerProjectDto p, CareerMilestoneDto milestone, IEnumerable<CareerMediaDto> media) =>
+        media.Where(m => m.Id == milestone.MediaId)
+            .SelectMany(m => m.LinkedProjects.Where(l => l.ProjectId == p.Id).Select(l => ToWorkMedia(m, l.Role)))
+            .FirstOrDefault();
+
+    private static WorkMediaDto ToWorkMedia(CareerMediaDto m, MediaRole role) => new()
+    {
+        Url = m.Url,
+        MimeType = m.MimeType,
+        AltText = m.AltText,
+        Caption = m.Caption,
+        Width = m.Width,
+        Height = m.Height,
+        Role = role,
+    };
 }

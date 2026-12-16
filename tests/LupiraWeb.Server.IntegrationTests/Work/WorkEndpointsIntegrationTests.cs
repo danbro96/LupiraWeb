@@ -89,6 +89,18 @@ public class WorkEndpointsIntegrationTests(ResumeTestFactory factory) : IClassFi
     }
 
     [Fact]
+    public async Task Milestones_are_ordered_by_date_and_carry_their_published_media()
+    {
+        var work = await factory.CreateClient().GetFromJsonAsync<WorkDetailDto>($"/api/work/{CareerApiStubHandler.ProjectSlug}", TestJson.Options);
+
+        Assert.Equal(["First prototype", "Public launch"], work!.Milestones.Select(m => m.Title));
+        var first = work.Milestones[0];
+        Assert.Equal((new DateOnly(2026, 3, 1), "Static pages only"), (first.On, first.Note));
+        Assert.Equal(CareerApiStubHandler.HeroImageUrl, first.Media!.Url);
+        Assert.Null(work.Milestones[1].Media);
+    }
+
+    [Fact]
     public async Task Get_unknown_slug_returns_404()
     {
         var response = await factory.CreateClient().GetAsync("/api/work/missing");

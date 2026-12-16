@@ -23,3 +23,11 @@ test("a portrait lead leaves the narrative in view", async ({ page }) => {
   await page.goto("/work/stub-portrait");
   await expect(page.getByRole("heading", { name: "Portrait narrative" })).toBeInViewport();
 });
+
+test("a work page shows its milestones", async ({ page }) => {
+  await page.goto("/work/stub-work");
+
+  const milestones = page.getByRole("region", { name: "Milestones" });
+  await expect(milestones.getByText("Stub milestone", { exact: true })).toBeVisible();
+  await expect(milestones.getByText("Stub milestone note")).toBeVisible();
+});
