@@ -19,6 +19,7 @@ public class SkillsHandler(ICareerApiClient client)
         var listedProjects = projectsTask.Result.Where(p => p.Prominence != Prominence.Unlisted).ToList();
         var listedEngagements = engagementsTask.Result.Where(e => e.Prominence != Prominence.Unlisted).ToList();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var tree = new SkillTree(live);
         return TypedResults.Ok<IReadOnlyList<SkillItemDto>>(live
             .Where(s => s.Prominence != Prominence.Unlisted)
             .OrderBy(s => s.Name)
@@ -31,9 +32,9 @@ public class SkillsHandler(ICareerApiClient client)
                 Maturity = s.CurrentMaturity,
                 Aliases = s.Aliases,
                 Since = s.FirstLearnedOn,
-                ProjectCount = listedProjects.Count(p => p.SkillIds.Contains(s.Id)),
+                ProjectCount = listedProjects.Count(p => tree.UseOn(s.Id, p) is not null),
                 Prominence = s.Prominence,
-                Usage = SkillUsage.Of(s.Id, listedProjects, listedEngagements, today),
+                Usage = SkillUsage.Of(s.Id, tree, listedProjects, listedEngagements, today),
             })
             .ToList());
     }
@@ -53,6 +54,14 @@ public class SkillsHandler(ICareerApiClient client)
         var parent = skills.FirstOrDefault(s => s.Id == skill.ParentSkillId);
         var listedProjects = projectsTask.Result.Where(p => p.Prominence != Prominence.Unlisted).ToList();
         var listedEngagements = engagementsTask.Result.Where(e => e.Prominence != Prominence.Unlisted).ToList();
+        var tree = new SkillTree(skills);
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var names = skills.ToDictionary(s => s.Id, s => s.Name);
+        var uses = listedProjects
+            .Select(p => (Project: p, Use: tree.UseOn(skill.Id, p)))
+            .Where(x => x.Use is not null)
+            .Select(x => (x.Project, Use: x.Use!))
+            .ToList();
         return TypedResults.Ok(new SkillDetailDto
         {
             Name = skill.Name,
@@ -60,37 +69,41 @@ public class SkillsHandler(ICareerApiClient client)
             Category = skill.Category,
             Maturity = skill.CurrentMaturity,
             Parent = parent is null ? null : Ref(parent.Name),
-            Children = skills.Where(s => s.ParentSkillId == skill.Id).OrderBy(s => s.Name).Select(s => Ref(s.Name)).ToList(),
+            Children = skills
+                .Where(s => s.ParentSkillId == skill.Id && s.Prominence != Prominence.Unlisted)
+                .Select(s => new SkillChildDto { Name = s.Name, Slug = SkillSlug.From(s.Name), Hours = SkillUsage.Of(s.Id, tree, listedProjects, [], today).Hours })
+                .OrderByDescending(c => c.Hours ?? -1)
+                .ThenBy(c => c.Name)
+                .ToList(),
             Trajectory = (maturityTask.Result?.Trajectory ?? [])
                 .OrderBy(p => p.OccurredOn)
                 .Select(p => new MaturityPointDto { OccurredOn = p.OccurredOn, Maturity = p.Maturity, Reason = p.Reason })
                 .ToList(),
-            Projects = listedProjects
-                .SelectMany(p => p.Skills.Where(l => l.SkillId == skill.Id).Select(l => (Project: p, Link: l)))
-                .OrderByDescending(x => x.Link.Intensity)
+            Projects = uses
+                .OrderByDescending(x => x.Use.Intensity)
                 .ThenByDescending(x => x.Project.Start)
                 .Select(x => new SkillProjectDto
                 {
                     Title = x.Project.Title,
                     Slug = x.Project.Slug,
-                    Intensity = x.Link.Intensity,
-                    Hours = x.Link.Hours,
+                    Intensity = x.Use.Intensity,
+                    Hours = x.Use.Hours,
+                    Via = [.. x.Use.Via.Select(id => names[id])],
                 })
                 .ToList(),
             Engagements = listedEngagements
-                .Where(e => e.SkillIds.Contains(skill.Id)
-                    || listedProjects.Any(p => p.EngagementId == e.Id && p.SkillIds.Contains(skill.Id)))
+                .Where(e => tree.UseOn(skill.Id, e) is not null || uses.Any(x => x.Project.EngagementId == e.Id))
                 .OrderByDescending(e => e.Start)
                 .Select(e => new SkillEngagementDto
                 {
                     Institution = e.OrganizationName ?? "",
                     Title = e.CurrentTitle,
                     Kind = e.Kind,
-                    Intensity = e.Skills.FirstOrDefault(l => l.SkillId == skill.Id)?.Intensity,
+                    Intensity = tree.UseOn(skill.Id, e)?.Intensity,
                 })
                 .ToList(),
             UsedWith = SkillCooccurrence.UsedWith(skill, skills, listedProjects),
-            Usage = SkillUsage.Of(skill.Id, listedProjects, listedEngagements, DateOnly.FromDateTime(DateTime.UtcNow)),
+            Usage = SkillUsage.Of(skill.Id, tree, listedProjects, listedEngagements, today),
         });
     }
 

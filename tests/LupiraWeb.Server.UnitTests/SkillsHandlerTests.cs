@@ -262,4 +262,67 @@ public class SkillsHandlerTests
 
         Assert.Equal(1, Assert.Single(skills).ProjectCount);
     }
+
+    private static readonly CareerSkillDto Frameworks = new(
+        Guid.NewGuid(), "Frameworks", SkillCategory.Domain, [], null, false, null, Maturity.Fluent);
+
+    private static async Task<SkillDetailDto> GetAsync(string slug, IReadOnlyList<CareerSkillDto> skills, params CareerProjectDto[] projects)
+    {
+        var client = Substitute.For<ICareerApiClient>();
+        client.GetSkillsAsync(Arg.Any<CancellationToken>()).Returns(skills);
+        client.GetProjectsAsync(null, Arg.Any<CancellationToken>()).Returns(projects);
+        client.GetEngagementsAsync(Arg.Any<CancellationToken>()).Returns([]);
+
+        var result = await new SkillsHandler(client).GetAsync(slug, CancellationToken.None);
+
+        return Assert.IsType<Ok<SkillDetailDto>>(result.Result).Value!;
+    }
+
+    [Fact]
+    public async Task Get_on_a_parent_lists_the_projects_of_its_children_and_names_them()
+    {
+        var react = React with { ParentSkillId = Frameworks.Id };
+        var portal = Portal(null) with { Hours = 300, Skills = [ReactLink(Intensity.Core, 120)] };
+
+        var skill = await GetAsync("frameworks", [Frameworks, react], portal);
+
+        var project = Assert.Single(skill.Projects);
+        Assert.Equal((Intensity.Core, 120), (project.Intensity, project.Hours));
+        Assert.Equal(["React"], project.Via);
+        Assert.Equal(120, skill.Usage.Hours);
+    }
+
+    [Fact]
+    public async Task Get_names_no_child_when_the_skill_is_linked_itself()
+    {
+        var skill = await GetAsync("react", [React], Portal(null) with { Skills = [ReactLink(Intensity.Core, 120)] });
+
+        Assert.Empty(Assert.Single(skill.Projects).Via);
+    }
+
+    [Fact]
+    public async Task Get_breaks_a_parent_down_by_listed_child_most_hours_first()
+    {
+        var react = React with { ParentSkillId = Frameworks.Id };
+        var vue = new CareerSkillDto(Guid.NewGuid(), "Vue", SkillCategory.Framework, [], Frameworks.Id, false, null, Maturity.Working);
+        var angular = new CareerSkillDto(Guid.NewGuid(), "Angular", SkillCategory.Framework, [], Frameworks.Id, false, null, Maturity.Aware);
+        var hidden = new CareerSkillDto(Guid.NewGuid(), "Hidden", SkillCategory.Framework, [], Frameworks.Id, false, null, Maturity.Aware, Prominence.Unlisted);
+        var portal = Portal(null) with { Skills = [ReactLink(Intensity.Core, 40), new CareerSkillLinkDto(vue.Id, Intensity.Regular, 90)] };
+
+        var skill = await GetAsync("frameworks", [Frameworks, react, vue, angular, hidden], portal);
+
+        Assert.Equal([("Vue", (int?)90), ("React", 40), ("Angular", null)], skill.Children.Select(c => (c.Name, c.Hours)));
+        Assert.Equal(["vue", "react", "angular"], skill.Children.Select(c => c.Slug));
+    }
+
+    [Fact]
+    public async Task List_counts_and_adds_up_projects_through_children()
+    {
+        var react = React with { ParentSkillId = Frameworks.Id };
+
+        var skills = await ListAsync([Frameworks, react], Portal(null) with { Skills = [ReactLink(Intensity.Core, 80)] });
+
+        var parent = skills.Single(s => s.Name == "Frameworks");
+        Assert.Equal((1, (int?)80), (parent.ProjectCount, parent.Usage.Hours));
+    }
 }

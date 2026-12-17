@@ -1475,6 +1475,29 @@
           "SpokenLanguage"
         ]
       },
+      "SkillChildDto": {
+        "required": [
+          "name",
+          "slug",
+          "hours"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "hours": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "SkillDetailDto": {
         "required": [
           "name",
@@ -1516,7 +1539,7 @@
           "children": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SkillRefDto"
+              "$ref": "#/components/schemas/SkillChildDto"
             }
           },
           "trajectory": {
@@ -1644,7 +1667,8 @@
           "title",
           "slug",
           "intensity",
-          "hours"
+          "hours",
+          "via"
         ],
         "type": "object",
         "properties": {
@@ -1663,6 +1687,12 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

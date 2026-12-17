@@ -9,7 +9,8 @@ public sealed class SkillDetailDto
     public required SkillCategory Category { get; set; }
     public required Maturity Maturity { get; set; }
     public required SkillRefDto? Parent { get; set; }
-    public required IReadOnlyList<SkillRefDto> Children { get; set; }
+    /// <summary>Most hours first.</summary>
+    public required IReadOnlyList<SkillChildDto> Children { get; set; }
     public required IReadOnlyList<MaturityPointDto> Trajectory { get; set; }
     public required IReadOnlyList<SkillProjectDto> Projects { get; set; }
     public required IReadOnlyList<SkillEngagementDto> Engagements { get; set; }

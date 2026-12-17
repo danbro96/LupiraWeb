@@ -12,4 +12,5 @@ export interface SkillProjectDto {
   intensity: Intensity;
   /** @nullable */
   hours: number | null;
+  via: string[];
 }

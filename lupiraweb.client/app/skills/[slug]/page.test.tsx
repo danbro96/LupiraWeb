@@ -30,12 +30,12 @@ describe("SkillPage", () => {
         category: "Language",
         maturity: "Expert",
         parent: { name: "Software Development", slug: "software-development" },
-        children: [{ name: "LINQ", slug: "linq" }],
+        children: [{ name: "LINQ", slug: "linq", hours: null }],
         trajectory: [
           { occurredOn: "2016-03-01", maturity: "Working", reason: "First job" },
           { occurredOn: "2021-09-01", maturity: "Expert", reason: "Led the platform rewrite" },
         ],
-        projects: [{ title: "LupiraWeb", slug: "lupiraweb", intensity: "Core", hours: 120 }],
+        projects: [{ title: "LupiraWeb", slug: "lupiraweb", intensity: "Core", hours: 120, via: [] }],
         engagements: [{ institution: "Strivo", title: "Consultant", kind: "Employment", intensity: null }],
         usedWith: [],
         usage: skillUsage({ hours: 120, hoursComplete: true, coreProjects: 1, firstUsed: "2016-03-01", lastUsed: "2026-12-16", current: true }),
@@ -71,8 +71,8 @@ describe("SkillPage", () => {
         children: [],
         trajectory: [],
         projects: [
-          { title: "LupiraWeb", slug: "lupiraweb", intensity: "Core", hours: 1234 },
-          { title: "Spinner", slug: "spinner", intensity: "Touched", hours: null },
+          { title: "LupiraWeb", slug: "lupiraweb", intensity: "Core", hours: 1234, via: [] },
+          { title: "Spinner", slug: "spinner", intensity: "Touched", hours: null, via: [] },
         ],
         engagements: [],
         usedWith: [],
@@ -153,5 +153,41 @@ describe("SkillPage", () => {
 
     await expect(SkillPage(params("cobol"))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(notFound).toHaveBeenCalled();
+  });
+
+  it("breaks a parent down by child and names the children each project used", async () => {
+    vi.mocked(getSkill).mockResolvedValue({
+      status: 200,
+      headers: new Headers(),
+      data: {
+        name: "CAD",
+        slug: "cad",
+        category: "Tool",
+        maturity: "Fluent",
+        parent: null,
+        children: [
+          { name: "SolidWorks", slug: "solidworks", hours: 1000 },
+          { name: "Autodesk Inventor", slug: "autodesk-inventor", hours: 100 },
+          { name: "FreeCAD", slug: "freecad", hours: null },
+        ],
+        trajectory: [],
+        projects: [{ title: "CoreXY printer", slug: "corexy", intensity: "Core", hours: 30, via: ["Autodesk Inventor", "SolidWorks"] }],
+        engagements: [],
+        usedWith: [],
+        usage: skillUsage({ hours: 30, coreProjects: 1, firstUsed: "2020-01-01" }),
+      },
+    });
+
+    render(await SkillPage(params("cad")));
+
+    const includes = within(screen.getByRole("region", { name: "Includes" })).getAllByRole("listitem");
+    expect(includes.map((li) => li.textContent)).toEqual([
+      expect.stringMatching(/SolidWorks.*~1,000 h/),
+      expect.stringMatching(/Autodesk Inventor.*~100 h/),
+      expect.not.stringContaining(" h"),
+    ]);
+    expect(within(includes[0]).getByRole("link", { name: "SolidWorks" })).toHaveAttribute("href", "/skills/solidworks");
+    const used = within(screen.getByRole("region", { name: "Used in" })).getAllByRole("listitem");
+    expect(used[0]).toHaveTextContent("via Autodesk Inventor, SolidWorks");
   });
 });

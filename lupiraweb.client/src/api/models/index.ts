@@ -43,6 +43,7 @@ export * from './projectStatus';
 export * from './prominence';
 export * from './skill';
 export * from './skillCategory';
+export * from './skillChildDto';
 export * from './skillDetailDto';
 export * from './skillEngagementDto';
 export * from './skillItemDto';

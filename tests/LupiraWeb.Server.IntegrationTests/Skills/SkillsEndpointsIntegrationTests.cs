@@ -88,15 +88,17 @@ public class SkillsEndpointsIntegrationTests : IClassFixture<ResumeTestFactory>
     }
 
     [Fact]
-    public async Task GetSkill_lists_children_of_a_parent_skill()
+    public async Task GetSkill_on_a_parent_adds_up_its_children()
     {
         var client = _factory.CreateClient();
 
         var skill = await client.GetFromJsonAsync<SkillDetailDto>("/api/skills/software-development", TestJson.Options);
 
         Assert.Null(skill!.Parent);
-        Assert.Equal("csharp", Assert.Single(skill.Children).Slug);
-        Assert.Empty(skill.Projects);
+        var child = Assert.Single(skill.Children);
+        Assert.Equal(("csharp", (int?)60), (child.Slug, child.Hours));
+        Assert.Contains(skill.Projects, p => p.Slug == CareerApiStubHandler.ProjectSlug && p.Hours == 60 && p.Via.SequenceEqual(["C#"]));
+        Assert.Equal(60, skill.Usage.Hours);
     }
 
     [Fact]

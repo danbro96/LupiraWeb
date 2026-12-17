@@ -110,10 +110,13 @@ export default async function SkillPage({ params }: Props) {
                   <ul className="divide-y divide-surface-raised border-t border-surface-raised text-sm">
                     {skill.projects.map((p) => (
                       <li key={p.slug} className="flex items-center justify-between gap-3 py-2.5">
-                        <NextLink href={`/work/${p.slug}`} className="text-link transition-colors hover:text-fg">
-                          {p.title}
-                          <span aria-hidden="true"> →</span>
-                        </NextLink>
+                        <span className="flex min-w-0 flex-col">
+                          <NextLink href={`/work/${p.slug}`} className="text-link transition-colors hover:text-fg">
+                            {p.title}
+                            <span aria-hidden="true"> →</span>
+                          </NextLink>
+                          {p.via.length > 0 && <span className="text-xs text-fg-subtle">{`via ${p.via.join(", ")}`}</span>}
+                        </span>
                         <span className="flex items-center gap-2 text-xs text-fg-subtle">
                           {p.intensity === "Core" && <Chip tone="signature">Core</Chip>}
                           {p.hours && <span className="tabular-nums">{formatHours(p.hours)}</span>}
@@ -141,11 +144,16 @@ export default async function SkillPage({ params }: Props) {
 
               {skill.children.length > 0 && (
                 <SectionCard title="Includes">
-                  <div className="flex flex-wrap gap-1.5">
+                  <ul className="divide-y divide-surface-raised border-t border-surface-raised text-sm">
                     {skill.children.map((child) => (
-                      <SkillBadge key={child.slug} label={child.name} href={`/skills/${child.slug}`} />
+                      <li key={child.slug} className="flex items-center justify-between gap-3 py-2.5">
+                        <NextLink href={`/skills/${child.slug}`} className="text-link transition-colors hover:text-fg">
+                          {child.name}
+                        </NextLink>
+                        {child.hours && <span className="text-xs tabular-nums text-fg-subtle">{formatHours(child.hours)}</span>}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </SectionCard>
               )}
             </div>

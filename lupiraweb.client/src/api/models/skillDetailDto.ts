@@ -7,6 +7,7 @@
 import type { Maturity } from './maturity';
 import type { MaturityPointDto } from './maturityPointDto';
 import type { SkillCategory } from './skillCategory';
+import type { SkillChildDto } from './skillChildDto';
 import type { SkillEngagementDto } from './skillEngagementDto';
 import type { SkillProjectDto } from './skillProjectDto';
 import type { SkillRefDto } from './skillRefDto';
@@ -18,7 +19,7 @@ export interface SkillDetailDto {
   category: SkillCategory;
   maturity: Maturity;
   parent: null | SkillRefDto;
-  children: SkillRefDto[];
+  children: SkillChildDto[];
   trajectory: MaturityPointDto[];
   projects: SkillProjectDto[];
   engagements: SkillEngagementDto[];

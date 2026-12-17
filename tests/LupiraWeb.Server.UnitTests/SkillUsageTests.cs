@@ -22,7 +22,7 @@ public class SkillUsageTests
 
     private static Endpoints.Skills.Dtos.SkillUsageDto Usage(
         IReadOnlyList<CareerProjectDto> projects, IReadOnlyList<CareerEngagementDto>? engagements = null) =>
-        SkillUsage.Of(Csharp, projects, engagements ?? [], Today);
+        SkillUsage.Of(Csharp, new SkillTree([]), projects, engagements ?? [], Today);
 
     [Fact]
     public void Hours_sum_the_links_of_this_skill_only()
@@ -104,5 +104,16 @@ public class SkillUsageTests
         Assert.Null(usage.FirstUsed);
         Assert.Null(usage.LastUsed);
         Assert.False(usage.Current);
+    }
+
+    [Fact]
+    public void A_parent_adds_up_the_use_of_its_children()
+    {
+        var parent = new CareerSkillDto(Guid.NewGuid(), "CAD", SkillCategory.Tool, [], null, false, null, Maturity.Fluent);
+        var tree = new SkillTree([parent, new CareerSkillDto(Csharp, "Inventor", SkillCategory.Tool, [], parent.Id, false, null, Maturity.Working)]);
+
+        var usage = SkillUsage.Of(parent.Id, tree, [Project(new DateOnly(2020, 1, 1), null, Link(Intensity.Core, 40)), Project(null, null, Link(Intensity.Regular, 10))], [], Today);
+
+        Assert.Equal((50, 1, new DateOnly(2020, 1, 1)), (usage.Hours, usage.CoreProjects, usage.FirstUsed));
     }
 }
